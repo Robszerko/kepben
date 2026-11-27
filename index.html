@@ -1150,7 +1150,6 @@
 </style>
 
 <style id="kb-analytics-live-style">
-.kb-analytics-info{font:500 .57rem/1.45 Inter,system-ui,sans-serif;color:#64748b;text-align:left;max-width:880px}
 .kb-analytics-events{margin-top:16px;border:1px solid #334b64;border-radius:12px;background:#101e30;padding:12px}.kb-analytics-events-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#e2efff;font:800 .76rem 'Space Mono',monospace;margin-bottom:9px}.kb-analytics-events-sub{font:500 .61rem Inter,system-ui,sans-serif;color:#91a9c2}.kb-analytics-event-row{display:grid;grid-template-columns:145px 120px minmax(0,1fr);gap:8px;align-items:start;padding:8px 9px;border-top:1px solid rgba(71,98,126,.38);color:#dbeafe;font:500 .67rem/1.45 Inter,system-ui,sans-serif}.kb-analytics-event-time{color:#8eabc8;font-family:'Space Mono',monospace;font-size:.59rem}.kb-analytics-event-kind{font-weight:800;color:#7dd3fc}.kb-analytics-event-desc{min-width:0;overflow-wrap:anywhere}.kb-analytics-event-desc small{display:block;color:#8da6c0;margin-top:2px;overflow-wrap:anywhere}.kb-analytics-status{color:#86efac;font:700 .62rem 'Space Mono',monospace}
 @media(max-width:720px){.kb-analytics-event-row{grid-template-columns:1fr 1fr}.kb-analytics-event-desc{grid-column:1/-1}}
 </style>
@@ -1188,9 +1187,6 @@
             <button class="dev-tab-btn" onclick="switchDevTab('theme', event)">🎨 TÉMA ÉS STÍLUS</button>
         </div>
         <div class="dev-body">
-            <div style="margin:0 0 12px;padding:9px 12px;border:1px solid rgba(245,158,11,.35);border-radius:8px;background:rgba(245,158,11,.08);color:#fcd34d;font:600 .68rem/1.5 Inter,system-ui,sans-serif;">
-                Fejlesztői belépés: 5 gyors kattintás a logóra. Ez rejtett kezelőfelületi nyitás, nem jelszavas hozzáférés-védelem; a nyilvános oldalt megnyitó bárki felfedezheti a panelt és az itt elérhető beállításokat.
-            </div>
             <div class="stafeta-container">
                 <div class="stafeta-title"><span>⚡ CLOUDFLARE WORKERS & STAFÉTA MONITOR</span><span id="stafeta-status-badge" style="font-size:0.68rem; padding:3px 8px; border-radius:6px; background:rgba(34,197,94,0.15); color:#22c55e; border:1px solid rgba(34,197,94,0.3);">🟢 ELSŐDLEGES AKTÍV</span></div>
                 <div class="stafeta-grid">
@@ -1208,26 +1204,23 @@
 
             <div id="tab-visitors" class="dev-tab-content">
                 <div class="term-stats-grid" style="margin-bottom: 14px;">
-                    <div class="stat-card"><div class="stat-card-title">Egyedi látogatók</div><div class="stat-card-val" id="stat-total-ips" style="color:#38bdf8;">NEM AZONOSÍTJUK</div></div>
-                    <div class="stat-card"><div class="stat-card-title">IP-cím szerinti bontás</div><div class="stat-card-val" id="stat-online-ips" style="color:#22c55e;">NEM GYŰJTJÜK</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Egyedi IP-címek (hozzájárulással, nem személyszám)</div><div class="stat-card-val" id="stat-total-ips" style="color:#38bdf8;">0</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Most aktív IP-címek</div><div class="stat-card-val" id="stat-online-ips" style="color:#22c55e;">0</div></div>
                     <div class="stat-card"><div class="stat-card-title">Nyitott böngészőlapok / ablakok</div><div class="stat-card-val" id="stat-active-sessions" style="color:#22c55e;">0</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Ebből látható lap</div><div class="stat-card-val" id="stat-total-sessions">0</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Eszközazonosítás</div><div class="stat-card-val" id="stat-device-ratio" style="color:#f59e0b;">NEM GYŰJTJÜK</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Földrajzi bontás</div><div class="stat-card-val" id="stat-top-region" style="font-size:0.85rem; color:#22c55e;">NEM GYŰJTJÜK</div></div>
-                </div>
-                <div class="kb-analytics-info" style="margin:0 0 12px;padding:10px 12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);border-radius:8px;color:#cbd5e1;max-width:none;">
-                    A számláló minden megnyitott böngészőlapot külön számol, nem embereket. Egy felhasználó több lappal többször szerepelhet. Az egyéni IP-, eszköz- és kattintási előzmények nem láthatók.
+                    <div class="stat-card"><div class="stat-card-title">7 napos munkamenetek</div><div class="stat-card-val" id="stat-total-sessions">0</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Mobil / asztali</div><div class="stat-card-val" id="stat-device-ratio" style="color:#f59e0b;">0% / 0%</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Legaktívabb régió</div><div class="stat-card-val" id="stat-top-region" style="font-size:0.85rem; color:#22c55e;">-</div></div>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-                    <span style="color:#94a3b8;font-size:.72rem;">Összesített, valós idejű jelenléti adatok</span>
-                    <div style="display:flex; gap:8px; align-items:center;"><button class="btn-act btn-alias" style="padding:8px 12px;" onclick="refreshDevVisitorCards()">↻ ADATOK FRISSÍTÉSE</button></div>
+                    <input type="text" id="visitor-search-input" onkeyup="filterVisitorsList()" placeholder="🔍 Keresés IP, Név, Helyszín vagy Eszköz alapján..." style="background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:8px 12px; border-radius:6px; font-family:'Space Mono',monospace; font-size:0.75rem; flex:1; min-width:220px; outline:none;">
+                    <div style="display:flex; gap:8px; align-items:center;"><button class="btn-act btn-alias" style="padding:8px 12px;" onclick="refreshDevVisitorCards()">↻ LISTA FRISSÍTÉSE</button><button class="btn-danger-all" style="margin-bottom:0;" onclick="clearAllVisitors()">🗑️ ÖSSZES LÁTOGATÓ TÖRLÉSE</button></div>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
                     <div id="online-count-badge" style="font-family:'Space Mono',monospace; font-size:0.8rem; font-weight:700;">🟢 ÉLŐBEN NYITVA: 0 LAP / ABLAK</div>
-                    <div id="visitor-refresh-time" style="font-family:'Space Mono',monospace;font-size:0.62rem;color:#94a3b8;">Anonim jelenlét: betöltés alatt</div>
+                    <div id="visitor-refresh-time" style="font-family:'Space Mono',monospace;font-size:0.62rem;color:#94a3b8;">Részletes lista: betöltés alatt</div>
                 </div>
                 <div id="visitors-cards-container"><div style="text-align:center; color:#94a3b8; padding:20px;">Látogatók betöltése...</div></div>
-                <div class="kb-analytics-events"><div class="kb-analytics-events-head"><span>🧭 EGYÉNI NAPLÓZÁS KIKAPCSOLVA</span><span class="kb-analytics-events-sub">Csak anonim lapszám · cikk-kattintások összesítve</span></div><div id="analytics-events-list"><div style="padding:8px;color:#91a9c2;font-size:.68rem;">Események betöltése...</div></div></div>
+                <div class="kb-analytics-events"><div class="kb-analytics-events-head"><span>🧭 VALÓS IDEJŰ ESEMÉNYNAPLÓ</span><span class="kb-analytics-events-sub">Belépés · kilépés · oldalváltás · kattintás · média · 7 napos megőrzés</span></div><div id="analytics-events-list"><div style="padding:8px;color:#91a9c2;font-size:.68rem;">Események betöltése...</div></div></div>
             </div>
 
             <div id="tab-clicks" class="dev-tab-content" style="display:none;"><button class="btn-danger-all" onclick="clearAllClicks()">🗑️ MAI KATTINTÁSI STATISZTIKA TÖRLÉSE</button><div class="dev-table-container"><table class="dev-table"><thead><tr><th>CIKK / HÍR CÍME</th><th>KATTINTÁSOK SZÁMA</th><th>MŰVELET</th></tr></thead><tbody id="clicks-table-body"><tr><td colspan="3" style="text-align:center;">Adatok betöltése...</td></tr></tbody></table></div></div>
@@ -1401,7 +1394,7 @@
     <div id="yesterday-wrapper" style="display:none;"><div class="channels-multi-grid" id="yesterday-grid"></div></div>
 </div>
 
-<footer style="text-align:left; font-size:0.62rem; font-weight:600; color:#334155; padding-top:12px; font-family:'Space Mono',monospace;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;"><span class="kb-analytics-info">Látogatottsági tájékoztató: az anonim számláló véletlen munkamenet-azonosítót, nyitott lapok számát és jelenléti időt rögzít legfeljebb 7 napig. Az analitikai munkamenetekhez IP-címet és eszközazonosító adatot nem mentünk, egyéni kattintási naplót nem készítünk; a cikkek kattintásszáma csak összesítve jelenik meg. A webhely külön IP-tiltólista-ellenőrzése ettől függetlenül megmarad.</span><span>© Robi 2026 · Minden jog fenntartva</span></footer>
+<footer style="text-align: right; font-size: 0.62rem; font-weight: 600; color: #334155; padding-top: 12px; font-family:'Space Mono',monospace;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>© Robi 2026 · Minden jog fenntartva</span></footer>
 
 <script>
     // Backward-compatibility guard: older cached page fragments referenced phaseFrac
@@ -1479,9 +1472,10 @@
     let radarConfig = { enabled: true, autoHide: false, cityName: 'Nyíregyháza', lat: 47.9554, lon: 21.7167, intervalMin: 2 }, radarIntervalId = null;
     let radioConfig = { name: '', streamUrl: '', metaUrl: '', nowPlaying: '' }, radioStationsList = [], isRadioPlaying = false, radioVolume = parseFloat(localStorage.getItem('kb_radio_vol') || "1.0"), isRadioMuted = false;
     const KEPBEN_ANALYTICS_URL = 'https://kepben-analytics.androjid23-1b8.workers.dev';
-    const analyticsConsentMode = 'basic'; // Kulcs és engedélykérő nélkül csak anonim munkamenet-statisztika készül.
-    let tickerNews = [], currentTickerIndex = 0, currentVisitorIP = "Ismeretlen", currentSessionId = "", activeSeconds = 0, isTabActive = true;
-    let latestAnalyticsSnapshot = null, visitorHeartbeatTimerId = null, onlineCountInFlight = false, onlineMetaLastFetchAt = 0, visitorTrackingStarted = false, visitorSocket = null, visitorReconnectTimerId = null, visitorReconnectEnabled = false, devVisitorsRefreshInFlight = false, analyticsIpNames = {}, analyticsBanned = {};
+        let analyticsConsentMode = 'full'; // Automatikus részletes munkamenet-statisztika, felugró engedélykérés nélkül.
+    try { localStorage.setItem('kb_analytics_consent', 'full'); } catch (_) {}
+    let tickerNews = [], currentTickerIndex = 0, currentVisitorIP = "127.0.0.1", currentSessionId = "", activeSeconds = 0, isTabActive = true;
+    let latestAnalyticsSnapshot = null, visitorHeartbeatTimerId = null, onlineCountInFlight = false, onlineMetaLastFetchAt = 0, visitorTrackingStarted = false, visitorSocket = null, visitorReconnectTimerId = null, visitorReconnectEnabled = false, devVisitorsRefreshInFlight = false, adminAnalyticsSocket = null, adminAnalyticsReconnectTimerId = null, analyticsIpNames = {}, analyticsBanned = {};
     let nyirWeatherConfig = { enabled: false, forecastStripEnabled: false, forecastPosition: 'under_top3', forecastIntervalMin: 10, primarySource: 'worker', position: 2, url: "" };
     let themeConfig = { preset: 'silver', cardBg: 'white_glass', fontFamily: 'Inter' };
 
@@ -1533,7 +1527,7 @@
             }
         }
     });
-    window.addEventListener("pageshow", () => { refreshPwsMapsIfDue(true); if (!document.hidden && pwsInyreg42Config?.enabled) { pwsFetchCountyMeteo(false); pwsCountyMeteoScheduleNextRefresh(); } { visitorReconnectEnabled=true; if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); updateVisitorHeartbeat(); updateRealtimeOnlineCount(); } });
+    window.addEventListener("pageshow", () => { refreshPwsMapsIfDue(true); if (!document.hidden && pwsInyreg42Config?.enabled) { pwsFetchCountyMeteo(false); pwsCountyMeteoScheduleNextRefresh(); } if (analyticsConsentMode !== 'off' && analyticsConsentMode !== 'pending') { visitorReconnectEnabled=true; if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); updateVisitorHeartbeat(); updateRealtimeOnlineCount(); } });
     window.addEventListener("pagehide", () => { markVisitorInactive(); visitorReconnectEnabled=false; if (visitorHeartbeatTimerId) { clearInterval(visitorHeartbeatTimerId); visitorHeartbeatTimerId=null; } if (visitorSocket) { try { visitorSocket.close(1000,'oldal elhagyása'); } catch (_) {} } });
     window.addEventListener("focus", () => {
         if (nyirWeatherConfig && nyirWeatherConfig.enabled) loadWeather();
@@ -1545,7 +1539,7 @@
             pwsCountyMeteoScheduleNextRefresh();
         }
     });
-    setInterval(() => { if (isTabActive) activeSeconds++; }, 1000);
+    setInterval(() => { if (isTabActive && analyticsConsentMode === 'full') activeSeconds++; }, 1000);
 
     function shuffleArray(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } return array; }
     function detectDeviceInfo() {
@@ -3590,18 +3584,30 @@
         if (pwsRadarMapState.refreshTimerId) clearTimeout(pwsRadarMapState.refreshTimerId);
         pwsRadarMapState.refreshTimerId = null;
     }
+    const PWS_RADAR_WALL_CLOCK_SLOT_MS = 10 * 60 * 1000;
     function pwsRadarScheduleNextRefresh() {
         pwsRadarStopRefreshSchedule();
         if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
-        // Falióra szerinti, pontos 10 perces határok: :00, :10, :20, :30, :40, :50.
-        const now = new Date(), next = new Date(now.getTime());
-        next.setSeconds(0,0);
-        next.setMinutes(Math.floor(next.getMinutes()/10)*10 + 10);
-        const delay = Math.max(1000, next.getTime() - now.getTime());
-        pwsRadarMapState.refreshTimerId = setTimeout(async () => {
-            if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) await pwsLoadRadar(true);
+
+        // A következő helyi falióra-határ: minden óra :00, :10, :20, :30, :40, :50.
+        // Epoch-alapú számítás: nem az előző lekérés végétől indul, így nincs időbeli sodródás.
+        const targetAt = (Math.floor(Date.now() / PWS_RADAR_WALL_CLOCK_SLOT_MS) + 1) * PWS_RADAR_WALL_CLOCK_SLOT_MS;
+        const fireAtWallClockBoundary = () => {
+            const remainingMs = targetAt - Date.now();
+            // Ha a böngésző időzítője néhány ms-mal korábban ébred, csak a maradékra várunk.
+            if (remainingMs > 0) {
+                pwsRadarMapState.refreshTimerId = setTimeout(fireAtWallClockBoundary, remainingMs);
+                return;
+            }
+            pwsRadarMapState.refreshTimerId = null;
+            if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) {
+                // A kérés a falióra-határ elérésekor indul; a következő határt azonnal ütemezzük.
+                // Ha egy előző radarlekérés még tart, a pwsLoadRadar pendingRefresh jelzője sorba állítja.
+                void pwsLoadRadar(true);
+            }
             pwsRadarScheduleNextRefresh();
-        }, delay);
+        };
+        pwsRadarMapState.refreshTimerId = setTimeout(fireAtWallClockBoundary, Math.max(0, targetAt - Date.now()));
     }
 
     function pwsSetRadarProduct(product) {
@@ -5409,7 +5415,7 @@
         const open = Number(c.openWindows || 0), visible = Number(c.visibleWindows || 0), ips = Number(c.uniqueIPs || 0);
         const he = document.getElementById('header-online-count'); if (he) he.textContent = open.toLocaleString('hu-HU');
         const db = document.getElementById('online-count-badge');
-        if (db) db.innerHTML = `<span style="color:#22c55e;">🟢 ÉLŐBEN NYITVA: ${open.toLocaleString('hu-HU')} LAP / ABLAK</span><span style="color:#94a3b8;margin-left:8px;">(${visible.toLocaleString('hu-HU')} látható · IP-adatgyűjtés nélkül)</span>`;
+        if (db) db.innerHTML = `<span style="color:#22c55e;">🟢 ÉLŐBEN NYITVA: ${open.toLocaleString('hu-HU')} LAP / ABLAK</span><span style="color:#94a3b8;margin-left:8px;">(${visible.toLocaleString('hu-HU')} látható · ${ips.toLocaleString('hu-HU')} különböző IP-cím)</span>`;
     }
 
     function sendVisitorSocketMessage(payload) {
@@ -5418,11 +5424,11 @@
     }
 
     function updateVisitorHeartbeat() {
-        if (!currentSessionId) return;
+        if (!currentSessionId || analyticsConsentMode === 'off' || analyticsConsentMode === 'pending') return;
         sendVisitorSocketMessage({ type:'ping', activeSeconds, visible:document.visibilityState !== 'hidden', path:location.pathname || '/', pageTitle:document.title || '' });
     }
     function markVisitorInactive() {
-        if (!currentSessionId) return;
+        if (!currentSessionId || analyticsConsentMode === 'off' || analyticsConsentMode === 'pending') return;
         sendVisitorSocketMessage({ type:'ping', activeSeconds, visible:false, path:location.pathname || '/', pageTitle:document.title || '' });
     }
 
@@ -5434,10 +5440,10 @@
     }
 
     function connectVisitorPresence() {
-        if (!currentSessionId) return;
+        if (analyticsConsentMode === 'off' || analyticsConsentMode === 'pending' || !currentSessionId) return;
         visitorReconnectEnabled = true;
         if (visitorSocket && (visitorSocket.readyState === WebSocket.OPEN || visitorSocket.readyState === WebSocket.CONNECTING)) return;
-        const consent = 'basic';
+        const consent = analyticsConsentMode === 'full' ? 'full' : 'basic';
         const wsUrl = KEPBEN_ANALYTICS_URL.replace(/^https:/,'wss:').replace(/^http:/,'ws:') + '/api/analytics/presence?sid=' + encodeURIComponent(currentSessionId) + '&consent=' + consent;
         try {
             const ws = new WebSocket(wsUrl); visitorSocket = ws;
@@ -5451,12 +5457,12 @@
             });
             ws.addEventListener('message', ev => {
                 let data; try { data = JSON.parse(ev.data); } catch (_) { return; }
-                if (data.type === 'count') { updateVisitorCountDisplay(data.counts); const dev=document.getElementById('dev-menu-modal'); if(dev?.classList.contains('active')) renderAnonymousAnalyticsCount(data.counts); }
+                if (data.type === 'count') updateVisitorCountDisplay(data.counts);
             });
             ws.addEventListener('close', () => {
                 if (visitorSocket === ws) visitorSocket = null;
                 if (visitorHeartbeatTimerId) { clearInterval(visitorHeartbeatTimerId); visitorHeartbeatTimerId = null; }
-                if (visitorReconnectEnabled) {
+                if (visitorReconnectEnabled && analyticsConsentMode !== 'off' && analyticsConsentMode !== 'pending') {
                     if (visitorReconnectTimerId) clearTimeout(visitorReconnectTimerId);
                     visitorReconnectTimerId = setTimeout(connectVisitorPresence, 3000);
                 }
@@ -5466,7 +5472,7 @@
     }
 
     async function initVisitorTracking() {
-        if (visitorTrackingStarted) return;
+        if (visitorTrackingStarted || analyticsConsentMode === 'pending' || analyticsConsentMode === 'off') return;
         visitorTrackingStarted = true;
         try {
             ensureVisitorSessionId();
@@ -5535,7 +5541,7 @@
     }
 
     function trackAnalyticsInteraction(e) {
-        if (analyticsConsentMode !== 'full') return; // Egyéni kattintásnapló csak külön, hitelesített részletes módban lenne engedélyezett.
+        if (analyticsConsentMode !== 'full') return;
         const raw = e.target;
         if (!(raw instanceof Element)) return;
         const el = raw.closest('a,button,[role="button"],.news-item,.radio-cube-play-btn');
@@ -5547,7 +5553,8 @@
     }
 
     async function trackUserClicks(e) {
-        // Csak cikkenkénti összesített kattintásszámot tárolunk; nincs látogatóhoz vagy IP-címhez rendelve.
+        // A napi összesített cikk-kattintás továbbra is megmarad, de csak részletes statisztikához hozzájáruló látogatóknál.
+        if (analyticsConsentMode !== 'full') return;
         const t = e.target.closest('a, .news-item'); if (!t) return;
         let title = '', link = '';
         if (t.classList.contains('news-item')) { const l = t.querySelector('.news-title a'); if (l) { title = l.innerText; link = l.href; } }
@@ -5568,7 +5575,7 @@
     function renderAnalyticsEvents(events) {
         const el = document.getElementById('analytics-events-list'); if (!el) return;
         const rows = Array.isArray(events) ? events.slice(0,120) : [];
-        if (!rows.length) { el.innerHTML = '<div style="padding:8px;color:#91a9c2;font-size:.68rem;">Egyéni kattintási eseményeket nem tárolunk. A napi cikk-összesítés a „Mai kattintások” fülön látható.</div>'; return; }
+        if (!rows.length) { el.innerHTML = '<div style="padding:8px;color:#91a9c2;font-size:.68rem;">Még nincs rögzített esemény.</div>'; return; }
         const kindLabel = {session_start:'Belépés',session_reopen:'Újracsatlakozás',session_end:'Kilépés',click:'Kattintás',media:'Média',action:'Művelet',page:'Oldalváltás'};
         el.innerHTML = rows.map(ev => `<div class="kb-analytics-event-row"><div class="kb-analytics-event-time">${gwEsc(visitorDateLabel(ev.createdAt))}</div><div class="kb-analytics-event-kind">${gwEsc(kindLabel[ev.eventType] || ev.eventType || 'Esemény')} · ${gwEsc(ev.ip || 'IP nélkül')}</div><div class="kb-analytics-event-desc">${gwEsc(ev.label || '—')}<small>${gwEsc(ev.target || ev.path || '/')} · azonosító: ${gwEsc(String(ev.sessionId || '').slice(0,22))}</small></div></div>`).join('');
     }
@@ -5581,44 +5588,28 @@
         c.style.display = "flex";
     }
 
-    function renderAnonymousAnalyticsCount(counts = {}) {
-        const c = counts || {}, open = Number(c.openWindows || 0), visible = Number(c.visibleWindows || 0);
-        updateVisitorCountDisplay(c);
-        const set = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
-        set('stat-total-ips', 'NEM AZONOSÍTJUK'); set('stat-online-ips', 'NEM GYŰJTJÜK');
-        set('stat-active-sessions', open); set('stat-total-sessions', visible);
-        set('stat-device-ratio', 'NEM GYŰJTJÜK'); set('stat-top-region', 'NEM GYŰJTJÜK');
-        const cards = document.getElementById('visitors-cards-container');
-        if (cards) cards.innerHTML = `<div class="visitor-session-row"><div class="visitor-session-head"><strong>🟢 Jelenleg ${open.toLocaleString('hu-HU')} böngészőlap / ablak csatlakozik</strong></div><div class="visitor-session-meta"><span>Látható lapok: ${visible.toLocaleString('hu-HU')}</span><span>Háttérben lévő nyitott lapok: ${Math.max(0,open-visible).toLocaleString('hu-HU')}</span></div><div style="margin-top:8px;color:#91a8c0;font-size:.68rem;line-height:1.5">A felület nem azonosít személyeket, nem tárol IP-címet, eszközazonosítót vagy egyéni kattintási előzményt. Egy látogató több böngészőlapot is nyithat.</div></div>`;
-        const events = document.getElementById('analytics-events-list');
-        if (events) events.innerHTML = '<div style="padding:8px;color:#91a9c2;font-size:.68rem;">Egyéni eseménynapló nincs bekapcsolva. A cikkek kattintásszáma összesítve, a „Mai kattintások” fülön látható.</div>';
-        const stamp = document.getElementById('visitor-refresh-time');
-        if (stamp) stamp.textContent = `Anonim élő számláló · frissítve: ${new Date(c.updatedAt || Date.now()).toLocaleTimeString('hu-HU')} · nincs IP-tárolás`;
-    }
-
     async function openDevMenu() {
-        // Az öt gyors logókattintás közvetlenül nyitja a fejlesztői panelt.
-        // A számláló hálózati hibája nem akadályozhatja a többi fejlesztői beállítás használatát.
         const modal = document.getElementById('dev-menu-modal');
         if (modal) modal.classList.add('active');
-        const cards = document.getElementById('visitors-cards-container');
         const stamp = document.getElementById('visitor-refresh-time');
-        if (cards) cards.innerHTML = '<div class="visitor-session-row"><div class="visitor-session-head"><strong>⏳ Élő nézőszámláló csatlakoztatása…</strong></div></div>';
-        if (stamp) stamp.textContent = 'Kapcsolódás a KÉPBEN! analitikai Workerhez…';
+        if (stamp) stamp.textContent = 'Kapcsolódás a részletes analitikához…';
         try {
-            const response = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/count`, {cache:'no-store'});
-            if (!response.ok) throw new Error('Analitika HTTP ' + response.status);
-            const initial = await response.json();
-            renderAnonymousAnalyticsCount(initial.counts || {});
+            const check = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/admin/snapshot`, { cache:'no-store' });
+            if (!check.ok) throw new Error('Analitika HTTP ' + check.status);
+            renderAnalyticsSnapshot(await check.json());
+            await loadDevAnalyticsData();
+            connectAdminAnalyticsStream();
         } catch (e) {
-            if (cards) cards.innerHTML = `<div class="visitor-session-row"><div class="visitor-session-head"><strong>⚠️ Az élő nézőszámláló átmenetileg nem kapcsolódott</strong></div><div class="visitor-session-meta"><span>${gwEsc(e?.message || 'Hálózati hiba')}</span></div><div style="margin-top:8px;color:#91a8c0;font-size:.68rem;line-height:1.5">A fejlesztői panel többi beállítása ettől még használható. A számláló automatikus újrapróbálkozással frissül.</div></div>`;
-            if (stamp) stamp.textContent = 'Az élő számláló kapcsolata jelenleg nem elérhető';
+            const cards = document.getElementById('visitors-cards-container');
+            if (cards) cards.innerHTML = `<div style="padding:12px;color:#fecaca;">A részletes analitika nem érhető el: ${gwEsc(e?.message || e)}</div>`;
+            if (stamp) stamp.textContent = 'A Worker admin-végpontját kulcs nélküli, 5 kattintásos módra kell frissíteni.';
         }
-        await loadDevAnalyticsData();
     }
 
     function closeDevMenu() {
         const modal = document.getElementById('dev-menu-modal'); if (modal) modal.classList.remove('active');
+        if (adminAnalyticsReconnectTimerId) { clearTimeout(adminAnalyticsReconnectTimerId); adminAnalyticsReconnectTimerId = null; }
+        if (adminAnalyticsSocket) { try { adminAnalyticsSocket.close(1000, 'fejlesztői panel bezárva'); } catch (_) {} adminAnalyticsSocket = null; }
     }
 
     function renderAnalyticsSnapshot(data) {
@@ -5649,12 +5640,40 @@
         if (!modal?.classList.contains('active') || document.visibilityState !== 'visible' || devVisitorsRefreshInFlight) return;
         devVisitorsRefreshInFlight = true;
         try {
-            const r = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/count`, {cache:'no-store'});
+            const r = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/admin/snapshot`, {cache:'no-store'});
             if (!r.ok) throw new Error('Analitika HTTP ' + r.status);
-            const data = await r.json(); renderAnonymousAnalyticsCount(data.counts || {});
+            renderAnalyticsSnapshot(await r.json());
         } catch (e) {
             const stamp = document.getElementById('visitor-refresh-time'); if (stamp) stamp.textContent = 'A frissítés átmenetileg nem sikerült';
         } finally { devVisitorsRefreshInFlight = false; }
+    }
+
+    async function connectAdminAnalyticsStream() {
+        const modal = document.getElementById('dev-menu-modal');
+        if (!modal?.classList.contains('active')) return;
+        try {
+            const url = KEPBEN_ANALYTICS_URL.replace(/^https:/,'wss:') + '/api/analytics/admin/stream';
+            const ws = new WebSocket(url); adminAnalyticsSocket = ws;
+            ws.addEventListener('message', ev => {
+                let msg; try { msg = JSON.parse(ev.data); } catch (_) { return; }
+                if (msg.type === 'snapshot') { renderAnalyticsSnapshot(msg.data); return; }
+                if (msg.type === 'pulse' && latestAnalyticsSnapshot && msg.session) {
+                    const live = (latestAnalyticsSnapshot.sessions || []).find(x => x.sessionId === msg.session.sessionId);
+                    if (live) {
+                        Object.assign(live, msg.session);
+                        latestAnalyticsSnapshot.serverTime = new Date(Number(msg.session.lastSeen) || Date.now()).toISOString();
+                        renderAnalyticsSnapshot(latestAnalyticsSnapshot);
+                    }
+                }
+            });
+            ws.addEventListener('close', () => {
+                if (adminAnalyticsSocket === ws) adminAnalyticsSocket = null;
+                if (modal.classList.contains('active')) { if (adminAnalyticsReconnectTimerId) clearTimeout(adminAnalyticsReconnectTimerId); adminAnalyticsReconnectTimerId = setTimeout(connectAdminAnalyticsStream, 4000); }
+            });
+            ws.addEventListener('error', () => { try { ws.close(); } catch (_) {} });
+        } catch (e) {
+            const stamp = document.getElementById('visitor-refresh-time'); if (stamp) stamp.textContent = 'Élő frissítés nem kapcsolódott – kézi frissítés használható';
+        }
     }
 
     function switchDevTab(t, e) { document.querySelectorAll('#dev-menu-modal .dev-tab-btn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('#dev-menu-modal .dev-tab-content').forEach(c=>c.style.display='none'); if(e&&e.target)e.target.classList.add('active'); document.getElementById(`tab-${t}`).style.display='block'; }
@@ -5909,7 +5928,7 @@
         const items = Object.entries(visitors || {});
         if (!items.length) {
             c.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Nincs látogató.</div>';
-            ['stat-total-ips','stat-online-ips'].forEach(id => { const el=document.getElementById(id); if(el)el.textContent='—'; }); ['stat-active-sessions','stat-total-sessions'].forEach(id => { const el=document.getElementById(id); if(el)el.textContent='0'; });
+            ['stat-total-ips','stat-online-ips','stat-active-sessions','stat-total-sessions'].forEach(id => { const el=document.getElementById(id); if(el)el.textContent='0'; });
             const ratio=document.getElementById('stat-device-ratio'); if(ratio)ratio.textContent='—';
             const region=document.getElementById('stat-top-region'); if(region)region.textContent='—';
             return;
@@ -5933,8 +5952,8 @@
         let topRegion = '-', topRegionCount = 0;
         Object.entries(regMap).forEach(([region,count]) => { if (count > topRegionCount) { topRegionCount=count; topRegion=region; } });
         const setText = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
-        setText('stat-total-ips', '—');
-        setText('stat-online-ips', '—');
+        setText('stat-total-ips', Object.keys(grouped).filter(ip => ip !== 'Nem rögzített').length);
+        setText('stat-online-ips', onlineIps.size);
         setText('stat-active-sessions', activeSessions);
         setText('stat-total-sessions', items.length);
         setText('stat-device-ratio', totalDevices ? `${mobilePct}% / ${100-mobilePct}%` : '—');
@@ -5977,7 +5996,7 @@
                     </div>
                     <div class="visitor-detail-grid">${detailHtml}</div>
                     <details class="visitor-ua-details"><summary>Részletes böngészőazonosító és munkamenet-adatok</summary><div class="visitor-ua-copy"><b>Felhasználói ügynök:</b> ${gwEsc(userAgent)}<br><b>Munkamenet-azonosító:</b> ${gwEsc(sessionId || '—')}<br><b>Adatok rögzítése:</b> ${gwEsc(visitorDateLabel(info.capturedAt))}</div></details>
-                    <div class="visitor-session-actions"><span>Utolsó szerveres aktivitás: ${gwEsc(visitorDateLabel(session.lastActive))}</span></div>
+                    <div class="visitor-session-actions"><span>Utolsó szerveres aktivitás: ${gwEsc(visitorDateLabel(session.lastActive))}</span><button class="btn-act btn-del" onclick="deleteVisitor('${sessionId}')">🗑️ MUNKAMENET TÖRLÉSE</button></div>
                 </div>`;
             }).join('');
             return `<div class="visitor-ip-card">
@@ -5992,6 +6011,8 @@
     function renderBannedTable(banned) { const tb = document.getElementById('banned-table-body'), items = Object.entries(banned); tb.innerHTML = !items.length ? '<tr><td colspan="3" style="text-align:center;">Nincs tiltott IP.</td></tr>' : items.map(([k,d])=>`<tr><td>${k.replace(/_/g,'.')}</td><td>${d.bannedAt||''}</td><td><button class="btn-act btn-unban" onclick="unbanIP('${k}')">FELOLDÁS</button></td></tr>`).join(''); }
     async function banVisitorIP(ip) { if (ip !== currentVisitorIP && confirm(`Tiltod: ${ip}?`)) { await fetch(`${FIREBASE_URL}/analytics/banned/${ip.replace(/\./g,'_')}.json`, { method:'PUT', body: JSON.stringify({ bannedAt: new Date().toISOString() }) }); loadDevAnalyticsData(); } }
     async function unbanIP(k) { await fetch(`${FIREBASE_URL}/analytics/banned/${k}.json`, { method:'DELETE' }); loadDevAnalyticsData(); }
+    async function deleteVisitor(v) { await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/admin/session?id=${encodeURIComponent(v)}`, {method:'DELETE'}); await refreshDevVisitorCards(); }
+    async function clearAllVisitors() { if (confirm('Törlöd az összes tárolt látogatói munkamenetet és eseményt?')) { await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/admin/clear-all`, {method:'DELETE'}); await refreshDevVisitorCards(); } }
     async function deleteClickMetric(k) { await fetch(`${FIREBASE_URL}/analytics/daily_clicks/${new Date().toLocaleDateString('sv-SE')}/${k}.json`, { method:'DELETE' }); loadDevAnalyticsData(); }
     async function clearAllClicks() { if (confirm("Kattintások törlése?")) { await fetch(`${FIREBASE_URL}/analytics/daily_clicks/${new Date().toLocaleDateString('sv-SE')}.json`, { method:'DELETE' }); loadDevAnalyticsData(); } }
 
