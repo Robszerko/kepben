@@ -881,7 +881,7 @@
 .kb-iss-map{border-color:#b8cde2!important}
 
 </style>
-<meta name="kepben-realtime-build" content="2026-11-17-iss-subpoint-comfort-drap-radar-live-v10">
+<meta name="kepben-realtime-build" content="2026-11-27-realtime-analytics-websocket-v1">
 <style id="pws-county-radar-styles">
 .pws-radar-county{margin-top:9px;padding:11px 12px;border:1px solid #bdd5e7;border-radius:14px;background:linear-gradient(145deg,#f7fbff,#eaf3fa);color:#17324c;box-shadow:0 4px 13px rgba(31,65,96,.05)}
     .pws-radar-county-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
@@ -912,6 +912,26 @@
     @media(max-width:620px){.pws-radar-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:420px){.pws-radar-county{padding:9px}.pws-radar-town-grid{grid-template-columns:1fr}.pws-radar-county-summary span{flex:1 1 44%}}
 </style>
+
+<style id="pws-county-observations-style">
+.pws-county-observations{margin-top:12px;padding:14px;border:1px solid #b7cede;border-radius:15px;background:linear-gradient(145deg,#fbfdff,#edf4fa);color:#183750;box-shadow:0 5px 16px rgba(31,65,96,.06);font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.pws-county-obs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pws-county-obs-title{color:#123d5c;font:900 .82rem/1.3 Inter,system-ui,sans-serif;letter-spacing:.025em}
+.pws-county-obs-sub{margin-top:4px;color:#526f86;font:600 .68rem/1.5 Inter,system-ui,sans-serif}
+.pws-county-obs-status{flex:0 0 auto;padding:6px 9px;border:1px solid #c1d5e5;border-radius:999px;background:#fff;color:#315b78;font:800 .61rem/1.2 'Space Mono',monospace}
+.pws-county-obs-status.is-stale{border-color:#e8c994;background:#fff8e9;color:#946018}
+.pws-county-obs-refresh{display:inline-block;margin-top:7px;color:#476d87;font:800 .57rem/1.2 'Space Mono',monospace;letter-spacing:.02em}
+.pws-county-obs-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;margin:12px 0}
+.pws-county-obs-metric{min-width:0;min-height:77px;padding:9px 10px;border:1px solid #d3e1eb;border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 1px 3px rgba(25,60,90,.035)}
+.pws-county-obs-metric span{display:block;color:#526f85;font:750 .61rem/1.3 Inter,system-ui,sans-serif}
+.pws-county-obs-metric strong{display:block;margin-top:5px;color:#123e5e;font:850 .88rem/1.25 'Space Mono',monospace;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pws-county-obs-metric small{display:block;margin-top:4px;color:#637d91;font:600 .59rem/1.35 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.pws-county-obs-note{margin-top:10px;color:#536f84;font:550 .63rem/1.55 Inter,system-ui,sans-serif}
+.pws-county-obs-empty{padding:14px;border:1px dashed #c3d6e5;border-radius:10px;background:#fff;color:#536f84;font:600 .68rem/1.55 Inter,system-ui,sans-serif}
+@media(max-width:720px){.pws-county-obs-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.pws-county-observations{padding:11px}.pws-county-obs-title{font-size:.76rem}}
+@media(max-width:390px){.pws-county-obs-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pws-county-obs-metric{padding:8px;min-height:70px}.pws-county-obs-metric span{font-size:.56rem}.pws-county-obs-metric strong{font-size:.78rem}}
+</style>
+
 <style id="lhny-airport-archive-styles">
 .channel-column.is-airport-archive-column .channel-column-body{padding:10px!important;gap:10px!important;background:#edf3f9!important;display:block!important;overflow-y:auto!important}
 .aa-shell{color:#102033;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:11px}
@@ -941,17 +961,23 @@
 .pws-nyir-radar-map .leaflet-container{width:100%;height:100%;font-family:Inter,system-ui,sans-serif;background:#e8eef4;outline:0}
 .pws-nyir-radar-map .leaflet-control-attribution{font:600 8px/1.25 Inter,system-ui,sans-serif;background:rgba(255,255,255,.82);color:#42566a;padding:2px 5px;border-radius:5px 0 0 0;box-shadow:0 1px 5px rgba(15,23,42,.12)}
 .pws-nyir-radar-map .leaflet-control-attribution a{color:#155b92}
-.pws-nyir-radar-map .leaflet-tile{transition:none!important;image-rendering:auto}
+.pws-nyir-radar-map .leaflet-tile{transition:opacity 220ms cubic-bezier(.22,.61,.36,1)!important;image-rendering:auto}
+.pws-nyir-radar-map .leaflet-image-layer{transition:opacity 300ms cubic-bezier(.22,.61,.36,1)!important}
+.pws-nyir-radar-map .leaflet-layer{transition:opacity 300ms cubic-bezier(.22,.61,.36,1)}
+.pws-radar-vector-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important;background:transparent!important;overflow:hidden}
+.pws-radar-vector-labels canvas{pointer-events:none!important;image-rendering:auto!important}
+.pws-nyir-radar-map .leaflet-pane.pws-radar-vector-labels-pane{pointer-events:none!important}
 .pws-nyir-radar-map .leaflet-pane.leaflet-overlay-pane{z-index:420}
 .pws-nyir-radar-map .leaflet-pane.leaflet-marker-pane{z-index:620}
 .pws-nyir-radar-map .leaflet-div-icon{background:transparent;border:0}
 .pws-nyir-radar-map .leaflet-marker-icon{pointer-events:none}
 
-.pws-radar-map-legend-below{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:9px 13px 10px;background:linear-gradient(90deg,#0a2945,#103d5b);border-top:1px solid rgba(180,220,240,.13);color:#eff8ff;pointer-events:none}
-.pws-radar-map-legend-title{display:flex;align-items:center;justify-content:space-between;gap:6px;font:800 8px/1.2 Inter,system-ui,sans-serif;color:#f4fbff}
-.pws-radar-map-legend-title small{font:700 7px/1 'Space Mono',monospace;color:#a9c7da}
-.pws-radar-map-legend-bar{height:7px;margin-top:0;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:linear-gradient(90deg,#88ddee 0%,#00a3e0 20%,#005588 39%,#ffee00 56%,#ffaa00 70%,#ff4400 84%,#c10000 93%,#ffaaff 100%)}
-.pws-radar-map-legend-labels{display:flex;justify-content:space-between;gap:3px;margin-top:0;color:#c2d9e7;font:650 6.5px/1.1 Inter,system-ui,sans-serif}
+.pws-radar-map-legend-below{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 15px 13px;background:linear-gradient(90deg,#0a2945,#103d5b);border-top:1px solid rgba(180,220,240,.18);color:#eff8ff;pointer-events:none}
+.pws-radar-map-legend-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font:850 .72rem/1.3 Inter,system-ui,sans-serif;color:#f4fbff}
+.pws-radar-map-legend-title small{font:800 .62rem/1 'Space Mono',monospace;color:#c1d9e8}
+.pws-radar-map-legend-bar{height:11px;margin-top:0;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(90deg,#88ddee 0%,#00a3e0 20%,#005588 39%,#ffee00 56%,#ffaa00 70%,#ff4400 84%,#c10000 93%,#ffaaff 100%)}
+.pws-radar-map-legend-bar.hungaromet{background:linear-gradient(90deg,#1017a0 0%,#064dc8 13%,#008dd7 25%,#00b8c5 36%,#2acb72 48%,#8cda35 58%,#e0e52b 68%,#ffbf1b 78%,#f47713 87%,#d52712 94%,#8f0810 100%)}
+.pws-radar-map-legend-labels{display:flex;justify-content:space-between;gap:3px;margin-top:0;color:#c2d9e7;font:700 .61rem/1.2 Inter,system-ui,sans-serif}
 
 .pws-radar-map-error{position:absolute;z-index:800;inset:auto 10px 54px 10px;padding:8px 10px;border:1px solid #fecaca;border-radius:8px;background:rgba(255,248,248,.96);color:#991b1b;font:700 10px/1.4 Inter,system-ui,sans-serif;text-align:center}
 .pws-radar-fallback-img{display:block;width:100%;height:100%;object-fit:cover}
@@ -962,20 +988,24 @@
 .pws-radar-timeline-actions button{transition:background .16s ease,border-color .16s ease,transform .16s ease}
 .pws-radar-timeline-actions button:hover:not(:disabled){background:rgba(255,255,255,.2);border-color:rgba(191,226,242,.6);transform:translateY(-1px)}
 @media(max-width:680px){.pws-live-radar-visual{height:300px}.pws-radar-map-legend-below{padding:9px 11px}}
-@media(max-width:420px){.pws-live-radar-visual{height:278px}.pws-radar-map-legend-below{padding:8px 10px}.pws-radar-map-legend-labels{font-size:6px}.pws-radar-timeline-actions button{padding:7px 7px;font-size:.58rem}}
+@media(max-width:420px){.pws-live-radar-visual{height:278px}.pws-radar-map-legend-below{padding:8px 10px}.pws-radar-map-legend-labels{font-size:.55rem}.pws-radar-timeline-actions button{padding:7px 7px;font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.pws-nyir-radar-map .leaflet-tile,.pws-radar-timeline-actions button{transition:none!important}}
+
+.pws-radar-product-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 14px 10px;background:linear-gradient(145deg,#0c2440,#14566d)}
+.pws-radar-product-tabs button{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 9px;border:1px solid rgba(191,226,242,.28);border-radius:10px;background:rgba(255,255,255,.075);color:#e8f6ff;text-align:left;cursor:pointer;font:700 .61rem/1.2 Inter,system-ui,sans-serif}
+.pws-radar-product-tabs button strong{font:850 .68rem/1.2 Inter,system-ui,sans-serif;color:inherit}
+.pws-radar-product-tabs button small{font:600 .52rem/1.25 Inter,system-ui,sans-serif;color:#b9d8e9}
+.pws-radar-product-tabs button.active{background:#e3f4fb;color:#0b3a58;border-color:#e3f4fb;box-shadow:0 2px 8px rgba(0,0,0,.13)}
+.pws-radar-product-tabs button.active small{color:#42677f}
+.pws-radar-product-tabs button:disabled{opacity:.55;cursor:wait}
+@media(max-width:420px){.pws-radar-product-tabs{gap:5px;padding-left:10px;padding-right:10px}.pws-radar-product-tabs button{padding:7px 6px}.pws-radar-product-tabs button strong{font-size:.61rem}.pws-radar-product-tabs button small{font-size:.48rem}}
 </style>
 
 <style id="kepben-radar-hungary-and-readable-cloud-guide">
 .pws-radar-view-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px;background:linear-gradient(145deg,#0c2440,#14566d)}
 .pws-radar-view-tabs button{border:1px solid rgba(191,226,242,.35);background:rgba(255,255,255,.09);color:#e5f5ff;border-radius:9px;padding:7px 11px;font:750 .64rem/1.2 'Inter',sans-serif;cursor:pointer;transition:background .14s ease,border-color .14s ease}
 .pws-radar-view-tabs button.active{background:#e3f4fb;color:#0b3a58;border-color:#d3edf8;box-shadow:0 2px 7px rgba(0,0,0,.12)}
-.pws-radar-view-tabs button:focus-visible,.pws-radar-hungary-zoom button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
-.pws-radar-hungary-zoom{position:absolute;right:10px;top:10px;z-index:700;display:grid;gap:5px}
-.pws-radar-hungary-zoom[hidden]{display:none!important}
-.pws-radar-hungary-zoom button{width:32px;height:32px;border:1px solid rgba(15,45,68,.22);border-radius:8px;background:rgba(255,255,255,.94);color:#123c5b;font:800 19px/1 'Inter',sans-serif;box-shadow:0 2px 8px rgba(10,30,48,.2);cursor:pointer}
-.pws-radar-hungary-zoom button:hover{background:#e5f5ff}
-.pws-radar-hungary-zoom button:disabled{opacity:.38;cursor:not-allowed}
+.pws-radar-view-tabs button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 .pws-sat-cloud-card{margin-top:9px;padding:11px 12px;border:1px solid #d9e5ef;border-radius:12px;background:linear-gradient(145deg,#fff,#f5f9fc);color:#173650}
 .pws-sat-cloud-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px}
 .pws-sat-cloud-head b{display:block;font:850 .72rem/1.25 'Inter',sans-serif;color:#173650}
@@ -1094,11 +1124,41 @@
 
 </style>
 
+
+<style id="kepben-radar-card-fit-v2">
+/* A radar és a megyei állomási adatok mindig a befoglaló PWS-kártyán belül maradnak. */
+.pws-live-insights,.pws-live-radar,.pws-live-radar-visual,.pws-nyir-radar-map,
+.pws-live-insights{width:100%;grid-template-columns:minmax(0,1fr);}
+.pws-live-radar{width:100%;}
+.pws-live-radar-visual{height:clamp(240px,30vw,360px);width:100%;}
+.pws-nyir-radar-map{width:100%;height:100%;}
+.pws-county-observations{width:100%;margin-top:10px;padding:clamp(10px,1.3vw,16px);overflow:hidden;}
+.pws-county-obs-head{align-items:center;min-width:0;}
+.pws-county-obs-title{font-size:clamp(.72rem,.9vw,.86rem);line-height:1.35;overflow-wrap:anywhere;}
+.pws-county-obs-sub{font-size:clamp(.64rem,.75vw,.72rem);line-height:1.45;}
+.pws-county-obs-head-status{display:grid;justify-items:end;gap:4px;flex:0 0 auto;}
+.pws-county-obs-refresh{font:850 .58rem/1.25 Inter,system-ui,sans-serif;color:#315d7a;letter-spacing:.025em;text-align:right;white-space:nowrap;}
+.pws-county-obs-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 10px;}
+.pws-county-obs-metric{display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-width:0;min-height:84px;padding:10px 11px;overflow:hidden;border-radius:11px;background:linear-gradient(145deg,#fff 0%,#f6fafe 100%);box-shadow:0 2px 6px rgba(27,62,89,.035);}
+.pws-county-obs-metric span{font:750 .60rem/1.3 Inter,system-ui,sans-serif;color:#5b7184;overflow-wrap:anywhere;}
+.pws-county-obs-metric strong{display:block;font:850 clamp(.88rem,1.2vw,1.06rem)/1.15 Inter,system-ui,sans-serif;color:#123b58;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.pws-county-obs-metric small{display:block;margin-top:1px;font:650 .58rem/1.25 Inter,system-ui,sans-serif;color:#70869a;overflow-wrap:anywhere;}
+.pws-county-obs-note{margin-top:10px;padding-top:8px;border-top:1px solid #dce7ef;color:#62798c;font:600 .59rem/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere;}
+@media(max-width:900px){.pws-county-obs-metrics{grid-template-columns:repeat(3,minmax(0,1fr));}.pws-live-radar-visual{height:clamp(245px,36vw,330px);}}
+@media(max-width:620px){.pws-county-obs-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}.pws-live-radar-visual{height:280px;}.pws-county-obs-metric{min-height:72px;padding:8px;}}
+@media(max-width:360px){.pws-live-radar-visual{height:250px;}}
+</style>
+
+<style id="kb-analytics-live-style">
+.kb-analytics-info{font:500 .57rem/1.45 Inter,system-ui,sans-serif;color:#64748b;text-align:left;max-width:880px}
+.kb-analytics-events{margin-top:16px;border:1px solid #334b64;border-radius:12px;background:#101e30;padding:12px}.kb-analytics-events-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#e2efff;font:800 .76rem 'Space Mono',monospace;margin-bottom:9px}.kb-analytics-events-sub{font:500 .61rem Inter,system-ui,sans-serif;color:#91a9c2}.kb-analytics-event-row{display:grid;grid-template-columns:145px 120px minmax(0,1fr);gap:8px;align-items:start;padding:8px 9px;border-top:1px solid rgba(71,98,126,.38);color:#dbeafe;font:500 .67rem/1.45 Inter,system-ui,sans-serif}.kb-analytics-event-time{color:#8eabc8;font-family:'Space Mono',monospace;font-size:.59rem}.kb-analytics-event-kind{font-weight:800;color:#7dd3fc}.kb-analytics-event-desc{min-width:0;overflow-wrap:anywhere}.kb-analytics-event-desc small{display:block;color:#8da6c0;margin-top:2px;overflow-wrap:anywhere}.kb-analytics-status{color:#86efac;font:700 .62rem 'Space Mono',monospace}
+@media(max-width:720px){.kb-analytics-event-row{grid-template-columns:1fr 1fr}.kb-analytics-event-desc{grid-column:1/-1}}
+</style>
+
 </head>
 <body>
 
 <div id="app-background-canvas"></div>
-
 <div id="banned-screen">
     <h1 style="font-size:2.5rem; margin-bottom:10px;">⛔ HOZZÁFÉRÉS MEGTAGADVA</h1>
     <p style="color:#94a3b8; max-width:500px; font-size:0.9rem;">Az Ön IP-címe tiltólistán szerepel ebben a rendszerben.</p>
@@ -1128,6 +1188,9 @@
             <button class="dev-tab-btn" onclick="switchDevTab('theme', event)">🎨 TÉMA ÉS STÍLUS</button>
         </div>
         <div class="dev-body">
+            <div style="margin:0 0 12px;padding:9px 12px;border:1px solid rgba(245,158,11,.35);border-radius:8px;background:rgba(245,158,11,.08);color:#fcd34d;font:600 .68rem/1.5 Inter,system-ui,sans-serif;">
+                Fejlesztői belépés: 5 gyors kattintás a logóra. Ez rejtett kezelőfelületi nyitás, nem jelszavas hozzáférés-védelem; a nyilvános oldalt megnyitó bárki felfedezheti a panelt és az itt elérhető beállításokat.
+            </div>
             <div class="stafeta-container">
                 <div class="stafeta-title"><span>⚡ CLOUDFLARE WORKERS & STAFÉTA MONITOR</span><span id="stafeta-status-badge" style="font-size:0.68rem; padding:3px 8px; border-radius:6px; background:rgba(34,197,94,0.15); color:#22c55e; border:1px solid rgba(34,197,94,0.3);">🟢 ELSŐDLEGES AKTÍV</span></div>
                 <div class="stafeta-grid">
@@ -1145,22 +1208,26 @@
 
             <div id="tab-visitors" class="dev-tab-content">
                 <div class="term-stats-grid" style="margin-bottom: 14px;">
-                    <div class="stat-card"><div class="stat-card-title">Egyedi IP-cím</div><div class="stat-card-val" id="stat-total-ips" style="color:#38bdf8;">0</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Online IP most</div><div class="stat-card-val" id="stat-online-ips" style="color:#22c55e;">0</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Aktív munkamenet</div><div class="stat-card-val" id="stat-active-sessions" style="color:#22c55e;">0</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Összes munkamenet</div><div class="stat-card-val" id="stat-total-sessions">0</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Mobil / asztali</div><div class="stat-card-val" id="stat-device-ratio" style="color:#f59e0b;">0% / 0%</div></div>
-                    <div class="stat-card"><div class="stat-card-title">Legaktívabb régió</div><div class="stat-card-val" id="stat-top-region" style="font-size:0.85rem; color:#22c55e;">-</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Egyedi látogatók</div><div class="stat-card-val" id="stat-total-ips" style="color:#38bdf8;">NEM AZONOSÍTJUK</div></div>
+                    <div class="stat-card"><div class="stat-card-title">IP-cím szerinti bontás</div><div class="stat-card-val" id="stat-online-ips" style="color:#22c55e;">NEM GYŰJTJÜK</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Nyitott böngészőlapok / ablakok</div><div class="stat-card-val" id="stat-active-sessions" style="color:#22c55e;">0</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Ebből látható lap</div><div class="stat-card-val" id="stat-total-sessions">0</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Eszközazonosítás</div><div class="stat-card-val" id="stat-device-ratio" style="color:#f59e0b;">NEM GYŰJTJÜK</div></div>
+                    <div class="stat-card"><div class="stat-card-title">Földrajzi bontás</div><div class="stat-card-val" id="stat-top-region" style="font-size:0.85rem; color:#22c55e;">NEM GYŰJTJÜK</div></div>
+                </div>
+                <div class="kb-analytics-info" style="margin:0 0 12px;padding:10px 12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);border-radius:8px;color:#cbd5e1;max-width:none;">
+                    A számláló minden megnyitott böngészőlapot külön számol, nem embereket. Egy felhasználó több lappal többször szerepelhet. Az egyéni IP-, eszköz- és kattintási előzmények nem láthatók.
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-                    <input type="text" id="visitor-search-input" onkeyup="filterVisitorsList()" placeholder="🔍 Keresés IP, Név, Helyszín vagy Eszköz alapján..." style="background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:8px 12px; border-radius:6px; font-family:'Space Mono',monospace; font-size:0.75rem; flex:1; min-width:220px; outline:none;">
-                    <div style="display:flex; gap:8px; align-items:center;"><button class="btn-act btn-alias" style="padding:8px 12px;" onclick="clearOldInactives()">🧹 INAKTÍVAK TÖRLÉSE (&gt;24ó)</button><button class="btn-danger-all" style="margin-bottom:0;" onclick="clearAllVisitors()">🗑️ ÖSSZES LÁTOGATÓ TÖRLÉSE</button></div>
+                    <span style="color:#94a3b8;font-size:.72rem;">Összesített, valós idejű jelenléti adatok</span>
+                    <div style="display:flex; gap:8px; align-items:center;"><button class="btn-act btn-alias" style="padding:8px 12px;" onclick="refreshDevVisitorCards()">↻ ADATOK FRISSÍTÉSE</button></div>
                 </div>
                 <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-                    <div id="online-count-badge" style="font-family:'Space Mono',monospace; font-size:0.8rem; font-weight:700;">🟢 ÉLŐBEN ONLINE: 0 FŐ</div>
-                    <div id="visitor-refresh-time" style="font-family:'Space Mono',monospace;font-size:0.62rem;color:#94a3b8;">Részletes lista: betöltés alatt</div>
+                    <div id="online-count-badge" style="font-family:'Space Mono',monospace; font-size:0.8rem; font-weight:700;">🟢 ÉLŐBEN NYITVA: 0 LAP / ABLAK</div>
+                    <div id="visitor-refresh-time" style="font-family:'Space Mono',monospace;font-size:0.62rem;color:#94a3b8;">Anonim jelenlét: betöltés alatt</div>
                 </div>
                 <div id="visitors-cards-container"><div style="text-align:center; color:#94a3b8; padding:20px;">Látogatók betöltése...</div></div>
+                <div class="kb-analytics-events"><div class="kb-analytics-events-head"><span>🧭 EGYÉNI NAPLÓZÁS KIKAPCSOLVA</span><span class="kb-analytics-events-sub">Csak anonim lapszám · cikk-kattintások összesítve</span></div><div id="analytics-events-list"><div style="padding:8px;color:#91a9c2;font-size:.68rem;">Események betöltése...</div></div></div>
             </div>
 
             <div id="tab-clicks" class="dev-tab-content" style="display:none;"><button class="btn-danger-all" onclick="clearAllClicks()">🗑️ MAI KATTINTÁSI STATISZTIKA TÖRLÉSE</button><div class="dev-table-container"><table class="dev-table"><thead><tr><th>CIKK / HÍR CÍME</th><th>KATTINTÁSOK SZÁMA</th><th>MŰVELET</th></tr></thead><tbody id="clicks-table-body"><tr><td colspan="3" style="text-align:center;">Adatok betöltése...</td></tr></tbody></table></div></div>
@@ -1305,7 +1372,7 @@
     </div>
 
     <div class="ticker-block">
-        <div class="header-live-badge" id="ticker-live-badge" title="Pillanatnyi aktív olvasók az oldalon"><svg class="header-live-person-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span id="header-online-count">0</span></div>
+        <div class="header-live-badge" id="ticker-live-badge" title="Valós időben nyitva lévő böngészőlapok / ablakok száma; nem azonos a személyek számával"><svg class="header-live-person-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span id="header-online-count">0</span></div>
         <div class="ticker-content" id="news-ticker-content">
             <div class="ticker-news-wrapper" id="ticker-news-wrapper">
                 <div class="ticker-top-row"><span class="ticker-time" id="ticker-time">--:--</span><img class="ticker-source-logo" id="ticker-source-logo" src="" alt="" style="display:none;" loading="lazy" decoding="async"><span class="ticker-source-name" id="ticker-source-name">FORRÁS</span><a href="#" target="_blank" class="ticker-title-link" id="ticker-title">Hírszalag inicializálása...</a></div>
@@ -1334,7 +1401,7 @@
     <div id="yesterday-wrapper" style="display:none;"><div class="channels-multi-grid" id="yesterday-grid"></div></div>
 </div>
 
-<footer style="text-align: right; font-size: 0.62rem; font-weight: 600; color: #334155; padding-top: 12px; font-family:'Space Mono',monospace;">© Robi 2026 · Minden jog fenntartva</footer>
+<footer style="text-align:left; font-size:0.62rem; font-weight:600; color:#334155; padding-top:12px; font-family:'Space Mono',monospace;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;"><span class="kb-analytics-info">Látogatottsági tájékoztató: az anonim számláló véletlen munkamenet-azonosítót, nyitott lapok számát és jelenléti időt rögzít legfeljebb 7 napig. Az analitikai munkamenetekhez IP-címet és eszközazonosító adatot nem mentünk, egyéni kattintási naplót nem készítünk; a cikkek kattintásszáma csak összesítve jelenik meg. A webhely külön IP-tiltólista-ellenőrzése ettől függetlenül megmarad.</span><span>© Robi 2026 · Minden jog fenntartva</span></footer>
 
 <script>
     // Backward-compatibility guard: older cached page fragments referenced phaseFrac
@@ -1383,11 +1450,14 @@
     };
     let pwsMetarState = { data: null, loading: false, error: '', lastFetchAt: 0 };
     let pwsSatelliteState = { product: 'InfraCloud', data: null, loading: false, error: '', frameIndex: 0, playing: false, playTimer: null, lastFetchAt: 0, zoomMode: 'hungary', collapsed: false };
-    let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county' };
+    let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false };
     let pwsRadarLeafletPromise = null;
-    let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, radarLayer: null, radarUrl: '', theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
+    let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
+    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null };
     const PWS_HUNGARY_BOUNDARY_URL = 'https://maps.pispace.eu/data-download/?file=hungary-boundary.geojson&set=hungary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
+    // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
+    const PWS_HUNGAROMET_RADAR_BOUNDS = [[44.004,13.5],[50.5,25.5]]; // HungaroMet hivatalos lat/lon lefedettség
     let spaceWeatherConfig = { enabled: false };
     const AIRPORT_ARCHIVE_FIRST_DAY = '1972-12-31';
     let airportArchiveConfig = { enabled: false, position: 4, refreshMin: 15, firstDay: AIRPORT_ARCHIVE_FIRST_DAY };
@@ -1395,7 +1465,7 @@
 
     let spaceWeatherState = { solar: null, iss: null, passes: null, groundWeather: null, groundLocation: null, solarLoading: false, issLoading: false, passesLoading: false, groundLoading: false, solarError: '', issError: '', passesError: '', groundError: '', lastSolarFetchAt: 0, lastIssFetchAt: 0, lastPassesFetchAt: 0, lastGroundFetchAt: 0, timerId: null };
 
-    const KEPBEN_LIVE_OBSERVATIONS_BUILD = "2026-11-17-iss-groundpoint-radar-timeline-analysis-v9";
+    const KEPBEN_LIVE_OBSERVATIONS_BUILD = "2026-11-27-radar-clock-10m-county-cors-fix-v1";
     const OM_SYNC_SLOT_MS = 10 * 60 * 1000;
     let nyirOmState = {
         raw: null, isMultiModel: false, modelLabel: 'Open-Meteo · best_match',
@@ -1408,8 +1478,10 @@
     let kockaPwsConfig = { mode: 'radio', stationId: '', customName: '', intervalMin: 1 }, kockaFetchIntervalId = null;
     let radarConfig = { enabled: true, autoHide: false, cityName: 'Nyíregyháza', lat: 47.9554, lon: 21.7167, intervalMin: 2 }, radarIntervalId = null;
     let radioConfig = { name: '', streamUrl: '', metaUrl: '', nowPlaying: '' }, radioStationsList = [], isRadioPlaying = false, radioVolume = parseFloat(localStorage.getItem('kb_radio_vol') || "1.0"), isRadioMuted = false;
-    let tickerNews = [], currentTickerIndex = 0, currentVisitorIP = "127.0.0.1", currentSessionId = "", activeSeconds = parseInt(sessionStorage.getItem('kb_active_seconds') || "0"), isTabActive = true;
-    let visitorHeartbeatTimerId = null, onlineCountInFlight = false, onlineMetaLastFetchAt = 0, visitorTrackingStarted = false, devVisitorsRefreshTimerId = null, devVisitorsRefreshInFlight = false;
+    const KEPBEN_ANALYTICS_URL = 'https://kepben-analytics.androjid23-1b8.workers.dev';
+    const analyticsConsentMode = 'basic'; // Kulcs és engedélykérő nélkül csak anonim munkamenet-statisztika készül.
+    let tickerNews = [], currentTickerIndex = 0, currentVisitorIP = "Ismeretlen", currentSessionId = "", activeSeconds = 0, isTabActive = true;
+    let latestAnalyticsSnapshot = null, visitorHeartbeatTimerId = null, onlineCountInFlight = false, onlineMetaLastFetchAt = 0, visitorTrackingStarted = false, visitorSocket = null, visitorReconnectTimerId = null, visitorReconnectEnabled = false, devVisitorsRefreshInFlight = false, analyticsIpNames = {}, analyticsBanned = {};
     let nyirWeatherConfig = { enabled: false, forecastStripEnabled: false, forecastPosition: 'under_top3', forecastIntervalMin: 10, primarySource: 'worker', position: 2, url: "" };
     let themeConfig = { preset: 'silver', cardBg: 'white_glass', fontFamily: 'Inter' };
 
@@ -1445,9 +1517,9 @@
         isTabActive = !document.hidden;
         if (currentSessionId) {
             if (document.hidden) markVisitorInactive();
-            else { updateVisitorHeartbeat(); updateRealtimeOnlineCount(); }
+            else { updateVisitorHeartbeat(); updateRealtimeOnlineCount(); if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); }
         }
-        if (document.hidden) { stopSpaceWeatherEngine(); pwsStopRadarPlayback(); pwsRadarStopRefreshSchedule(); }
+        if (document.hidden) { stopSpaceWeatherEngine(); pwsStopRadarPlayback(); pwsRadarStopRefreshSchedule(); pwsCountyMeteoStopSchedule(); }
         if (!document.hidden) {
             if (spaceWeatherConfig && spaceWeatherConfig.enabled) startSpaceWeatherEngine();
             if (nyirWeatherConfig && nyirWeatherConfig.enabled) loadWeather();
@@ -1455,21 +1527,25 @@
                 const slotNow = Math.floor(Date.now() / OM_SYNC_SLOT_MS);
                 if (Date.now() - pwsInyreg42State.lastCurrentFetch >= 28000 || nyirOmState.lastForecastSlot !== slotNow || googleWeatherLastClientSlot !== slotNow) fetchPwsInyreg42Data(false);
                 refreshPwsMapsIfDue(true);
+                pwsFetchCountyMeteo(false);
+                pwsCountyMeteoScheduleNextRefresh();
                 if (pwsRadarState.inViewport && !pwsRadarState.userPaused) pwsRadarStartPlayback(true);
             }
         }
     });
-    window.addEventListener("pageshow", () => { refreshPwsMapsIfDue(true); if (currentSessionId && !document.hidden) { updateVisitorHeartbeat(); updateRealtimeOnlineCount(); } });
-    window.addEventListener("pagehide", () => { markVisitorInactive(); });
+    window.addEventListener("pageshow", () => { refreshPwsMapsIfDue(true); if (!document.hidden && pwsInyreg42Config?.enabled) { pwsFetchCountyMeteo(false); pwsCountyMeteoScheduleNextRefresh(); } { visitorReconnectEnabled=true; if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); updateVisitorHeartbeat(); updateRealtimeOnlineCount(); } });
+    window.addEventListener("pagehide", () => { markVisitorInactive(); visitorReconnectEnabled=false; if (visitorHeartbeatTimerId) { clearInterval(visitorHeartbeatTimerId); visitorHeartbeatTimerId=null; } if (visitorSocket) { try { visitorSocket.close(1000,'oldal elhagyása'); } catch (_) {} } });
     window.addEventListener("focus", () => {
         if (nyirWeatherConfig && nyirWeatherConfig.enabled) loadWeather();
         if (pwsInyreg42Config && pwsInyreg42Config.enabled) {
             const slotNow = Math.floor(Date.now() / OM_SYNC_SLOT_MS);
             if (Date.now() - pwsInyreg42State.lastCurrentFetch >= 28000 || nyirOmState.lastForecastSlot !== slotNow || googleWeatherLastClientSlot !== slotNow) fetchPwsInyreg42Data(false);
             refreshPwsMapsIfDue();
+            pwsFetchCountyMeteo(false);
+            pwsCountyMeteoScheduleNextRefresh();
         }
     });
-    setInterval(() => { if (isTabActive) { activeSeconds++; sessionStorage.setItem('kb_active_seconds', activeSeconds.toString()); } }, 1000);
+    setInterval(() => { if (isTabActive) activeSeconds++; }, 1000);
 
     function shuffleArray(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } return array; }
     function detectDeviceInfo() {
@@ -2904,49 +2980,196 @@
         return pwsRadarLeafletPromise;
     }
     function pwsRadarApplyMapTheme(force=false) {
-        // A megyei és az országos radarnézet mindig nappali, településneves alaptérképet használ.
+        // A megyei és országos nézet világos Esri alapot és külön vektoros, tűéles településfeliratokat használ.
         const state = pwsRadarMapState, map = state.map;
         if (!map) return;
         if (state.nightLayer && map.hasLayer(state.nightLayer)) map.removeLayer(state.nightLayer);
         if (state.dayLayer && !map.hasLayer(state.dayLayer)) state.dayLayer.addTo(map);
         state.theme = 'day';
     }
+    let pwsRadarMapLibrePromise = null;
+    async function pwsRadarLoadMapLibre() {
+        if (window.maplibregl && typeof window.maplibregl.Map === 'function') return window.maplibregl;
+        if (!pwsRadarMapLibrePromise) {
+            pwsRadarMapLibrePromise = (async () => {
+                const cssId = 'pws-maplibre-gl-css';
+                let css = document.getElementById(cssId);
+                if (!css) {
+                    css = document.createElement('link'); css.id = cssId; css.rel = 'stylesheet';
+                    css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css';
+                    document.head.appendChild(css);
+                }
+                if (!css.sheet) await new Promise(resolve => {
+                    css.addEventListener('load', resolve, {once:true});
+                    css.addEventListener('error', resolve, {once:true});
+                    setTimeout(resolve, 1800);
+                });
+                const module = await import('https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.mjs');
+                const gl = module && typeof module.Map === 'function' ? module : (module.default || module);
+                if (!gl || typeof gl.Map !== 'function') throw new Error('A vektoros térképmotor nem indult el.');
+                window.maplibregl = gl;
+                return gl;
+            })().catch(error => { pwsRadarMapLibrePromise = null; throw error; });
+        }
+        return pwsRadarMapLibrePromise;
+    }
+    async function pwsRadarEnsureReferenceLabels(map, L) {
+        if (!map || !L) return;
+        const state = pwsRadarMapState;
+        if (!map.getPane('pwsRadarLabelsPane')) {
+            const pane = map.createPane('pwsRadarLabelsPane');
+            pane.style.zIndex = '630';
+            pane.style.pointerEvents = 'none';
+        }
+        if (state.vectorLabelsMap || state.referenceLabelsLayer || state.vectorLabelsLoading) return;
+        state.vectorLabelsLoading = true;
+        const addEsriFallback = () => {
+            if (state.map !== map || state.referenceLabelsLayer) return;
+            state.referenceLabelsLayer = L.tileLayer(
+                'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                { pane:'pwsRadarLabelsPane', minZoom:5, maxZoom:12, maxNativeZoom:16, tileSize:256, opacity:1, updateWhenIdle:true, keepBuffer:1, crossOrigin:true,
+                  attribution:'Helynevek és határok: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>' }
+            ).addTo(map);
+        };
+        try {
+            const gl = await pwsRadarLoadMapLibre();
+            if (state.map !== map || !map.getContainer()?.isConnected) return;
+            const pane = map.getPane('pwsRadarLabelsPane');
+            const host = document.createElement('div');
+            host.className = 'pws-radar-vector-labels';
+            host.style.position = 'absolute'; host.style.inset = '0';
+            host.style.width = '100%'; host.style.height = '100%';
+            host.style.pointerEvents = 'none'; host.style.background = 'transparent';
+            pane.appendChild(host);
+            const center = map.getCenter();
+            const vectorMap = new gl.Map({
+                container: host,
+                style: 'https://tiles.openfreemap.org/styles/positron',
+                center: [center.lng, center.lat],
+                zoom: map.getZoom(),
+                interactive: false,
+                attributionControl: false,
+                fadeDuration: 0,
+                renderWorldCopies: false,
+                maxPitch: 0,
+                dragRotate: false,
+                pitchWithRotate: false,
+                preserveDrawingBuffer: false,
+                antialias: false
+            });
+            state.vectorLabelsMap = vectorMap;
+            state.vectorLabelsHost = host;
+            state.vectorLabelsLoading = false;
+            const sync = () => {
+                if (state.map !== map || state.vectorLabelsMap !== vectorMap) return;
+                requestAnimationFrame(() => {
+                    if (state.vectorLabelsMap !== vectorMap) return;
+                    try {
+                        const c = map.getCenter();
+                        vectorMap.jumpTo({center:[c.lng,c.lat], zoom:map.getZoom(), bearing:0, pitch:0});
+                        vectorMap.resize();
+                    } catch (e) {}
+                });
+            };
+            state.vectorLabelsSync = sync;
+            map.on('moveend zoomend resize', sync);
+            vectorMap.once('load', () => {
+                if (state.map !== map || state.vectorLabelsMap !== vectorMap) return;
+                try {
+                    const layers = vectorMap.getStyle()?.layers || [];
+                    for (const layer of layers) {
+                        const isText = layer.type === 'symbol' && !!layer.layout?.['text-field'];
+                        if (!isText) {
+                            try { vectorMap.setLayoutProperty(layer.id, 'visibility', 'none'); } catch (e) {}
+                            continue;
+                        }
+                        try { vectorMap.setLayoutProperty(layer.id, 'visibility', 'visible'); } catch (e) {}
+                        // Vector glyphs are drawn at the display's native pixel ratio. A clear halo keeps
+                        // labels readable above strong radar echoes without duplicating base-map labels.
+                        try { vectorMap.setPaintProperty(layer.id, 'text-color', '#172b3b'); } catch (e) {}
+                        try { vectorMap.setPaintProperty(layer.id, 'text-halo-color', 'rgba(255,255,255,0.98)'); } catch (e) {}
+                        try { vectorMap.setPaintProperty(layer.id, 'text-halo-width', 1.55); } catch (e) {}
+                        try { vectorMap.setPaintProperty(layer.id, 'text-halo-blur', 0.18); } catch (e) {}
+                        if (layer.layout?.['icon-image']) { try { vectorMap.setPaintProperty(layer.id, 'icon-opacity', 0); } catch (e) {} }
+                    }
+                    state.vectorLabelsReady = true;
+                    sync();
+                    console.info('[KÉPBEN] A tűéles vektoros településfeliratok betöltődtek.');
+                } catch (e) {
+                    console.info('[KÉPBEN] A vektoros feliratok stílusának finomítása kimaradt.', e?.message || '');
+                }
+            });
+            vectorMap.on('error', event => {
+                if (state.vectorLabelsReady) return;
+                const message = event?.error?.message || '';
+                if (message) console.info('[KÉPBEN] A vektoros térképfelirat forrása átmenetileg nem érhető el.', message);
+            });
+            // If vector style/font loading is blocked on an older device/network, switch to a single raster fallback.
+            setTimeout(() => {
+                if (state.map !== map || state.vectorLabelsReady || state.vectorLabelsMap !== vectorMap) return;
+                try { map.off('moveend zoomend resize', sync); } catch (e) {}
+                try { vectorMap.remove(); } catch (e) {}
+                if (host.parentNode) host.parentNode.removeChild(host);
+                state.vectorLabelsMap=null; state.vectorLabelsHost=null; state.vectorLabelsSync=null; state.vectorLabelsLoading=false;
+                addEsriFallback();
+            }, 12000);
+        } catch (error) {
+            state.vectorLabelsLoading = false;
+            if (state.map !== map || state.referenceLabelsLayer) return;
+            console.info('[KÉPBEN] A vektoros feliratmotor nem érhető el; Esri raszteres feliratok maradnak.', error?.message || '');
+            addEsriFallback();
+        }
+    }
     function pwsRadarSetMapInteractions(map, enabled) {
+        // A radar nézetek teljesen rögzítettek: sem húzás, sem görgő, sem érintéses nagyítás.
         const names = ['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'];
-        names.forEach(name => {
-            const control = map && map[name];
-            if (!control) return;
-            try { enabled ? control.enable() : control.disable(); } catch (e) {}
-        });
+        names.forEach(name => { const control = map && map[name]; if (control) { try { control.disable(); } catch (e) {} } });
     }
     function pwsRadarConfigureMapView(map, view, force=false) {
         if (!map || !window.L) return;
         const state = pwsRadarMapState;
         const next = view === 'hungary' ? 'hungary' : 'county';
         if (!force && state.configuredView === next) return;
+
+        // A tényleges kártyaméretet érvényesítjük, mielőtt a régi, bevált nézetet beállítjuk.
+        try { map.invalidateSize({ pan:false, animate:false }); } catch (e) {}
+        map.setMinZoom(0);
+        map.setMaxZoom(18);
+
         if (next === 'hungary') {
+            // Országos mód: az eredeti, teljes Magyarországot mutató illesztés.
             const bounds = state.hungaryBounds || L.latLngBounds(PWS_HUNGARY_FALLBACK_BOUNDS);
-            const fitBounds = state.hungaryBounds || L.latLngBounds(PWS_HUNGARY_FALLBACK_BOUNDS);
             map.setMinZoom(6);
             map.setMaxZoom(9);
             map.setMaxBounds(bounds.pad(0.045));
             map.options.maxBoundsViscosity = 1.0;
-            pwsRadarSetMapInteractions(map, true);
-            map.fitBounds(fitBounds, {padding:[10,10], animate:false});
+            map.fitBounds(bounds, { padding:[10,10], animate:false });
         } else {
+            // Megyei mód: az eredeti Nyíregyháza-központú, 7-es zoom.
+            // Nem illesztjük újra a megyehatár befoglaló téglalapjához.
             map.setMaxBounds(null);
             map.setMinZoom(7);
             map.setMaxZoom(12);
             map.options.maxBoundsViscosity = 0;
-            pwsRadarSetMapInteractions(map, true);
-            map.setView([NYIREGYHAZA_LAT, NYIREGYHAZA_LON], 7, {animate:false});
+            map.setView([NYIREGYHAZA_LAT, NYIREGYHAZA_LON], 7, { animate:false });
         }
+
+        // A kiválasztott nézet mérete rögzül: nincs húzás, görgős vagy érintéses zoom.
+        const fixedZoom = map.getZoom();
+        map.setMinZoom(fixedZoom);
+        map.setMaxZoom(fixedZoom);
+        pwsRadarSetMapInteractions(map, false);
+
         if (state.cityMarkerLayer) {
-            if (next === 'hungary') { if (!map.hasLayer(state.cityMarkerLayer)) state.cityMarkerLayer.addTo(map); }
-            else if (map.hasLayer(state.cityMarkerLayer)) map.removeLayer(state.cityMarkerLayer);
+            if (next === 'hungary') {
+                if (!map.hasLayer(state.cityMarkerLayer)) state.cityMarkerLayer.addTo(map);
+                state.cityMarkerLayer.bringToFront();
+            } else if (map.hasLayer(state.cityMarkerLayer)) {
+                map.removeLayer(state.cityMarkerLayer);
+            }
         }
         state.configuredView = next;
-        requestAnimationFrame(() => { try { map.invalidateSize({pan:false}); } catch (e) {} });
+        requestAnimationFrame(() => { try { map.invalidateSize({ pan:false, animate:false }); } catch (e) {} });
     }
     async function pwsRadarEnsureHungaryOutline(map) {
         const state = pwsRadarMapState;
@@ -3003,8 +3226,8 @@
                 if (pwsRadarState.view === 'hungary') {
                     // A középpontot az ország határain belüli bounding box tartja; a maszkolás
                     // a nem téglalap alakú országhatáron kívüli térképrészt is eltakarja.
-                    map.setMaxBounds(bounds.pad(0.02));
-                    map.fitBounds(bounds, {padding:[10,10], animate:false});
+                    // A későn megérkező pontos országhatár alapján újraszámoljuk az országos, de továbbra is fix nézetet.
+                    pwsRadarConfigureMapView(map, 'hungary', true);
                 }
             }
             if (state.cityMarkerLayer) state.cityMarkerLayer.bringToFront();
@@ -3012,34 +3235,258 @@
             console.info('[KÉPBEN] Az országos határ/mask megjelenítése most kimaradt.', error?.message || '');
         }
     }
+    async function pwsRadarPrepareTransparentOverlay(sourceUrl, signal) {
+        const state = pwsRadarMapState;
+        const cache = state.radarProcessedCache || (state.radarProcessedCache = new Map());
+        if (cache.has(sourceUrl)) {
+            const cached = cache.get(sourceUrl);
+            cache.delete(sourceUrl); cache.set(sourceUrl, cached);
+            return cached;
+        }
+        const response = await fetch(sourceUrl, { mode:'cors', cache:'force-cache', signal });
+        if (!response.ok) throw new Error(`HungaroMet PNG HTTP ${response.status}`);
+        const blob = await response.blob();
+        const bitmap = await createImageBitmap(blob);
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = bitmap.width; canvas.height = bitmap.height;
+            const ctx = canvas.getContext('2d', { willReadFrequently:true });
+            if (!ctx) throw new Error('A radarkép átlátszó rétege nem készíthető el.');
+            ctx.drawImage(bitmap, 0, 0);
+            const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = image.data, w = canvas.width, h = canvas.height;
+
+            // Fontos: az ODP PNG-t nem méretezzük át és nem vetítjük újra saját
+            // becsléssel. Az eredeti képpont-rács marad meg; kizárólag a nem radar
+            // grafikai elemeket (felirat, jelmagyarázat, logó, háttér) tesszük átlátszóvá.
+            // A teljes kép a HungaroMet hivatalos földrajzi lefedettségére kerül rá.
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const i = (y * w + x) * 4;
+                    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                    const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+                    const chroma = hi - lo;
+                    const saturation = hi ? chroma / hi : 0;
+                    const topLabel = y < 30;
+                    const bottomLegend = y > h - 66 && x > w * .63;
+                    const bottomLogo = y > h - 62 && x < 78;
+                    const radarColour = chroma >= 52 && saturation >= .38 && hi >= 58;
+                    if (!radarColour || topLabel || bottomLegend || bottomLogo) pixels[i + 3] = 0;
+                }
+            }
+            ctx.putImageData(image, 0, 0);
+            const transparentBlob = await new Promise((resolve, reject) =>
+                canvas.toBlob(value => value ? resolve(value) : reject(new Error('A radarkép átlátszó PNG-je nem menthető.')), 'image/png')
+            );
+            const objectUrl = URL.createObjectURL(transparentBlob);
+            cache.set(sourceUrl, objectUrl);
+            while (cache.size > 8) {
+                const oldest = cache.keys().next().value;
+                const oldUrl = cache.get(oldest);
+                cache.delete(oldest);
+                if (oldUrl !== state.radarUrl) URL.revokeObjectURL(oldUrl);
+            }
+            return objectUrl;
+        } finally {
+            try { bitmap.close(); } catch (e) {}
+        }
+    }
+    function pwsRadarAbortFrameWork() {
+        const state = pwsRadarMapState;
+        if (state.radarFrameProcessing && state.radarFrameProcessing.size) {
+            for (const controller of state.radarFrameProcessing.values()) {
+                try { controller.abort(); } catch (e) {}
+            }
+            state.radarFrameProcessing.clear();
+        }
+        if (state.radarFrameAbortController) {
+            try { state.radarFrameAbortController.abort(); } catch (e) {}
+            state.radarFrameAbortController = null;
+        }
+        state.radarFramePendingUrl = '';
+        state.radarFrameQueue = null;
+        state.radarFrameDesiredUrl = '';
+        state.radarFrameRequestId++;
+    }
+
+    function pwsRadarQueueTransparentFrame(frame, map) {
+        const state = pwsRadarMapState;
+        const sourceUrl = frame?.originalImageUrl || frame?.imageUrl || '';
+        if (!sourceUrl || !map || state.map !== map) return;
+        state.radarFrameDesiredUrl = sourceUrl;
+
+        const cache = state.radarProcessedCache || (state.radarProcessedCache = new Map());
+        if (cache.has(sourceUrl)) {
+            const cachedUrl = cache.get(sourceUrl);
+            cache.delete(sourceUrl); cache.set(sourceUrl, cachedUrl);
+            pwsRadarSetMapFrame({ ...frame, imageUrl: cachedUrl, originalImageUrl: sourceUrl, transparentPrepared: true });
+            return;
+        }
+
+        const processing = state.radarFrameProcessing || (state.radarFrameProcessing = new Map());
+        // If this frame is already being prepared, let it finish; the current desired URL
+        // is checked when it completes, so a newer slider position always wins.
+        if (processing.has(sourceUrl)) return;
+
+        if (state.radarFrameQueue) {
+            const queuedUrl = state.radarFrameQueue.originalImageUrl || state.radarFrameQueue.imageUrl || '';
+            if (queuedUrl !== sourceUrl) state.radarFrameQueue = null;
+        }
+        if (processing.size >= 2) {
+            state.radarFrameQueue = frame; // one-slot latest-wins queue; avoids a request storm while scrubbing
+            return;
+        }
+
+        const controller = new AbortController();
+        processing.set(sourceUrl, controller);
+        state.radarFrameAbortController = controller;
+        state.radarFramePendingUrl = sourceUrl;
+        pwsRadarPrepareTransparentOverlay(sourceUrl, controller.signal).then(transparentUrl => {
+            if (state.map !== map || !map.getContainer()?.isConnected || state.radarFrameDesiredUrl !== sourceUrl) return;
+            pwsRadarSetMapFrame({ ...frame, imageUrl: transparentUrl, originalImageUrl: sourceUrl, transparentPrepared: true });
+        }).catch(error => {
+            if (state.map !== map || state.radarFrameDesiredUrl !== sourceUrl || error?.name === 'AbortError') return;
+            console.info('[KÉPBEN] A radar háttérszűrése kimaradt; az eredeti HungaroMet-kép marad tartalékként.', error?.message || '');
+            pwsRadarSetMapFrame({ ...frame, imageUrl: sourceUrl, originalImageUrl: sourceUrl, transparentPrepared: true, transparentFailed: true });
+        }).finally(() => {
+            if (processing.get(sourceUrl) === controller) processing.delete(sourceUrl);
+            if (state.radarFrameAbortController === controller) state.radarFrameAbortController = null;
+            if (state.radarFramePendingUrl === sourceUrl) state.radarFramePendingUrl = '';
+            if (state.map === map) {
+                const queued = state.radarFrameQueue;
+                state.radarFrameQueue = null;
+                if (queued) {
+                    const queuedUrl = queued.originalImageUrl || queued.imageUrl || '';
+                    if (queuedUrl && queuedUrl === state.radarFrameDesiredUrl && !processing.has(queuedUrl)) {
+                        pwsRadarQueueTransparentFrame(queued, map);
+                    }
+                }
+            }
+        });
+    }
+
     function pwsRadarSetMapFrame(frame) {
         const state = pwsRadarMapState, map = state.map;
         if (!map || !window.L) return;
-        if (!frame?.path) {
-            if (state.radarLayer) { map.removeLayer(state.radarLayer); state.radarLayer = null; state.radarUrl = ''; }
+        if (!frame?.path && !frame?.imageUrl) {
+            pwsRadarAbortFrameWork();
+            if (state.radarLayer && map.hasLayer(state.radarLayer)) map.removeLayer(state.radarLayer);
+            if (state.radarVisibleLayer && state.radarVisibleLayer !== state.radarLayer && map.hasLayer(state.radarVisibleLayer)) map.removeLayer(state.radarVisibleLayer);
+            state.radarLayer = null; state.radarVisibleLayer = null; state.radarUrl = ''; state.radarSourceUrl = '';
             return;
         }
-        const host = pwsRadarState.data?.host || 'https://tilecache.rainviewer.com';
-        const url = `${host}${frame.path}/512/{z}/{x}/{y}/2/1_0.png`;
-        if (state.radarLayer && state.radarUrl === url) return;
-        const nextLayer = L.tileLayer(url, {
-            tileSize:256, minZoom:5, maxZoom:12, maxNativeZoom:7,
-            opacity:0.001, zIndex:450, updateWhenIdle:true, keepBuffer:1,
-            crossOrigin:true, attribution:'<a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer radar</a>'
-        });
-        const oldLayer = state.radarLayer;
-        nextLayer.addTo(map);
+
+        const isHungaroMet = frame.kind === 'hungaromet' || !!frame.imageUrl;
+        const sourceUrl = frame.originalImageUrl || (isHungaroMet ? frame.imageUrl : '');
+        if (isHungaroMet && !frame.transparentPrepared) {
+            if (state.radarLayer && state.radarSourceUrl === sourceUrl && map.hasLayer(state.radarLayer)) return;
+            pwsRadarQueueTransparentFrame(frame, map);
+            return;
+        }
+        if (!isHungaroMet) {
+            // Switching to RainViewer cancels pending Hungarian image work so it cannot overwrite the fallback.
+            pwsRadarAbortFrameWork();
+        } else {
+            state.radarFrameDesiredUrl = sourceUrl;
+        }
+
+        const url = isHungaroMet ? frame.imageUrl : `${pwsRadarState.data?.host || 'https://tilecache.rainviewer.com'}${frame.path}/512/{z}/{x}/{y}/2/1_0.png`;
+        const frameKey = isHungaroMet ? sourceUrl : url;
+        if (state.radarLayer && state.radarSourceUrl === frameKey && map.hasLayer(state.radarLayer)) return;
+
+        let nextLayer;
+        if (isHungaroMet) {
+            nextLayer = L.imageOverlay(url, L.latLngBounds(PWS_HUNGAROMET_RADAR_BOUNDS), {
+                opacity: 0.001, interactive: false, zIndex: 450,
+                alt: 'HungaroMet országos csapadékradar · ' + (pwsRadarState.radarProduct === 'refl2D' ? 'CMAX' : 'PseudoCAPPI')
+            });
+        } else {
+            nextLayer = L.tileLayer(url, {
+                tileSize: 256, minZoom: 5, maxZoom: 12, maxNativeZoom: 7, opacity: 0.001, zIndex: 450,
+                updateWhenIdle: true, keepBuffer: 1, crossOrigin: true,
+                attribution: '<a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer radar</a>'
+            });
+        }
+
+        // Keep the last successfully visible frame on screen until the replacement really loads.
+        const oldLayer = state.radarVisibleLayer && map.hasLayer(state.radarVisibleLayer)
+            ? state.radarVisibleLayer
+            : (state.radarLayer && map.hasLayer(state.radarLayer) ? state.radarLayer : null);
+        let activated = false, activationTimer = null;
+        const restoreOldFrame = (message) => {
+            if (activationTimer) { clearTimeout(activationTimer); activationTimer = null; }
+            // A stale request may fail after a newer frame has already won. Remove only that
+            // stale layer; never bring an older overlay back over the newer successful frame.
+            if (state.radarLayer !== nextLayer) {
+                if (map.hasLayer(nextLayer)) map.removeLayer(nextLayer);
+                return;
+            }
+            state.radarLayer = oldLayer;
+            state.radarVisibleLayer = oldLayer;
+            state.radarUrl = oldLayer ? (state.radarVisibleUrl || oldLayer._url || oldLayer._urlTemplate || '') : '';
+            state.radarSourceUrl = oldLayer ? (state.radarVisibleSourceUrl || '') : '';
+            if (map.hasLayer(nextLayer)) map.removeLayer(nextLayer);
+            if (oldLayer && map.hasLayer(oldLayer)) oldLayer.setOpacity(0.94);
+            const root = document.querySelector('[data-gw-key="pws-live-radar"]');
+            const status = root?.querySelector('[data-gw-key="pws-radar-count"]');
+            if (status && message) status.textContent = message;
+            // If there is no previous image at all, retry once with the untouched PNG.
+            if (!oldLayer && isHungaroMet && !frame.transparentFailed && sourceUrl && state.map === map) {
+                pwsRadarSetMapFrame({ ...frame, imageUrl: sourceUrl, originalImageUrl: sourceUrl, transparentPrepared: true, transparentFailed: true });
+            }
+        };
+        const activateFrame = () => {
+            if (activated) return;
+            if (state.map !== map || state.radarLayer !== nextLayer || !map.hasLayer(nextLayer)) {
+                if (map.hasLayer(nextLayer)) map.removeLayer(nextLayer);
+                return;
+            }
+            activated = true;
+            if (activationTimer) { clearTimeout(activationTimer); activationTimer = null; }
+            nextLayer.setOpacity(isHungaroMet ? (frame.transparentFailed ? 0.62 : 0.94) : 0.82);
+            state.radarVisibleLayer = nextLayer;
+            state.radarVisibleUrl = url;
+            state.radarVisibleSourceUrl = frameKey;
+            if (oldLayer && oldLayer !== nextLayer && map.hasLayer(oldLayer)) {
+                oldLayer.setOpacity(0.001);
+                const timer = setTimeout(() => {
+                    state.layerCleanupTimers.delete(timer);
+                    if (state.map === map && map.hasLayer(oldLayer) && state.radarVisibleLayer !== oldLayer) map.removeLayer(oldLayer);
+                }, 360);
+                state.layerCleanupTimers.add(timer);
+            }
+        };
+
+        if (isHungaroMet) {
+            nextLayer.once('load', activateFrame);
+            nextLayer.once('error', () => restoreOldFrame('A radar új képkockája nem töltődött be · az előző kép megmaradt'));
+        } else {
+            nextLayer.once('load', activateFrame);
+            nextLayer.once('error', () => restoreOldFrame('A RainViewer radar csempéi nem töltődtek be · az előző kép megmaradt'));
+        }
+
+        // Set the reference BEFORE addTo(): cached images can finish very quickly.
         state.radarLayer = nextLayer;
         state.radarUrl = url;
-        requestAnimationFrame(() => { if (state.radarLayer === nextLayer && map.hasLayer(nextLayer)) nextLayer.setOpacity(0.82); });
-        if (oldLayer && oldLayer !== nextLayer) {
-            const timer = setTimeout(() => {
-                state.layerCleanupTimers.delete(timer);
-                if (state.map === map && map.hasLayer(oldLayer) && state.radarLayer !== oldLayer) map.removeLayer(oldLayer);
-            }, 360);
-            state.layerCleanupTimers.add(timer);
-        }
+        state.radarSourceUrl = frameKey;
+
+        // Defensive watchdog: a missed Leaflet load event must never leave the map permanently blank.
+        // Install it before addTo() so an immediate cached-image load can clear it reliably.
+        activationTimer = setTimeout(() => {
+            if (activated || state.map !== map || state.radarLayer !== nextLayer) return;
+            if (isHungaroMet) {
+                const image = nextLayer.getElement?.();
+                if (image?.complete && image.naturalWidth > 0) activateFrame();
+                else restoreOldFrame('A radar képkockája késik · az előző mérési kép maradt látható');
+            } else {
+                const tiles = nextLayer.getContainer?.()?.querySelectorAll('img.leaflet-tile') || [];
+                if (tiles.length && Array.from(tiles).some(img => img.complete && img.naturalWidth > 0)) activateFrame();
+                else restoreOldFrame('A tartalék radar csempéi késnek · az előző kép megmaradt');
+            }
+        }, isHungaroMet ? 8000 : 2400);
+        nextLayer.addTo(map);
     }
+
     function pwsRadarSetView(view) {
         const next = view === 'hungary' ? 'hungary' : 'county';
         pwsRadarState.view = next;
@@ -3050,8 +3497,6 @@
                 button.classList.toggle('active', active);
                 button.setAttribute('aria-pressed', active ? 'true' : 'false');
             });
-            const zoom = root.querySelector('[data-gw-key="pws-radar-hungary-zoom"]');
-            if (zoom) zoom.hidden = false;
         }
         const map = pwsRadarMapState.map;
         if (map) {
@@ -3064,26 +3509,8 @@
             }
         }
     }
-    function pwsRadarUpdateZoomButtons() {
-        const map = pwsRadarMapState.map;
-        const root = document.querySelector('[data-gw-key="pws-live-radar"]');
-        if (!map || !root) return;
-        const min = pwsRadarState.view === 'hungary' ? 6 : 7;
-        const max = pwsRadarState.view === 'hungary' ? 9 : 12;
-        const plus = root.querySelector('[data-radar-zoom="in"]');
-        const minus = root.querySelector('[data-radar-zoom="out"]');
-        if (plus) plus.disabled = map.getZoom() >= max;
-        if (minus) minus.disabled = map.getZoom() <= min;
-    }
-    function pwsRadarZoomMap(delta) {
-        const map = pwsRadarMapState.map;
-        if (!map) return;
-        const min = pwsRadarState.view === 'hungary' ? 6 : 7;
-        const max = pwsRadarState.view === 'hungary' ? 9 : 12;
-        const next = Math.max(min, Math.min(max, map.getZoom() + Number(delta || 0)));
-        map.setZoom(next, {animate:false});
-        pwsRadarUpdateZoomButtons();
-    }
+    function pwsRadarUpdateZoomButtons() { /* A fix térképeken nincs zoomvezérlő. */ }
+    function pwsRadarZoomMap() { /* Szándékosan nincs térképnagyítás. */ }
     async function pwsInitLeafletRadarMap(target) {
         if (!target || !pwsRadarState.inViewport || document.visibilityState !== 'visible') return;
         const container = target.querySelector('#pws-nyir-radar-map');
@@ -3092,25 +3519,36 @@
             const L = await pwsEnsureLeaflet();
             if (!container.isConnected || !pwsRadarState.inViewport) return;
             if (pwsRadarMapState.map && pwsRadarMapState.container !== container) {
-                try { pwsRadarMapState.map.remove(); } catch (e) {}
-                pwsRadarMapState.map = null; pwsRadarMapState.radarLayer = null; pwsRadarMapState.radarUrl = '';
+                pwsRadarAbortFrameWork();
+                const oldMap = pwsRadarMapState.map;
+                if (pwsRadarMapState.vectorLabelsSync) { try { oldMap.off('moveend zoomend resize', pwsRadarMapState.vectorLabelsSync); } catch (e) {} }
+                if (pwsRadarMapState.vectorLabelsMap) { try { pwsRadarMapState.vectorLabelsMap.remove(); } catch (e) {} }
+                if (pwsRadarMapState.vectorLabelsHost?.parentNode) pwsRadarMapState.vectorLabelsHost.parentNode.removeChild(pwsRadarMapState.vectorLabelsHost);
+                try { oldMap.remove(); } catch (e) {}
+                pwsRadarMapState.map = null; pwsRadarMapState.radarLayer = null; pwsRadarMapState.radarVisibleLayer = null; pwsRadarMapState.radarUrl = ''; pwsRadarMapState.radarSourceUrl = ''; pwsRadarMapState.radarVisibleUrl = ''; pwsRadarMapState.radarVisibleSourceUrl = '';
+                pwsRadarMapState.referenceLabelsLayer = null; pwsRadarMapState.referenceLabelsErrorLogged = false;
+                pwsRadarMapState.vectorLabelsMap = null; pwsRadarMapState.vectorLabelsHost = null; pwsRadarMapState.vectorLabelsSync = null; pwsRadarMapState.vectorLabelsReady = false; pwsRadarMapState.vectorLabelsLoading = false;
                 pwsRadarMapState.cityMarkerLayer = null; pwsRadarMapState.hungaryBoundaryLayer = null; pwsRadarMapState.hungaryMaskLayer = null; pwsRadarMapState.configuredView = '';
             }
             if (!pwsRadarMapState.map) {
                 const map = L.map(container, {
                     center:[NYIREGYHAZA_LAT, NYIREGYHAZA_LON], zoom:7, minZoom:7, maxZoom:12,
                     zoomControl:false, attributionControl:true,
-                    scrollWheelZoom:true, doubleClickZoom:true, boxZoom:false,
-                    keyboard:true, dragging:true, touchZoom:true,
+                    scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false,
+                    keyboard:false, dragging:false, touchZoom:false,
                     zoomAnimation:false, fadeAnimation:false, markerZoomAnimation:false,
                     preferCanvas:true
                 });
                 pwsRadarMapState.map = map;
                 pwsRadarMapState.container = container;
+                // A térkép nézete rögzített; nincs egér-, görgő-, érintéses vagy gombos mozgatás/nagyítás.
+                try { map.dragging.disable(); map.touchZoom.disable(); map.scrollWheelZoom.disable(); map.doubleClickZoom.disable(); map.boxZoom.disable(); map.keyboard.disable(); } catch (e) {}
                 map.on('zoomend', pwsRadarUpdateZoomButtons);
-                pwsRadarMapState.dayLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                    minZoom:5, maxZoom:12, maxNativeZoom:9, tileSize:256, attribution:'Tiles &copy; Esri'
+                pwsRadarMapState.dayLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+                    minZoom:5, maxZoom:12, maxNativeZoom:16, tileSize:256,
+                    attribution:'Alaptérkép: <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, HERE, Garmin · Vektoros helynevek: <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>'
                 }).addTo(map);
+                // A Light Gray Base felirat nélküli; a külön vektoros helynévréteg a radar fölé kerül.
                 // A pont az országhatár-maszk fölötti saját panelbe kerül, így biztosan látszik országos módban.
                 if (!map.getPane('pwsRadarCityPane')) { const cityPane=map.createPane('pwsRadarCityPane'); cityPane.style.zIndex='670'; cityPane.style.pointerEvents='none'; }
                 pwsRadarMapState.cityMarkerLayer = L.circleMarker([NYIREGYHAZA_LAT, NYIREGYHAZA_LON], {
@@ -3125,6 +3563,7 @@
                 pwsRadarApplyMapTheme(false);
                 pwsRadarConfigureMapView(pwsRadarMapState.map, pwsRadarState.view || 'county', false);
             }
+            pwsRadarEnsureReferenceLabels(pwsRadarMapState.map, L);
             if ((pwsRadarState.view || 'county') === 'hungary') void pwsRadarEnsureHungaryOutline(pwsRadarMapState.map);
             const frames = pwsRadarState.data?.frames || [];
             const idx = Math.max(0, Math.min(frames.length - 1, Number(pwsRadarState.frameIndex) || 0));
@@ -3154,6 +3593,7 @@
     function pwsRadarScheduleNextRefresh() {
         pwsRadarStopRefreshSchedule();
         if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
+        // Falióra szerinti, pontos 10 perces határok: :00, :10, :20, :30, :40, :50.
         const now = new Date(), next = new Date(now.getTime());
         next.setSeconds(0,0);
         next.setMinutes(Math.floor(next.getMinutes()/10)*10 + 10);
@@ -3164,17 +3604,56 @@
         }, delay);
     }
 
-    async function pwsLoadRadar(force=false) {
-        if (!pwsInyreg42Config?.enabled || pwsRadarState.loading || document.visibilityState !== 'visible') return;
+    function pwsSetRadarProduct(product) {
+        const allowed = ['refl2D_pscappi','refl2D','rainviewer'];
+        const next = allowed.includes(product) ? product : 'refl2D_pscappi';
+        if (pwsRadarState.radarProduct === next && pwsRadarState.data && !pwsRadarState.loading) return;
+        pwsRadarState.radarProduct = next;
+        const root=document.querySelector('[data-gw-key="pws-live-radar"]');
+        if(root)root.querySelectorAll('[data-radar-product]').forEach(button=>{
+            const active=button.dataset.radarProduct===next;
+            button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false');
+        });
+        void pwsLoadRadar(true,next);
+    }
+    async function pwsLoadRadar(force=false, requestedProduct=null) {
+        if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
+        const selectedProduct=requestedProduct||pwsRadarState.radarProduct||'refl2D_pscappi';
+        if (pwsRadarState.loading) { pwsRadarState.pendingProduct = selectedProduct; pwsRadarState.pendingRefresh = pwsRadarState.pendingRefresh || !!force; return; }
         if (!force && pwsRadarState.data && Date.now() - pwsRadarState.lastFetchAt < 10 * 60000) return;
         pwsRadarState.loading = true; pwsRadarState.error = '';
         try {
-            const response = await fetch(`${KEPBEN_WEATHER_PROXY_URL}/api/radar`, {cache:'no-store'});
-            const data = await response.json();
-            if (!response.ok || !data?.success || !Array.isArray(data.frames) || !data.frames.length) throw new Error(data?.error || `Radar HTTP ${response.status}`);
+            let response, data;
+            if(selectedProduct==='rainviewer'){
+                response=await fetch(`${KEPBEN_WEATHER_PROXY_URL}/api/radar`,{cache:'no-store'});
+                data=await response.json();
+                if(!response.ok||!data?.success||!Array.isArray(data.frames)||!data.frames.length)throw new Error(data?.error||`RainViewer HTTP ${response.status}`);
+                pwsRadarState.activeSource='rainviewer';
+            }else{
+                const query=new URLSearchParams({product:selectedProduct,frames:'288'});
+                response=await fetch(`${KEPBEN_WEATHER_PROXY_URL}/api/hungaromet-radar?${query}`,{cache:'no-store'});
+                data=await response.json();
+                if(!response.ok||!data?.success||!Array.isArray(data.frames)||!data.frames.length)throw new Error(data?.error||`HungaroMet HTTP ${response.status}`);
+                pwsRadarState.activeSource='hungaromet';
+            }
+            const previousFrames = pwsRadarState.data?.frames || [];
+            const previousFrame = previousFrames[pwsRadarState.frameIndex];
+            const wasAtLatest = !previousFrame || pwsRadarState.frameIndex >= previousFrames.length - 1 || requestedProduct;
+            const previousTime = Number(previousFrame?.time);
             pwsRadarState.data = data;
-            // Mindig a legfrissebb, ténylegesen mért képkockán nyíljon meg; automatikus lejátszás nincs.
-            pwsRadarState.frameIndex = Math.max(0, data.frames.length - 1);
+            // Élő nézetben az új legfrissebb képkockát mutatjuk; visszatekert csúszkánál
+            // viszont a korábban kiválasztott időponthoz legközelebbi frame marad kijelölve.
+            let nextFrameIndex = data.frames.length - 1;
+            if (!wasAtLatest && Number.isFinite(previousTime)) {
+                let bestDistance = Infinity;
+                data.frames.forEach((candidate, i) => {
+                    const t = Number(candidate?.time);
+                    if (!Number.isFinite(t)) return;
+                    const distance = Math.abs(t - previousTime);
+                    if (distance < bestDistance) { bestDistance = distance; nextFrameIndex = i; }
+                });
+            }
+            pwsRadarState.frameIndex = Math.max(0, nextFrameIndex);
             pwsRadarState.playing = false;
             pwsRadarState.analysisRequestId = (pwsRadarState.analysisRequestId || 0) + 1;
             if (pwsRadarAnalysisDebounceTimer) { clearTimeout(pwsRadarAnalysisDebounceTimer); pwsRadarAnalysisDebounceTimer = null; }
@@ -3186,16 +3665,31 @@
             pwsRadarState.lastAnalysisAt = 0;
             pwsRadarState.lastFetchAt = Date.now();
             pwsRadarState.error = '';
-        } catch (error) { pwsRadarState.error = error?.message || 'A radarkép most nem érhető el.'; }
-        finally {
+        } catch (error) {
+            if(selectedProduct!=='rainviewer'){
+                // Hiba esetén a meglévő RainViewer marad elérhető tartalékként.
+                try{
+                    const fallback=await fetch(`${KEPBEN_WEATHER_PROXY_URL}/api/radar`,{cache:'no-store'});
+                    const fallbackData=await fallback.json();
+                    if(!fallback.ok||!fallbackData?.success||!Array.isArray(fallbackData.frames)||!fallbackData.frames.length)throw new Error(fallbackData?.error||'RainViewer tartalék sem érhető el.');
+                    pwsRadarState.data=fallbackData;pwsRadarState.activeSource='rainviewer';
+                    pwsRadarState.frameIndex=Math.max(0,fallbackData.frames.length-1);
+                    pwsRadarState.error='HungaroMet most nem érhető el; RainViewer tartalékadat jelenik meg.';
+                }catch(fallbackError){pwsRadarState.error=`${error?.message||'A HungaroMet radar most nem érhető el.'} · ${fallbackError?.message||''}`;}
+            }else pwsRadarState.error=error?.message||'A radarkép most nem érhető el.';
+        } finally {
             pwsRadarState.loading = false;
             renderPwsInyreg42Widget();
+            const pendingProduct=pwsRadarState.pendingProduct;
+            const pendingRefresh=pwsRadarState.pendingRefresh;
+            pwsRadarState.pendingProduct=null; pwsRadarState.pendingRefresh=false;
+            if(pendingProduct && (pendingProduct!==selectedProduct || pendingRefresh)) void pwsLoadRadar(true,pendingProduct);
         }
     }
     function pwsRadarImageUrl(frame) {
+        if (frame?.imageUrl) return frame.imageUrl;
         if (!frame?.path) return '';
         const host = pwsRadarState.data?.host || 'https://tilecache.rainviewer.com';
-        // RainViewer 512 px-es, 7-es nagyítású, Universal Blue visszhangkép.
         return `${host}${frame.path}/512/7/${NYIREGYHAZA_LAT}/${NYIREGYHAZA_LON}/2/1_0.png`;
     }
     function pwsRadarUpdateTimeline() {
@@ -3223,7 +3717,7 @@
         const count = document.querySelector('[data-gw-key="pws-radar-count"]');
         if (prev) prev.disabled = idx <= 0;
         if (next) next.disabled = idx >= frames.length - 1;
-        if (count) count.textContent = `${frames.length} mért képkocka`;
+        if (count) count.textContent = `${frames.length} képkocka · ${pwsRadarState.activeSource==='rainviewer'?'RainViewer tartalék':(pwsRadarState.radarProduct==='refl2D'?'CMAX':'HungaroMet PseudoCAPPI')}`;
         pwsRadarUpdateTimeline();
     }
     function pwsRadarStep(delta) {
@@ -3235,7 +3729,9 @@
         
     }
     let pwsRadarSliderRaf = 0;
+    let pwsRadarSliderPaintTimer = null;
     let pwsRadarSliderPendingIndex = null;
+    let pwsRadarSliderLastPaintAt = 0;
     let pwsRadarAnalysisDebounceTimer = null;
     function pwsRadarScheduleFrameAnalysis() {
         if(!pwsRadarState.inViewport||document.visibilityState!=='visible')return;
@@ -3258,24 +3754,30 @@
         pwsRadarSliderPendingIndex=idx;
         const timeEl=document.querySelector('[data-gw-key="pws-radar-slider-time"]');
         if(timeEl)timeEl.textContent=pwsRadarFrameTime(frames[idx]);
-        // A képkocka már húzás közben vált; RAF legfeljebb egy képkérést indít képernyőfrissítésenként.
-        if(!pwsRadarSliderRaf) pwsRadarSliderRaf=requestAnimationFrame(()=>{
-            pwsRadarSliderRaf=0;
+        const commit=()=>{
+            pwsRadarSliderPaintTimer=null;
             if(pwsRadarSliderPendingIndex===null)return;
-            pwsRadarState.frameIndex=pwsRadarSliderPendingIndex;
-            pwsRadarSliderPendingIndex=null;
+            const pending=pwsRadarSliderPendingIndex;pwsRadarSliderPendingIndex=null;
+            pwsRadarState.frameIndex=pending;
+            pwsRadarSliderLastPaintAt=performance.now();
             pwsUpdateRadarVisual();
-            // A csúszka húzása közben is újraszámoljuk a kijelölt képkockát; a debounce csak a legutolsó állást engedi tovább.
-            
+        };
+        if(pwsRadarSliderRaf)return;
+        pwsRadarSliderRaf=requestAnimationFrame(()=>{
+            pwsRadarSliderRaf=0;
+            const wait=Math.max(0,72-(performance.now()-pwsRadarSliderLastPaintAt));
+            if(wait>0){if(!pwsRadarSliderPaintTimer)pwsRadarSliderPaintTimer=setTimeout(commit,wait);}
+            else commit();
         });
     }
     function pwsRadarSliderChange(value) {
         const frames=pwsRadarState.data?.frames||[];if(!frames.length)return;
         if(pwsRadarSliderRaf){cancelAnimationFrame(pwsRadarSliderRaf);pwsRadarSliderRaf=0;}
+        if(pwsRadarSliderPaintTimer){clearTimeout(pwsRadarSliderPaintTimer);pwsRadarSliderPaintTimer=null;}
         pwsRadarSliderPendingIndex=null;
         pwsRadarState.frameIndex=Math.max(0,Math.min(frames.length-1,Math.round(Number(value)||0)));
+        pwsRadarSliderLastPaintAt=performance.now();
         pwsUpdateRadarVisual();
-        
     }
     function pwsRadarShowLatest() {
         const frames=pwsRadarState.data?.frames||[];if(!frames.length)return;
@@ -3492,6 +3994,135 @@
         [21.1943851, 47.95773],
         [21.12751, 47.9574131],
     ];
+
+    function pwsCountyObsInsideCounty(lon, lat) {
+        const poly = PWS_SZABOLCS_COUNTY_BOUNDARY;
+        let inside = false;
+        for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
+            const a=poly[i], b=poly[j];
+            if (((a[1]>lat)!==(b[1]>lat)) && (lon < (b[0]-a[0])*(lat-a[1])/(b[1]-a[1] || 1e-12)+a[0])) inside=!inside;
+        }
+        return inside;
+    }
+    function pwsCountyObsNumber(value, digits=1) {
+        const n=Number(value);
+        return value===null || value===undefined || value==='' || !Number.isFinite(n) ? '—' : n.toLocaleString('hu-HU',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    }
+    function pwsCountyObsTime(value) {
+        if(!value) return '—';
+        const d=new Date(value);
+        return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'}).format(d);
+    }
+    function pwsCountyObsWindDirection(deg) {
+        if(deg===null || deg===undefined || !Number.isFinite(Number(deg))) return '—';
+        const dirs=['É','ÉK','K','DK','D','DNy','Ny','ÉNy'];
+        const d=((Number(deg)%360)+360)%360;
+        return Math.round(d)+'° '+dirs[Math.round(d/45)%8];
+    }
+    function pwsRenderCountyMeteoTable() {
+        const payload = pwsCountyMeteoState.data;
+        const rows = (payload?.stations || []).filter(s =>
+            Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)) &&
+            pwsCountyObsInsideCounty(Number(s.lon), Number(s.lat))
+        );
+        const stationAgeMin = r => r?.observedAt && Number.isFinite(Date.parse(r.observedAt))
+            ? (Date.now() - Date.parse(r.observedAt)) / 60000 : Infinity;
+        const freshRows = rows.filter(r => stationAgeMin(r) >= -5 && stationAgeMin(r) <= 30);
+
+        if (!payload) return `<section class="pws-county-observations" data-gw-key="pws-county-observations">
+            <div class="pws-county-obs-head"><div><div class="pws-county-obs-title">SZABOLCS-SZATMÁR-BEREG · MÉRT MEGYEI IDŐJÁRÁS</div>
+            <div class="pws-county-obs-sub">${pwsCountyMeteoState.loading ? 'A HungaroMet 10 perces állomási megfigyeléseinek lekérése…' : gwEsc(pwsCountyMeteoState.error || 'A megyei automata mérőállomások adatainak betöltése folyamatban.')}</div></div>
+            <span class="pws-county-obs-status">HUNGAROMET ODP</span></div></section>`;
+
+        const measuredAt = rows.reduce((v, r) => !v || r.observedAt > v ? r.observedAt : v, '');
+        const ageMin = measuredAt ? Math.max(0, (Date.now() - Date.parse(measuredAt)) / 60000) : Infinity;
+        const stale = ageMin > 30 || payload.staleResponse;
+        const status = !rows.length ? 'NINCS MEGYEI MÉRÉS' : stale ? 'KÉSLELTETETT MÉRÉS' : 'AKTUÁLIS ADATSOR';
+        const valid = key => freshRows.filter(r => r[key] !== null && r[key] !== undefined && Number.isFinite(Number(r[key])));
+        const temps = valid('temperatureC'), humid = valid('humidityPct'), rain = valid('rain10mMm');
+        const wind = valid('windMeanMs'), vis = valid('visibilityM'), radiation = valid('globalRadiationWm2');
+        const uv = valid('uvRadiationMedH'), gamma = valid('gammaDoseNsvH'), soil5 = valid('soilTemp5cmC');
+        const mean = (arr, key) => arr.length ? arr.reduce((a, r) => a + Number(r[key]), 0) / arr.length : null;
+        const minRow = (arr, key) => arr.length ? arr.reduce((a, b) => Number(a[key]) <= Number(b[key]) ? a : b) : null;
+        const maxRow = (arr, key) => arr.length ? arr.reduce((a, b) => Number(a[key]) >= Number(b[key]) ? a : b) : null;
+        const tmin = minRow(temps, 'temperatureC'), tmax = maxRow(temps, 'temperatureC');
+        const rmax = maxRow(rain, 'rain10mMm'), wmax = maxRow(wind, 'windMeanMs'), vmin = minRow(vis, 'visibilityM');
+        const radiationMax = maxRow(radiation, 'globalRadiationWm2'), uvMax = maxRow(uv, 'uvRadiationMedH');
+        const gammaMax = maxRow(gamma, 'gammaDoseNsvH');
+        const tempAverage = mean(temps, 'temperatureC'), humidityAverage = mean(humid, 'humidityPct');
+        const soil5Average = mean(soil5, 'soilTemp5cmC'), soil5Max = maxRow(soil5, 'soilTemp5cmC');
+        const tempRangeRows = freshRows.filter(r => Number.isFinite(Number(r.temperatureMin10mC)) && Number.isFinite(Number(r.temperatureMax10mC))
+            && r.temperatureMin10mC !== null && r.temperatureMax10mC !== null);
+        const tempRangeMax = tempRangeRows.length ? tempRangeRows.reduce((a,b) =>
+            (Number(a.temperatureMax10mC)-Number(a.temperatureMin10mC)) >= (Number(b.temperatureMax10mC)-Number(b.temperatureMin10mC)) ? a : b) : null;
+        const value = (n, d=1, u='') => n === null || n === undefined || !Number.isFinite(Number(n))
+            ? '—' : pwsCountyObsNumber(n, d) + (u ? ' ' + u : '');
+        const metric = (label, v, sub='') => `<div class="pws-county-obs-metric"><span>${label}</span><strong>${v}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
+        const metrics = freshRows.length ? [
+            metric('Megyei átlaghőmérséklet', value(tempAverage,1,'°C'), temps.length + ' friss állomás'),
+            metric('Legalacsonyabb hőmérséklet', tmin ? value(tmin.temperatureC,1,'°C') : '—', tmin ? gwEsc(tmin.stationName) : 'nincs friss adat'),
+            metric('Legmagasabb hőmérséklet', tmax ? value(tmax.temperatureC,1,'°C') : '—', tmax ? gwEsc(tmax.stationName) : 'nincs friss adat'),
+            metric('Legnagyobb 10 perces csapadék', rmax ? value(rmax.rain10mMm,1,'mm') : '—', rmax ? gwEsc(rmax.stationName) : 'nincs mérési adat'),
+            metric('Legnagyobb átlagos szélerősség', wmax ? value(wmax.windMeanMs*3.6,1,'km/h') : '—', wmax ? gwEsc(wmax.stationName) : '10 perces szélátlagból számolva'),
+            metric('Legalacsonyabb látástávolság', vmin ? (vmin.visibilityM >= 10000 ? '≥10 km' : value(vmin.visibilityM/1000,1,'km')) : '—', vmin ? gwEsc(vmin.stationName) : 'nincs friss adat'),
+            metric('Átlagos páratartalom', value(humidityAverage,0,'%'), humid.length + ' friss állomás'),
+            metric('Legnagyobb globálsugárzás', radiationMax ? value(radiationMax.globalRadiationWm2,0,'W/m²') : '—', radiationMax ? gwEsc(radiationMax.stationName) : 'nincs friss adat'),
+            metric('Legnagyobb UV-dózisteljesítmény', uvMax ? value(uvMax.uvRadiationMedH,2,'MED/h') : '—', uvMax ? gwEsc(uvMax.stationName) : 'nincs friss adat'),
+            metric('Legnagyobb gamma-dózisteljesítmény', gammaMax ? value(gammaMax.gammaDoseNsvH,1,'nSv/h') : '—', gammaMax ? gwEsc(gammaMax.stationName) : 'nincs friss adat'),
+            metric('Átlagos talajhőmérséklet · 5 cm', value(soil5Average,1,'°C'), soil5.length + ' friss állomás alapján'),
+            metric('Legmagasabb talajhőmérséklet · 5 cm', soil5Max ? value(soil5Max.soilTemp5cmC,1,'°C') : '—', soil5Max ? gwEsc(soil5Max.stationName) : 'nincs friss adat'),
+            metric('Legnagyobb 10 perces hőingás', tempRangeMax ? value(Number(tempRangeMax.temperatureMax10mC)-Number(tempRangeMax.temperatureMin10mC),1,'°C') : '—', tempRangeMax ? gwEsc(tempRangeMax.stationName) : 'nincs érvényes min./max. adat')
+        ].join('') : '<div class="pws-county-obs-empty">Nincs 30 percnél frissebb megyei mérés. A régebbi állomási adatok időbélyeggel láthatók, de a pillanatnyi összesítésből kimaradnak.</div>';
+
+
+        return `<section class="pws-county-observations" data-gw-key="pws-county-observations">
+            <div class="pws-county-obs-head">
+                <div><div class="pws-county-obs-title">SZABOLCS-SZATMÁR-BEREG · MÉRT MEGYEI IDŐJÁRÁS</div>
+                <div class="pws-county-obs-sub">HungaroMet automata mérőállomások · legutóbbi tényleges mérés: ${gwEsc(pwsCountyObsTime(measuredAt))} · ${freshRows.length} friss (legfeljebb 30 perces) állomás · ${rows.length} megyehatáron belüli állomás · lekérve: ${gwEsc(pwsCountyObsTime(payload.fetchedAt))}</div></div>
+                <div class="pws-county-obs-head-status"><span class="pws-county-obs-status ${stale||!rows.length?'is-stale':''}">${status}</span><small class="pws-county-obs-refresh">LEKÉRÉS · :00 / :15 / :30 / :45</small></div>
+            </div>
+            <div class="pws-county-obs-metrics">${metrics}</div>
+            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: minden megyei összesítés tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} Csak a megyehatáron belüli állomások szerepelnek. ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
+        </section>`;
+    }
+    const PWS_COUNTY_METEO_SLOT_MS = 15 * 60 * 1000;
+    function pwsCountyMeteoStopSchedule() {
+        if (pwsCountyMeteoState.timerId) clearTimeout(pwsCountyMeteoState.timerId);
+        pwsCountyMeteoState.timerId = null;
+    }
+    function pwsCountyMeteoScheduleNextRefresh() {
+        pwsCountyMeteoStopSchedule();
+        if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
+        const now = Date.now();
+        const nextSlot = (Math.floor(now / PWS_COUNTY_METEO_SLOT_MS) + 1) * PWS_COUNTY_METEO_SLOT_MS;
+        pwsCountyMeteoState.timerId = setTimeout(async () => {
+            pwsCountyMeteoState.timerId = null;
+            if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) await pwsFetchCountyMeteo(false);
+            pwsCountyMeteoScheduleNextRefresh();
+        }, Math.max(500, nextSlot - now + 350));
+    }
+    async function pwsFetchCountyMeteo(force=false) {
+        if(!pwsInyreg42Config?.enabled || document.visibilityState!=='visible' || pwsCountyMeteoState.loading) return;
+        const now=Date.now(), slot=Math.floor(now/PWS_COUNTY_METEO_SLOT_MS);
+        // Egy negyedórás falióra-slotban sikeres lekérésből csak egyet végzünk.
+        // Hálózati hiba esetén 45 másodperc után engedünk újrapróbálkozást ugyanabban a slotban.
+        if(pwsCountyMeteoState.lastAttemptSlot===slot && now < (pwsCountyMeteoState.retryAfterAt||0)) return;
+        pwsCountyMeteoState.loading=true; pwsCountyMeteoState.error=''; pwsCountyMeteoState.lastAttemptAt=now; pwsCountyMeteoState.lastAttemptSlot=slot; pwsCountyMeteoState.retryAfterAt=now+45000;
+        try {
+            // A Cache-Control kérésfejléc CORS preflightot kényszerítene ki; cache:'no-store' elég.
+            const response=await fetch(KEPBEN_WEATHER_PROXY_URL+'/api/hungaromet-auto-observations?refresh=1&slot='+slot,{cache:'no-store',headers:{'Accept':'application/json'}});
+            if(!response.ok) throw new Error('HungaroMet lekérés HTTP '+response.status);
+            const payload=await response.json();
+            if(!payload?.success || !Array.isArray(payload.stations)) throw new Error(payload?.error||'A mérési adatsor nem használható.');
+            pwsCountyMeteoState.data=payload; pwsCountyMeteoState.lastFetchAt=Date.now(); pwsCountyMeteoState.lastSuccessSlot=slot; pwsCountyMeteoState.retryAfterAt=0;
+        } catch(error) { pwsCountyMeteoState.error=error?.message||String(error); }
+        finally {
+            pwsCountyMeteoState.loading=false;
+            const panel=document.querySelector('[data-gw-key="pws-county-observations"]');
+            if(panel) panel.outerHTML=pwsRenderCountyMeteoTable();
+        }
+    }
+
     const PWS_RADAR_COUNTY_MASK_CACHE = new Map();
     function pwsRadarPointInPolygon(x,y,poly) {
         let inside=false;
@@ -3771,28 +4402,33 @@
     function pwsRenderLocalObservationsPanel() {
         const data=pwsRadarState.data,frames=data?.frames||[],idx=Math.max(0,Math.min(pwsRadarState.frameIndex,frames.length-1));
         const frame=frames[idx],currentFrameTime=pwsRadarFrameTime(frame);
+        const radarIsRainviewer=pwsRadarState.activeSource==='rainviewer';
+        const radarProductLabel=pwsRadarState.radarProduct==='refl2D'?'CMAX':'PseudoCAPPI';
+        const radarActualLabel=radarIsRainviewer?'RainViewer · tartalék':`HungaroMet · ${radarProductLabel}`;
         const aqi=nyirOmState.aqi||null,aqiValue=aqi&&aqi.european_aqi!==undefined?Number(aqi.european_aqi):NaN;
         const metric=(key,digits=1,unit='µg/m³')=>aqi&&aqi[key]!==undefined&&aqi[key]!==null&&Number.isFinite(Number(aqi[key]))?`${Number(aqi[key]).toFixed(digits)} ${unit}`:'—';
         const aqiScore=Number.isFinite(aqiValue)?Math.round(aqiValue):'—',aqiLabel=Number.isFinite(aqiValue)?pwsAqiMeaning(aqiValue):'—';
         return `<section class="pws-live-insights" data-gw-key="pws-live-insights">
             <div class="pws-live-insights-head"><div><div class="pws-live-insights-title">NYÍREGYHÁZA · HELYI MEGFIGYELÉSEK</div><div class="pws-live-insights-sub">Mért csapadékmozgás és napi helyi adatok</div></div><span class="pws-wg-model-chip">RADAR + LEVEGŐ</span></div>
             <div class="pws-live-radar" data-gw-key="pws-live-radar">
-                <div class="pws-live-radar-head"><div><div class="pws-live-radar-kicker">CSAPADÉKRADAR</div><div class="pws-live-radar-title">Nyíregyháza és Szabolcs-Szatmár-Bereg</div></div><span class="pws-live-radar-status" data-gw-key="pws-radar-count">${frames.length?`${frames.length} mért képkocka`:(pwsRadarState.loading?'Betöltés…':'Nem elérhető')}</span></div>
+                <div class="pws-live-radar-head"><div><div class="pws-live-radar-kicker">CSAPADÉKRADAR</div><div class="pws-live-radar-title">Nyíregyháza és Szabolcs-Szatmár-Bereg</div></div><span class="pws-live-radar-status" data-gw-key="pws-radar-count">${frames.length?`${frames.length} képkocka · ${gwEsc(radarActualLabel)}`:(pwsRadarState.loading?'Betöltés…':'Nem elérhető')}</span></div>
                 <div class="pws-radar-view-tabs" role="tablist" aria-label="Csapadékradar területi nézete">
                     <button type="button" role="tab" data-radar-view="county" class="${(pwsRadarState.view||'county')==='county'?'active':''}" aria-pressed="${(pwsRadarState.view||'county')==='county'?'true':'false'}" onclick="pwsRadarSetView('county')">Megyei · Nyíregyháza</button>
                     <button type="button" role="tab" data-radar-view="hungary" class="${pwsRadarState.view==='hungary'?'active':''}" aria-pressed="${pwsRadarState.view==='hungary'?'true':'false'}" onclick="pwsRadarSetView('hungary')">Teljes Magyarország</button>
                 </div>
-                <div class="pws-live-radar-visual" data-gw-key="pws-live-radar-visual">
-                    <div id="pws-nyir-radar-map" class="pws-nyir-radar-map" data-gw-key="pws-nyir-radar-map" data-preserve-children aria-label="Nyíregyháza és Magyarország csapadékradar térkép"></div>
-                    <div class="pws-radar-hungary-zoom" data-gw-key="pws-radar-hungary-zoom" aria-label="Térkép nagyítása">
-                        <button type="button" data-radar-zoom="in" title="Nagyítás" aria-label="Nagyítás" onclick="pwsRadarZoomMap(1)">＋</button>
-                        <button type="button" data-radar-zoom="out" title="Kicsinyítés" aria-label="Kicsinyítés" onclick="pwsRadarZoomMap(-1)">−</button>
-                    </div>
+                <div class="pws-radar-product-tabs" role="group" aria-label="Radartermék kiválasztása">
+                    <button type="button" data-radar-product="refl2D_pscappi" class="${pwsRadarState.radarProduct==='refl2D_pscappi'?'active':''}" aria-pressed="${pwsRadarState.radarProduct==='refl2D_pscappi'?'true':'false'}" onclick="pwsSetRadarProduct('refl2D_pscappi')"><strong>PseudoCAPPI</strong><small>Felszínközeli csapadék</small></button>
+                    <button type="button" data-radar-product="refl2D" class="${pwsRadarState.radarProduct==='refl2D'?'active':''}" aria-pressed="${pwsRadarState.radarProduct==='refl2D'?'true':'false'}" onclick="pwsSetRadarProduct('refl2D')"><strong>CMAX</strong><small>Fejlődő zivatarcellák</small></button>
+                    <button type="button" data-radar-product="rainviewer" class="${pwsRadarState.radarProduct==='rainviewer'?'active':''}" aria-pressed="${pwsRadarState.radarProduct==='rainviewer'?'true':'false'}" onclick="pwsSetRadarProduct('rainviewer')"><strong>RainViewer</strong><small>Tartalék radar</small></button>
                 </div>
-                <div class="pws-radar-map-legend pws-radar-map-legend-below" aria-label="Csapadékradar színjelmagyarázat"><div class="pws-radar-map-legend-title"><span>Csapadék-visszhang intenzitása</span><small>dBZ</small></div><div class="pws-radar-map-legend-bar"></div><div class="pws-radar-map-legend-labels"><span>Gyenge</span><span>Mérsékelt</span><span>Erős</span><span>Intenzív</span></div></div>
+                <div class="pws-live-radar-visual" data-gw-key="pws-live-radar-visual">
+                    <div id="pws-nyir-radar-map" class="pws-nyir-radar-map" data-gw-key="pws-nyir-radar-map" data-preserve-children aria-label="HungaroMet PseudoCAPPI vagy CMAX radarkép, illetve RainViewer tartalék"></div>
+                </div>
+                <div class="pws-radar-map-legend pws-radar-map-legend-below" aria-label="Csapadékradar színjelmagyarázat" style="display:grid"><div class="pws-radar-map-legend-title"><span>Csapadék-visszhang intenzitása · ${radarIsRainviewer?'RainViewer':'HungaroMet dBZ'}</span><small>dBZ</small></div><div class="pws-radar-map-legend-bar ${radarIsRainviewer?'':'hungaromet'}"></div><div class="pws-radar-map-legend-labels"><span>Gyenge</span><span>Mérsékelt</span><span>Erős</span><span>Intenzív</span></div></div>
                 <div class="pws-radar-timeline"><div class="pws-radar-timeline-top"><span>Múlt · elérhető mért radar-képkockák</span><strong class="pws-radar-timeline-time" data-gw-key="pws-radar-slider-time">${frame?gwEsc(pwsRadarFrameTime(frame)):'—'}</strong></div><input class="pws-radar-slider" type="range" min="0" max="${Math.max(0,frames.length-1)}" step="1" value="${idx}" data-gw-key="pws-radar-slider" oninput="pwsRadarSliderPreview(this.value)" onchange="pwsRadarSliderChange(this.value)" aria-label="Radarképek idővonala" ${frames.length<2?'disabled':''}><div class="pws-radar-timeline-ends"><span data-gw-key="pws-radar-slider-start">${frames.length?gwEsc(pwsRadarFrameTime(frames[0])):'—'}</span><span data-gw-key="pws-radar-slider-end">${frames.length?gwEsc(pwsRadarFrameTime(frames[frames.length-1])):'—'}</span></div><div class="pws-radar-timeline-actions"><button type="button" data-gw-key="pws-radar-prev" onclick="pwsRadarStep(-1)" ${!frames.length||idx<=0?'disabled':''}>← Egy képkockával vissza</button><button type="button" data-gw-key="pws-radar-next" onclick="pwsRadarStep(1)" ${!frames.length||idx>=frames.length-1?'disabled':''}>Előre →</button><button type="button" data-gw-key="pws-radar-latest" class="primary" onclick="pwsRadarShowLatest()" ${!frames.length||idx>=frames.length-1?'disabled':''}>Legfrissebb</button><button type="button" onclick="pwsLoadRadar(true)" title="Radarképek frissítése">↻ Frissítés</button></div></div>
-                <div class="pws-live-radar-foot"><span><a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer" style="color:#c7edff;font-weight:800;text-decoration:none">Radar · RainViewer ↗</a></span><span>RainViewer · múltbeli mérések · 10 perc / képkocka</span></div>
+                <div class="pws-live-radar-foot"><span><a href="${radarIsRainviewer?'https://www.rainviewer.com/':'https://odp.met.hu/weather/radar/composite/png/'}" target="_blank" rel="noopener noreferrer" style="color:#c7edff;font-weight:800;text-decoration:none">${radarIsRainviewer?'Radar · RainViewer ↗':'Radar · HungaroMet ODP ↗'}</a></span><span>${radarIsRainviewer?'RainViewer · 10 perc / képkocka · tartalék':'HungaroMet · 5 perc / képkocka · kb. 1×1 km'}</span></div>
             </div>
+            ${pwsRenderCountyMeteoTable()}
             <div class="pws-live-env-grid">
                 <div class="pws-live-env-card pws-live-aqi-wide" data-gw-key="pws-live-aqi">
                     <div class="pws-live-env-head"><div class="pws-live-env-title">Levegőminőség · Nyíregyháza</div><span class="pws-live-env-chip">CAMS MODELL</span></div>
@@ -4353,10 +4989,13 @@
         if (pwsInyreg42State.timerId) { clearInterval(pwsInyreg42State.timerId); pwsInyreg42State.timerId = null; }
         if (pwsInyreg42State.auxTimerId) { clearInterval(pwsInyreg42State.auxTimerId); pwsInyreg42State.auxTimerId = null; }
         if (pwsInyreg42State.mapTimerId) { clearInterval(pwsInyreg42State.mapTimerId); pwsInyreg42State.mapTimerId = null; }
+        pwsCountyMeteoStopSchedule();
         if (nyirOmState.syncTimerId) { clearTimeout(nyirOmState.syncTimerId); nyirOmState.syncTimerId = null; }
         if (!pwsInyreg42Config || !pwsInyreg42Config.enabled) return;
         renderPwsInyreg42Widget();
         fetchPwsInyreg42Data(false);
+        pwsFetchCountyMeteo(false);
+        pwsCountyMeteoScheduleNextRefresh();
         pwsLoadMetar(false);
         if (document.visibilityState === 'visible') {
             pwsLoadSatellite(pwsSatelliteState.product || 'InfraCloud', false);
@@ -4367,12 +5006,13 @@
         pwsInyreg42State.timerId = setInterval(() => { if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) fetchPwsInyreg42Data(false); }, 30000);
         // METAR remains on its existing 5-minute cadence.
         pwsInyreg42State.auxTimerId = setInterval(() => { if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) pwsLoadMetar(true); }, 5*60000);
-        // A 10-minute visible-tab check; no radar/satellite requests while the page is hidden.
+        // A 10-minute visible-tab check is reserved for satellite housekeeping. The radar owns
+        // its independent wall-clock 10-minute timer above; this check must not reset or cancel it.
         pwsInyreg42State.mapTimerId = setInterval(() => refreshPwsMapsIfDue(false), 10*60000);
     }
     function refreshPwsMapsIfDue(forceOnReturn=false) {
         if (document.visibilityState !== 'visible' || !pwsInyreg42Config?.enabled) return;
-        const now = Date.now(), limit = 10 * 60000;
+        const now = Date.now(), limit = 5 * 60000;
         if (forceOnReturn) {
             // Prevent the visibilitychange + focus events from creating duplicate refreshes.
             if (now - (pwsInyreg42State.lastMapsReturnRefreshAt || 0) < 15000) return;
@@ -4380,10 +5020,12 @@
         } else if (now - (pwsInyreg42State.lastMapsReturnRefreshAt || 0) < 15000) {
             return;
         }
-        // A radar külön ütemezője a helyi óra 00/10/20/30/40/50 percén frissít.
-        // Visszatéréskor viszont azonnal lekérjük a legfrissebb képkockát.
-        if (forceOnReturn && !pwsRadarState.loading) pwsLoadRadar(true);
-        pwsRadarScheduleNextRefresh();
+        // A radar külön, falióra szerinti 10 perces ütemezővel fut. A 10 perces
+        // műholdellenőrzés nem nyúlhat ehhez az időzítőhöz, hogy ne törölje a határperces kérést.
+        if (forceOnReturn) {
+            if (!pwsRadarState.loading) pwsLoadRadar(true);
+            pwsRadarScheduleNextRefresh();
+        }
         if (!pwsSatelliteState.loading && (forceOnReturn || now - (pwsSatelliteState.lastFetchAt || 0) >= limit)) pwsLoadSatellite(pwsSatelliteState.product || 'InfraCloud', true);
     }
 
@@ -4762,166 +5404,173 @@
         } catch (e) { alert("Hiba a mentéskor!"); }
     }
 
-    async function fetchVisitorGeo(ip) { if (!ip || ip === "127.0.0.1" || ip === "Ismeretlen") return "Helyi hálózat"; try { const d = await (await fetch(`https://freeipapi.com/api/json/${ip}`)).json(); if (d && d.cityName) return `${d.cityName}, ${d.countryCode || 'HU'}`; } catch(e){} return "Magyarország"; }
-    async function updateVisitorHeartbeat() {
-        if (!currentSessionId || document.visibilityState === 'hidden') return;
-        const pagePath = String(location.pathname || '/').slice(0,180);
-        try {
-            await fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}.json`, {
-                method: 'PATCH', cache: 'no-store', keepalive: true,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    lastActive: { '.sv': 'timestamp' }, activeSeconds, isActive: true,
-                    isOnline: navigator.onLine !== false, currentPage: pagePath,
-                    pageTitle: String(document.title || '').slice(0,140)
-                })
-            });
-        } catch (e) { /* a következő heartbeat újrapróbálja */ }
+    function updateVisitorCountDisplay(counts) {
+        const c = counts || {};
+        const open = Number(c.openWindows || 0), visible = Number(c.visibleWindows || 0), ips = Number(c.uniqueIPs || 0);
+        const he = document.getElementById('header-online-count'); if (he) he.textContent = open.toLocaleString('hu-HU');
+        const db = document.getElementById('online-count-badge');
+        if (db) db.innerHTML = `<span style="color:#22c55e;">🟢 ÉLŐBEN NYITVA: ${open.toLocaleString('hu-HU')} LAP / ABLAK</span><span style="color:#94a3b8;margin-left:8px;">(${visible.toLocaleString('hu-HU')} látható · IP-adatgyűjtés nélkül)</span>`;
+    }
+
+    function sendVisitorSocketMessage(payload) {
+        if (!visitorSocket || visitorSocket.readyState !== WebSocket.OPEN) return false;
+        try { visitorSocket.send(JSON.stringify(payload)); return true; } catch (_) { return false; }
+    }
+
+    function updateVisitorHeartbeat() {
+        if (!currentSessionId) return;
+        sendVisitorSocketMessage({ type:'ping', activeSeconds, visible:document.visibilityState !== 'hidden', path:location.pathname || '/', pageTitle:document.title || '' });
     }
     function markVisitorInactive() {
         if (!currentSessionId) return;
-        const body = JSON.stringify({ lastActive: { '.sv': 'timestamp' }, activeSeconds, isActive: false, isOnline: navigator.onLine !== false });
-        try {
-            fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}.json`, {
-                method: 'PATCH', cache: 'no-store', keepalive: true,
-                headers: { 'Content-Type': 'application/json' }, body
-            }).catch(() => {});
-        } catch (e) {}
+        sendVisitorSocketMessage({ type:'ping', activeSeconds, visible:false, path:location.pathname || '/', pageTitle:document.title || '' });
     }
+
+    function ensureVisitorSessionId() {
+        // Minden megnyitott dokumentum külön ablak-munkamenet. Nem sessionStorage-ből
+        // másoljuk át az azonosítót, mert a böngésző a duplikált lapnak is klónozhatja.
+        const random = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'') : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        currentSessionId = 'vis_' + Date.now() + '_' + random.slice(0,24);
+    }
+
+    function connectVisitorPresence() {
+        if (!currentSessionId) return;
+        visitorReconnectEnabled = true;
+        if (visitorSocket && (visitorSocket.readyState === WebSocket.OPEN || visitorSocket.readyState === WebSocket.CONNECTING)) return;
+        const consent = 'basic';
+        const wsUrl = KEPBEN_ANALYTICS_URL.replace(/^https:/,'wss:').replace(/^http:/,'ws:') + '/api/analytics/presence?sid=' + encodeURIComponent(currentSessionId) + '&consent=' + consent;
+        try {
+            const ws = new WebSocket(wsUrl); visitorSocket = ws;
+            ws.addEventListener('open', () => {
+                const dev = consent === 'full' ? detectDeviceInfo() : null;
+                const info = consent === 'full' ? collectVisitorClientInfo(dev) : {};
+                sendVisitorSocketMessage({ type:'hello', device:dev?.fullString || '', deviceType:dev?.type || '', os:dev?.os || '', browser:dev?.browser || '', clientInfo:info, path:location.pathname || '/', pageTitle:document.title || '' });
+                updateVisitorHeartbeat();
+                if (visitorHeartbeatTimerId) clearInterval(visitorHeartbeatTimerId);
+                visitorHeartbeatTimerId = setInterval(updateVisitorHeartbeat, 60000);
+            });
+            ws.addEventListener('message', ev => {
+                let data; try { data = JSON.parse(ev.data); } catch (_) { return; }
+                if (data.type === 'count') { updateVisitorCountDisplay(data.counts); const dev=document.getElementById('dev-menu-modal'); if(dev?.classList.contains('active')) renderAnonymousAnalyticsCount(data.counts); }
+            });
+            ws.addEventListener('close', () => {
+                if (visitorSocket === ws) visitorSocket = null;
+                if (visitorHeartbeatTimerId) { clearInterval(visitorHeartbeatTimerId); visitorHeartbeatTimerId = null; }
+                if (visitorReconnectEnabled) {
+                    if (visitorReconnectTimerId) clearTimeout(visitorReconnectTimerId);
+                    visitorReconnectTimerId = setTimeout(connectVisitorPresence, 3000);
+                }
+            });
+            ws.addEventListener('error', () => { try { ws.close(); } catch (_) {} });
+        } catch (_) { /* a következő oldal-életciklus újracsatlakozik */ }
+    }
+
     async function initVisitorTracking() {
         if (visitorTrackingStarted) return;
         visitorTrackingStarted = true;
         try {
-            const dev = detectDeviceInfo();
-            const clientInfo = collectVisitorClientInfo(dev);
-            let ipController = new AbortController();
-            const ipTimeout = setTimeout(() => ipController.abort(), 2800);
+            ensureVisitorSessionId();
+            // A saját IP-címet a saját Worker adja vissza; harmadik fél IP-lekérdezőt nem használunk.
             try {
-                const ipRes = await fetch('https://api.ipify.org?format=json', { cache: 'no-store', signal: ipController.signal });
-                const ipData = ipRes.ok ? await ipRes.json() : null;
-                currentVisitorIP = ipData?.ip || 'Ismeretlen';
-            } catch (e) { currentVisitorIP = 'Ismeretlen'; }
-            finally { clearTimeout(ipTimeout); }
-
+                const me = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/me`, { cache:'no-store' }).then(r => r.ok ? r.json() : null);
+                currentVisitorIP = me?.ip || 'Ismeretlen';
+            } catch (_) { currentVisitorIP = 'Ismeretlen'; }
             if (currentVisitorIP !== 'Ismeretlen') {
                 try {
-                    const bannedRes = await fetch(`${FIREBASE_URL}/analytics/banned/${currentVisitorIP.replace(/\./g, '_')}.json`, { cache: 'no-store' });
+                    const bannedRes = await fetch(`${FIREBASE_URL}/analytics/banned/${currentVisitorIP.replace(/\./g, '_')}.json`, { cache:'no-store' });
                     if (bannedRes.ok && await bannedRes.json()) {
                         const bannedScreen = document.getElementById('banned-screen');
                         if (bannedScreen) bannedScreen.style.display = 'flex';
                         document.body.style.overflow = 'hidden';
+                        visitorTrackingStarted = false;
                         return;
                     }
-                } catch (e) {}
+                } catch (_) {}
             }
-
-            let ss = sessionStorage.getItem('kb_session_id');
-            if (!ss) {
-                ss = 'vis_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-                sessionStorage.setItem('kb_session_id', ss);
-            }
-            currentSessionId = ss;
-            const now = new Date().toISOString();
-            let existing = null;
-            try {
-                const exRes = await fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}.json`, { cache: 'no-store' });
-                if (exRes.ok) existing = await exRes.json();
-            } catch (e) {}
-            const patch = await fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}.json`, {
-                method: 'PATCH', cache: 'no-store',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ip: currentVisitorIP, location: 'Helymeghatározás folyamatban',
-                    device: dev.fullString, deviceType: dev.type, os: dev.os, browser: dev.browser,
-                    clientInfo, firstPage: existing?.firstPage || clientInfo.entryPage,
-                    currentPage: clientInfo.entryPage, pageTitle: clientInfo.pageTitle,
-                    pageViews: (Number(existing?.pageViews) || 0) + 1,
-                    startTime: existing?.startTime || now, lastActive: { '.sv': 'timestamp' },
-                    activeSeconds, isActive: true, isOnline: navigator.onLine !== false
-                })
-            });
-            if (!patch.ok) throw new Error(`Firebase látogatói mentés HTTP ${patch.status}`);
-
-            if (visitorHeartbeatTimerId) clearInterval(visitorHeartbeatTimerId);
-            visitorHeartbeatTimerId = setInterval(() => {
-                if (isTabActive && document.visibilityState === 'visible') updateVisitorHeartbeat();
-            }, 8000);
-            document.addEventListener('click', trackUserClicks);
-            updateRealtimeOnlineCount();
-            // A helynév-feloldás nem tartja vissza az online állapot közzétételét.
-            fetchVisitorGeo(currentVisitorIP).then(loc => {
-                if (currentSessionId === ss && loc) {
-                    fetch(`${FIREBASE_URL}/analytics/visitors/${ss}.json`, {
-                        method: 'PATCH', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ location: loc })
-                    }).catch(() => {});
-                }
-            }).catch(() => {});
+            connectVisitorPresence();
         } catch (e) {
             visitorTrackingStarted = false;
-            console.warn('[KÉPBEN] Látogatói jelenlét mentése nem sikerült:', e?.message || e);
+            console.warn('[KÉPBEN] A valós idejű látogatottsági kapcsolat nem nyílt meg:', e?.message || e);
         }
     }
+
     async function updateRealtimeOnlineCount(forceMeta = false) {
+        // A nyitott ablakok száma WebSocketen érkezik; itt csak a ritkábban változó banner/Worker-meta frissül.
         if (onlineCountInFlight) return;
+        const now = Date.now();
+        if (!forceMeta && now - onlineMetaLastFetchAt < 30000) return;
         onlineCountInFlight = true;
         try {
-            const t = Date.now();
-            const vr = await fetch(`${FIREBASE_URL}/analytics/visitors.json?t=${t}`, { cache: 'no-store' });
-            if (!vr.ok) throw new Error(`Firebase online lista HTTP ${vr.status}`);
-            const visitors = await vr.json() || {};
-            const nowMs = Date.now();
-            let oc = 0;
-            Object.values(visitors).forEach(v => {
-                if (!v || v.isActive === false || !v.lastActive) return;
-                const last = typeof v.lastActive === 'number' ? v.lastActive : Date.parse(v.lastActive);
-                const age = nowMs - last;
-                if (Number.isFinite(last) && age >= -5000 && age < 25000) oc++;
-            });
-            const he = document.getElementById('header-online-count'); if (he) he.textContent = oc.toLocaleString('hu-HU');
-            const db = document.getElementById('online-count-badge'); if (db) db.innerHTML = `<span style="color:#22c55e;">🟢 ÉLŐBEN ONLINE: ${oc.toLocaleString('hu-HU')} FŐ</span>`;
-
-            // A ritkábban változó admin-adatokat 30 másodpercenként olvassuk, nem minden számlálófrissítéskor.
-            if (forceMeta || nowMs - onlineMetaLastFetchAt >= 30000) {
-                const [br, sr] = await Promise.all([
-                    fetch(`${FIREBASE_URL}/analytics/broadcast.json?t=${t}`, { cache: 'no-store' }),
-                    fetch(`${FIREBASE_URL}/analytics/script_status.json?t=${t}`, { cache: 'no-store' })
-                ]);
-                if (br.ok) {
-                    const bd = await br.json();
-                    const pb = document.getElementById('public-broadcast-banner'), pt = document.getElementById('public-broadcast-text');
-                    if (pb && pt) { if (bd && bd.text) { pt.textContent = '📢 RENDKÍVÜLI: ' + bd.text; pb.style.display = 'flex'; } else pb.style.display = 'none'; }
-                }
-                if (sr.ok) {
-                    const ss = await sr.json();
-                    if (ss) {
-                        const qe = document.getElementById('dev-daily-quota-val'), lre = document.getElementById('dev-script-last-run'), qbf = document.getElementById('quota-bar-fill');
-                        const tr = ss.dailyRequests || ss.dailyTotalSec || 0, pct = Math.min(100, parseFloat(((tr / 100000) * 100).toFixed(1)));
-                        if (qe) qe.textContent = `${tr.toLocaleString('hu-HU')} kérés (${pct}%)`;
-                        if (qbf) qbf.style.width = `${pct}%`;
-                        if (lre) lre.textContent = `${ss.durationSec || '0'} mp (${ss.totalNewsCount || '0'} db hír)`;
-                    }
-                }
-                onlineMetaLastFetchAt = nowMs;
+            const t = now;
+            const [br, sr] = await Promise.all([
+                fetch(`${FIREBASE_URL}/analytics/broadcast.json?t=${t}`, { cache:'no-store' }),
+                fetch(`${FIREBASE_URL}/analytics/script_status.json?t=${t}`, { cache:'no-store' })
+            ]);
+            if (br.ok) {
+                const bd = await br.json();
+                const pb = document.getElementById('public-broadcast-banner'), pt = document.getElementById('public-broadcast-text');
+                if (pb && pt) { if (bd && bd.text) { pt.textContent = '📢 RENDKÍVÜLI: ' + bd.text; pb.style.display = 'flex'; } else pb.style.display = 'none'; }
             }
-        } catch (e) {
-            // Hálózati hiba esetén az utolsó ismert számlálót tartjuk meg, nem villogtatjuk nullára.
-        } finally { onlineCountInFlight = false; }
+            if (sr.ok) {
+                const ss = await sr.json();
+                if (ss) {
+                    const qe = document.getElementById('dev-daily-quota-val'), lre = document.getElementById('dev-script-last-run'), qbf = document.getElementById('quota-bar-fill');
+                    const tr = ss.dailyRequests || ss.dailyTotalSec || 0, pct = Math.min(100, parseFloat(((tr / 100000) * 100).toFixed(1)));
+                    if (qe) qe.textContent = `${tr.toLocaleString('hu-HU')} kérés (${pct}%)`;
+                    if (qbf) qbf.style.width = `${pct}%`;
+                    if (lre) lre.textContent = `${ss.durationSec || '0'} mp (${ss.totalNewsCount || '0'} db hír)`;
+                }
+            }
+            onlineMetaLastFetchAt = now;
+        } catch (_) { /* az előző állapot marad */ }
+        finally { onlineCountInFlight = false; }
+    }
+
+    function cleanAnalyticsTarget(element) {
+        const href = element?.getAttribute?.('href');
+        if (href && href !== '#' && !/^javascript:/i.test(href)) {
+            try { const u = new URL(href, location.href); return (u.origin === location.origin ? '' : u.hostname) + u.pathname; } catch (_) {}
+        }
+        return String(element?.id || element?.getAttribute?.('data-action') || element?.className || '').toString().slice(0,180);
+    }
+
+    function trackAnalyticsInteraction(e) {
+        if (analyticsConsentMode !== 'full') return; // Egyéni kattintásnapló csak külön, hitelesített részletes módban lenne engedélyezett.
+        const raw = e.target;
+        if (!(raw instanceof Element)) return;
+        const el = raw.closest('a,button,[role="button"],.news-item,.radio-cube-play-btn');
+        if (!el || el.closest('input,textarea,select,[contenteditable="true"]')) return;
+        const label = cleanText(el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('data-analytics-label') || el.innerText || el.textContent || '').replace(/\s+/g,' ').slice(0,120);
+        if (!label) return;
+        const type = /radio|audio|video|play|pause|media/i.test(label + ' ' + String(el.className || '')) ? 'media' : (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' ? 'action' : 'click');
+        sendVisitorSocketMessage({ type:'event', eventType:type, label, target:cleanAnalyticsTarget(el), path:location.pathname || '/' });
     }
 
     async function trackUserClicks(e) {
-        const t = e.target.closest('a, .news-item'); if (!t) return; let title = "", link = "";
-        if (t.classList.contains('news-item')) { const l = t.querySelector('.news-title a'); if (l) { title = l.innerText; link = l.href; } } else if (t.tagName === 'A') { title = t.innerText; link = t.href; }
-        title = title ? cleanText(title).trim() : ""; if (!title || !link || link === '#' || link.startsWith('javascript:')) return;
-        const cl = link.split('?')[0].replace(/\/$/, ''), ck = "clk_" + btoa(unescape(encodeURIComponent(cl))).replace(/[/+=]/g, '_'), sk = "kb_last_clk_" + ck, now = Date.now();
-        if (now - parseInt(localStorage.getItem(sk) || "0") < 300000) return; localStorage.setItem(sk, now.toString());
+        // Csak cikkenkénti összesített kattintásszámot tárolunk; nincs látogatóhoz vagy IP-címhez rendelve.
+        const t = e.target.closest('a, .news-item'); if (!t) return;
+        let title = '', link = '';
+        if (t.classList.contains('news-item')) { const l = t.querySelector('.news-title a'); if (l) { title = l.innerText; link = l.href; } }
+        else if (t.tagName === 'A') { title = t.innerText; link = t.href; }
+        title = title ? cleanText(title).trim() : '';
+        if (!title || !link || link === '#' || link.startsWith('javascript:')) return;
+        const cl = link.split('?')[0].replace(/\/$/, ''), ck = 'clk_' + btoa(unescape(encodeURIComponent(cl))).replace(/[/+=]/g, '_'), sk = 'kb_last_clk_' + ck, now = Date.now();
+        if (now - parseInt(localStorage.getItem(sk) || '0') < 300000) return;
+        localStorage.setItem(sk, now.toString());
         try {
-            const cd = await (await fetch(`${FIREBASE_URL}/analytics/daily_clicks/${new Date().toLocaleDateString('sv-SE')}/${ck}.json`)).json();
-            await fetch(`${FIREBASE_URL}/analytics/daily_clicks/${new Date().toLocaleDateString('sv-SE')}/${ck}.json`, { method: 'PUT', body: JSON.stringify({ title, link: cl, count: (cd?.count||0)+1, lastClicked: new Date().toISOString() }) });
-            const vd = await (await fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}.json`)).json();
-            await fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}/click_history/clk_hist_${Date.now()}.json`, { method: 'PUT', body: JSON.stringify({ title, link: cl, time: new Date().toLocaleTimeString('hu-HU'), timestamp: new Date().toISOString() }) });
-            await fetch(`${FIREBASE_URL}/analytics/visitors/${currentSessionId}.json`, { method: 'PATCH', body: JSON.stringify({ clicksCount: (vd?.clicksCount||0)+1, lastActive: { '.sv': 'timestamp' } }) });
-        } catch(e){}
+            const day = new Date().toLocaleDateString('sv-SE');
+            const url = `${FIREBASE_URL}/analytics/daily_clicks/${day}/${ck}.json`;
+            const cd = await (await fetch(url, {cache:'no-store'})).json();
+            await fetch(url, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ title, link:cl, count:(cd?.count||0)+1, lastClicked:new Date().toISOString() }) });
+        } catch (_) {}
+    }
+
+    function renderAnalyticsEvents(events) {
+        const el = document.getElementById('analytics-events-list'); if (!el) return;
+        const rows = Array.isArray(events) ? events.slice(0,120) : [];
+        if (!rows.length) { el.innerHTML = '<div style="padding:8px;color:#91a9c2;font-size:.68rem;">Egyéni kattintási eseményeket nem tárolunk. A napi cikk-összesítés a „Mai kattintások” fülön látható.</div>'; return; }
+        const kindLabel = {session_start:'Belépés',session_reopen:'Újracsatlakozás',session_end:'Kilépés',click:'Kattintás',media:'Média',action:'Művelet',page:'Oldalváltás'};
+        el.innerHTML = rows.map(ev => `<div class="kb-analytics-event-row"><div class="kb-analytics-event-time">${gwEsc(visitorDateLabel(ev.createdAt))}</div><div class="kb-analytics-event-kind">${gwEsc(kindLabel[ev.eventType] || ev.eventType || 'Esemény')} · ${gwEsc(ev.ip || 'IP nélkül')}</div><div class="kb-analytics-event-desc">${gwEsc(ev.label || '—')}<small>${gwEsc(ev.target || ev.path || '/')} · azonosító: ${gwEsc(String(ev.sessionId || '').slice(0,22))}</small></div></div>`).join('');
     }
     function renderExchangeRates(rd) {
         const c = document.getElementById("standalone-rates-container"); if (!c) return; if (!rd || !rd.current || !rd.current.eur) { c.style.display = "none"; return; }
@@ -4932,39 +5581,82 @@
         c.style.display = "flex";
     }
 
-    function openDevMenu() {
-        const modal = document.getElementById('dev-menu-modal'); if (modal) modal.classList.add('active');
-        loadDevAnalyticsData();
-        if (devVisitorsRefreshTimerId) clearInterval(devVisitorsRefreshTimerId);
-        devVisitorsRefreshTimerId = setInterval(refreshDevVisitorCards, 10000);
+    function renderAnonymousAnalyticsCount(counts = {}) {
+        const c = counts || {}, open = Number(c.openWindows || 0), visible = Number(c.visibleWindows || 0);
+        updateVisitorCountDisplay(c);
+        const set = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
+        set('stat-total-ips', 'NEM AZONOSÍTJUK'); set('stat-online-ips', 'NEM GYŰJTJÜK');
+        set('stat-active-sessions', open); set('stat-total-sessions', visible);
+        set('stat-device-ratio', 'NEM GYŰJTJÜK'); set('stat-top-region', 'NEM GYŰJTJÜK');
+        const cards = document.getElementById('visitors-cards-container');
+        if (cards) cards.innerHTML = `<div class="visitor-session-row"><div class="visitor-session-head"><strong>🟢 Jelenleg ${open.toLocaleString('hu-HU')} böngészőlap / ablak csatlakozik</strong></div><div class="visitor-session-meta"><span>Látható lapok: ${visible.toLocaleString('hu-HU')}</span><span>Háttérben lévő nyitott lapok: ${Math.max(0,open-visible).toLocaleString('hu-HU')}</span></div><div style="margin-top:8px;color:#91a8c0;font-size:.68rem;line-height:1.5">A felület nem azonosít személyeket, nem tárol IP-címet, eszközazonosítót vagy egyéni kattintási előzményt. Egy látogató több böngészőlapot is nyithat.</div></div>`;
+        const events = document.getElementById('analytics-events-list');
+        if (events) events.innerHTML = '<div style="padding:8px;color:#91a9c2;font-size:.68rem;">Egyéni eseménynapló nincs bekapcsolva. A cikkek kattintásszáma összesítve, a „Mai kattintások” fülön látható.</div>';
+        const stamp = document.getElementById('visitor-refresh-time');
+        if (stamp) stamp.textContent = `Anonim élő számláló · frissítve: ${new Date(c.updatedAt || Date.now()).toLocaleTimeString('hu-HU')} · nincs IP-tárolás`;
     }
+
+    async function openDevMenu() {
+        // Az öt gyors logókattintás közvetlenül nyitja a fejlesztői panelt.
+        // A számláló hálózati hibája nem akadályozhatja a többi fejlesztői beállítás használatát.
+        const modal = document.getElementById('dev-menu-modal');
+        if (modal) modal.classList.add('active');
+        const cards = document.getElementById('visitors-cards-container');
+        const stamp = document.getElementById('visitor-refresh-time');
+        if (cards) cards.innerHTML = '<div class="visitor-session-row"><div class="visitor-session-head"><strong>⏳ Élő nézőszámláló csatlakoztatása…</strong></div></div>';
+        if (stamp) stamp.textContent = 'Kapcsolódás a KÉPBEN! analitikai Workerhez…';
+        try {
+            const response = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/count`, {cache:'no-store'});
+            if (!response.ok) throw new Error('Analitika HTTP ' + response.status);
+            const initial = await response.json();
+            renderAnonymousAnalyticsCount(initial.counts || {});
+        } catch (e) {
+            if (cards) cards.innerHTML = `<div class="visitor-session-row"><div class="visitor-session-head"><strong>⚠️ Az élő nézőszámláló átmenetileg nem kapcsolódott</strong></div><div class="visitor-session-meta"><span>${gwEsc(e?.message || 'Hálózati hiba')}</span></div><div style="margin-top:8px;color:#91a8c0;font-size:.68rem;line-height:1.5">A fejlesztői panel többi beállítása ettől még használható. A számláló automatikus újrapróbálkozással frissül.</div></div>`;
+            if (stamp) stamp.textContent = 'Az élő számláló kapcsolata jelenleg nem elérhető';
+        }
+        await loadDevAnalyticsData();
+    }
+
     function closeDevMenu() {
         const modal = document.getElementById('dev-menu-modal'); if (modal) modal.classList.remove('active');
-        if (devVisitorsRefreshTimerId) { clearInterval(devVisitorsRefreshTimerId); devVisitorsRefreshTimerId = null; }
     }
+
+    function renderAnalyticsSnapshot(data) {
+        if (!data || !data.success) return;
+        latestAnalyticsSnapshot = data;
+        const visitors = Object.create(null);
+        for (const session of (data.sessions || [])) {
+            visitors[session.sessionId] = {
+                visId:session.sessionId, consent:!!session.consent, ip:session.ip || 'Nem rögzített', location:session.location, device:session.device, deviceType:session.deviceType,
+                os:session.os, browser:session.browser, clientInfo:session.clientInfo || {}, firstPage:session.firstPage,
+                currentPage:session.currentPage, pageTitle:session.pageTitle, referrer:session.referrer,
+                startTime:new Date(session.startedAt).toISOString(), lastActive:new Date(session.lastSeen).toISOString(),
+                closedAt:session.closedAt ? new Date(session.closedAt).toISOString() : null,
+                activeSeconds:Number(session.activeSeconds) || 0, durationSeconds:Number(session.durationSeconds) || 0, clicksCount:session.clicksCount || 0,
+                pageViews:session.pageViews || 1, isActive:!!session.isOpen, isOpen:!!session.isOpen, isVisible:!!session.isVisible,
+                isOnline:!!session.isOpen
+            };
+        }
+        renderVisitorsTable(visitors, analyticsIpNames, analyticsBanned);
+        renderAnalyticsEvents(data.events || []);
+        const stamp = document.getElementById('visitor-refresh-time');
+        if (stamp) stamp.textContent = `Élő kapcsolat · szerverfrissítés: ${new Date(data.serverTime || Date.now()).toLocaleTimeString('hu-HU')} · automatikus 7 napos törlés`;
+        updateVisitorCountDisplay(data.counts || {});
+    }
+
     async function refreshDevVisitorCards() {
         const modal = document.getElementById('dev-menu-modal');
         if (!modal?.classList.contains('active') || document.visibilityState !== 'visible' || devVisitorsRefreshInFlight) return;
         devVisitorsRefreshInFlight = true;
         try {
-            const t = Date.now();
-            const [vr,nr,br] = await Promise.all([
-                fetch(`${FIREBASE_URL}/analytics/visitors.json?t=${t}`, {cache:'no-store'}),
-                fetch(`${FIREBASE_URL}/analytics/ip_names.json?t=${t}`, {cache:'no-store'}),
-                fetch(`${FIREBASE_URL}/analytics/banned.json?t=${t}`, {cache:'no-store'})
-            ]);
-            if (!vr.ok) throw new Error(`Látogatói lista HTTP ${vr.status}`);
-            const [visitors,ipNames,banned] = await Promise.all([
-                vr.json(), nr.ok ? nr.json() : {}, br.ok ? br.json() : {}
-            ]);
-            renderVisitorsTable(visitors || {}, ipNames || {}, banned || {});
-            const stamp = document.getElementById('visitor-refresh-time');
-            if (stamp) stamp.textContent = `Részletes lista frissítve: ${new Date().toLocaleTimeString('hu-HU')}`;
+            const r = await fetch(`${KEPBEN_ANALYTICS_URL}/api/analytics/count`, {cache:'no-store'});
+            if (!r.ok) throw new Error('Analitika HTTP ' + r.status);
+            const data = await r.json(); renderAnonymousAnalyticsCount(data.counts || {});
         } catch (e) {
-            const stamp = document.getElementById('visitor-refresh-time');
-            if (stamp) stamp.textContent = 'A frissítés átmenetileg nem sikerült';
+            const stamp = document.getElementById('visitor-refresh-time'); if (stamp) stamp.textContent = 'A frissítés átmenetileg nem sikerült';
         } finally { devVisitorsRefreshInFlight = false; }
     }
+
     function switchDevTab(t, e) { document.querySelectorAll('#dev-menu-modal .dev-tab-btn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('#dev-menu-modal .dev-tab-content').forEach(c=>c.style.display='none'); if(e&&e.target)e.target.classList.add('active'); document.getElementById(`tab-${t}`).style.display='block'; }
     function toggleKockaModeInputs(m) { const f = document.getElementById('kocka-pws-fields-container'); if (f) f.style.display = m === 'pws' ? 'block' : 'none'; }
 
@@ -4988,8 +5680,8 @@
     async function loadDevAnalyticsData() {
         try {
             const todayStr = new Date().toLocaleDateString('sv-SE'), t = Date.now();
-            const [vr,cr,br,nr,bcr,fr,bkr,exr,pr,kr,rdr,rr,nyr,rlr,thr,pir,swr,aar] = await Promise.all([
-                fetch(`${FIREBASE_URL}/analytics/visitors.json?t=${t}`,{cache:'no-store'}), fetch(`${FIREBASE_URL}/analytics/daily_clicks/${todayStr}.json?t=${t}`,{cache:'no-store'}),
+            const [cr,br,nr,bcr,fr,bkr,exr,pr,kr,rdr,rr,nyr,rlr,thr,pir,swr,aar] = await Promise.all([
+                fetch(`${FIREBASE_URL}/analytics/daily_clicks/${todayStr}.json?t=${t}`,{cache:'no-store'}),
                 fetch(`${FIREBASE_URL}/analytics/banned.json?t=${t}`,{cache:'no-store'}), fetch(`${FIREBASE_URL}/analytics/ip_names.json?t=${t}`,{cache:'no-store'}),
                 fetch(`${FIREBASE_URL}/analytics/broadcast.json?t=${t}`,{cache:'no-store'}), fetch(`${FIREBASE_URL}/analytics/blacklist.json?t=${t}`,{cache:'no-store'}),
                 fetch(`${FIREBASE_URL}/analytics/breaking_keywords.json?t=${t}`,{cache:'no-store'}), fetch(`${FIREBASE_URL}/analytics/breaking_excluded.json?t=${t}`,{cache:'no-store'}),
@@ -5000,7 +5692,8 @@
                 fetch(`${FIREBASE_URL}/analytics/space_weather_config.json?t=${t}`,{cache:'no-store'}).catch(()=>null),
                 fetch(`${FIREBASE_URL}/analytics/airport_archive_config.json?t=${t}`,{cache:'no-store'}).catch(()=>null)
             ]);
-            const visitors = await vr.json()||{}, clicks = await cr.json()||{}, banned = await br.json()||{}, ipNames = await nr.json()||{}, bcast = await bcr.json()||{};
+            const clicks = await cr.json()||{}, banned = await br.json()||{}, ipNames = await nr.json()||{}, bcast = await bcr.json()||{};
+            analyticsBanned = banned; analyticsIpNames = ipNames;
             blacklistKeywords = await fr.json()||[]; breakingKeywords = await bkr.json()||[]; breakingExcludedMap = await exr.json()||{};
             const pd = await pr.json(); pwsStationsList = Array.isArray(pd)?pd:[];
             kockaPwsConfig = await kr.json()||{mode:'radio',stationId:'',customName:'',intervalMin:1};
@@ -5019,7 +5712,7 @@
             const aaStatus = document.getElementById('airport-archive-dev-status'); if (aaStatus) aaStatus.textContent = airportArchiveConfig.enabled ? 'Mentett állapot: bekapcsolva.' : 'Mentett állapot: kikapcsolva.';
             const rl = await rlr.json(); radioStationsList = Array.isArray(rl)?rl:[];
             const th = await thr.json(); if (th) applyThemeConfig(th);
-            renderVisitorsTable(visitors,ipNames,banned); renderClicksTable(clicks); renderBannedTable(banned);
+            renderClicksTable(clicks); renderBannedTable(banned); await refreshDevVisitorCards();
             if(document.getElementById('broadcast-msg-input'))document.getElementById('broadcast-msg-input').value=bcast.text||'';
             if(document.getElementById('blacklist-input'))document.getElementById('blacklist-input').value=Array.isArray(blacklistKeywords)?blacklistKeywords.join(', '):'';
             if(document.getElementById('breaking-keywords-input'))document.getElementById('breaking-keywords-input').value=Array.isArray(breakingKeywords)?breakingKeywords.join(', '):'';
@@ -5178,7 +5871,7 @@
     async function clearBreakingKeywords() { await fetch(`${FIREBASE_URL}/analytics/breaking_keywords.json`, { method: 'DELETE' }); breakingKeywords = []; fetchDatabases(); }
 
     function filterVisitorsList() { const i = document.getElementById('visitor-search-input').value.toLowerCase(); document.querySelectorAll('.visitor-ip-card').forEach(c => { c.style.display = c.innerText.toLowerCase().includes(i) ? 'block' : 'none'; }); }
-    async function clearOldInactives() { try { const v = await (await fetch(`${FIREBASE_URL}/analytics/visitors.json`)).json() || {}; for (const [id, x] of Object.entries(v)) if (Date.now() - (x.lastActive ? new Date(x.lastActive).getTime() : 0) > 86400000) await fetch(`${FIREBASE_URL}/analytics/visitors/${id}.json`, { method: 'DELETE' }); loadDevAnalyticsData(); } catch(e){} }
+    async function clearOldInactives() { await refreshDevVisitorCards(); alert('A lezárt munkamenetek és az események 7 nap után automatikusan törlődnek.'); }
     function visitorTimestampMs(value) {
         if (value === null || value === undefined || value === '') return NaN;
         if (typeof value === 'number') return value;
@@ -5202,7 +5895,9 @@
         return h ? `${h} ó ${m} p` : m ? `${m} p ${sec} mp` : `${sec} mp`;
     }
     function visitorIsOnline(session, nowMs = Date.now()) {
-        if (!session || session.isActive === false) return false;
+        if (!session) return false;
+        if (typeof session.isOpen === 'boolean') return session.isOpen;
+        if (session.isActive === false) return false;
         const last = visitorTimestampMs(session.lastActive), age = nowMs-last;
         return Number.isFinite(last) && age >= -5000 && age < 25000;
     }
@@ -5214,32 +5909,38 @@
         const items = Object.entries(visitors || {});
         if (!items.length) {
             c.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Nincs látogató.</div>';
-            ['stat-total-ips','stat-online-ips','stat-active-sessions','stat-total-sessions'].forEach(id => { const el=document.getElementById(id); if(el)el.textContent='0'; });
+            ['stat-total-ips','stat-online-ips'].forEach(id => { const el=document.getElementById(id); if(el)el.textContent='—'; }); ['stat-active-sessions','stat-total-sessions'].forEach(id => { const el=document.getElementById(id); if(el)el.textContent='0'; });
+            const ratio=document.getElementById('stat-device-ratio'); if(ratio)ratio.textContent='—';
+            const region=document.getElementById('stat-top-region'); if(region)region.textContent='—';
             return;
         }
         const nowMs = Date.now(), grouped = Object.create(null), regMap = Object.create(null);
         let mob = 0, desk = 0, activeSessions = 0; const onlineIps = new Set();
         items.forEach(([visId, d]) => {
-            const ip = String(d?.ip || '127.0.0.1');
-            if (!grouped[ip]) grouped[ip] = { ip, location: d.location || 'Magyarország', sessions: [] };
-            const session = { visId, ...(d || {}) }; grouped[ip].sessions.push(session);
+            const detailed = d?.consent === true && d?.ip && d.ip !== 'Nem rögzített';
+            const ip = detailed ? String(d.ip) : 'Nem rögzített';
+            if (!grouped[ip]) grouped[ip] = { ip, location: detailed ? (d.location || 'Helyszín nem ismert') : 'Anonim számláló', sessions: [] };
+            const session = { visId, ...(d || {}), consent:!!d?.consent, ip };
+            grouped[ip].sessions.push(session);
             const isOnline = visitorIsOnline(session, nowMs);
-            if (isOnline) { activeSessions++; onlineIps.add(ip); }
-            if (String(d.deviceType || '').includes('Mobil') || String(d.deviceType || '').includes('Tablet')) mob++; else desk++;
-            const reg = d.location ? String(d.location).split(',')[0] : 'Ismeretlen'; regMap[reg] = (regMap[reg] || 0) + 1;
+            if (isOnline) { activeSessions++; if (detailed) onlineIps.add(ip); }
+            if (detailed) {
+                if (String(d.deviceType || '').includes('Mobil') || String(d.deviceType || '').includes('Tablet')) mob++; else desk++;
+                const reg = d.location ? String(d.location).split(',')[0] : 'Ismeretlen'; regMap[reg] = (regMap[reg] || 0) + 1;
+            }
         });
-        const totalDevices = mob + desk || 1, mobilePct = Math.round((mob/totalDevices)*100);
+        const totalDevices = mob + desk, mobilePct = totalDevices ? Math.round((mob/totalDevices)*100) : 0;
         let topRegion = '-', topRegionCount = 0;
         Object.entries(regMap).forEach(([region,count]) => { if (count > topRegionCount) { topRegionCount=count; topRegion=region; } });
         const setText = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
-        setText('stat-total-ips', Object.keys(grouped).length);
-        setText('stat-online-ips', onlineIps.size);
+        setText('stat-total-ips', '—');
+        setText('stat-online-ips', '—');
         setText('stat-active-sessions', activeSessions);
         setText('stat-total-sessions', items.length);
-        setText('stat-device-ratio', `${mobilePct}% / ${100-mobilePct}%`);
-        setText('stat-top-region', topRegion);
+        setText('stat-device-ratio', totalDevices ? `${mobilePct}% / ${100-mobilePct}%` : '—');
+        setText('stat-top-region', topRegionCount ? topRegion : '—');
         c.innerHTML = Object.values(grouped).map(g => {
-            const safeIp = g.ip.replace(/[^0-9a-fA-F:.]/g, ''), ipKey = safeIp.replace(/\./g, '_');
+            const safeIp = g.ip.replace(/[^0-9a-fA-F:.]/g, ''), ipKey = safeIp.replace(/[^0-9a-zA-Z_-]/g, '_');
             const isBan = !!(banned || {})[ipKey], alias = (ipNames || {})[ipKey]?.name || '';
             const safeLocation = gwEsc(g.location || 'Helyszín nem ismert');
             const sessions = g.sessions.sort((a,b) => (visitorTimestampMs(b.lastActive)||0) - (visitorTimestampMs(a.lastActive)||0));
@@ -5272,27 +5973,25 @@
                 return `<div class="visitor-session-row">
                     <div class="visitor-session-head">
                         <div class="visitor-session-primary"><span class="device-badge">${gwEsc(session.device || 'Eszköz nem azonosított')}</span><span class="visitor-session-status ${online?'is-online':'is-offline'}">${status}</span></div>
-                        <div class="visitor-session-meta"><span>Belépés: ${gwEsc(visitorDateLabel(session.startTime))}</span><span>Utoljára aktív: ${gwEsc(visitorAgeLabel(session.lastActive, nowMs))}</span><span>Aktív böngészési idő: ${gwEsc(visitorDurationLabel(session.activeSeconds))}</span><span>${Number(session.clicksCount)||0} kattintás</span><span>${Number(session.pageViews)||1} oldalbetöltés</span></div>
+                        <div class="visitor-session-meta"><span>Belépés: ${gwEsc(visitorDateLabel(session.startTime))}</span><span>Utoljára aktív: ${gwEsc(visitorAgeLabel(session.lastActive, nowMs))}</span><span>Teljes jelenlét: ${gwEsc(visitorDurationLabel(session.durationSeconds))}</span><span>Aktív böngészési idő: ${gwEsc(visitorDurationLabel(session.activeSeconds))}</span>${session.closedAt?`<span>Lezárás: ${gwEsc(visitorDateLabel(session.closedAt))}</span>`:''}<span>${Number(session.clicksCount)||0} kattintás / művelet</span><span>${Number(session.pageViews)||1} oldalmegnyitás</span></div>
                     </div>
                     <div class="visitor-detail-grid">${detailHtml}</div>
                     <details class="visitor-ua-details"><summary>Részletes böngészőazonosító és munkamenet-adatok</summary><div class="visitor-ua-copy"><b>Felhasználói ügynök:</b> ${gwEsc(userAgent)}<br><b>Munkamenet-azonosító:</b> ${gwEsc(sessionId || '—')}<br><b>Adatok rögzítése:</b> ${gwEsc(visitorDateLabel(info.capturedAt))}</div></details>
-                    <div class="visitor-session-actions"><span>Utolsó szerveres aktivitás: ${gwEsc(visitorDateLabel(session.lastActive))}</span><button class="btn-act btn-del" onclick="deleteVisitor('${sessionId}')">🗑️ MUNKAMENET TÖRLÉSE</button></div>
+                    <div class="visitor-session-actions"><span>Utolsó szerveres aktivitás: ${gwEsc(visitorDateLabel(session.lastActive))}</span></div>
                 </div>`;
             }).join('');
             return `<div class="visitor-ip-card">
                 <div class="visitor-ip-header"><div class="visitor-ip-identity"><span class="ip-badge">${gwEsc(g.ip)}</span>${alias?`<strong class="visitor-ip-alias">💻 ${gwEsc(alias)}</strong>`:''}<span>📍 ${safeLocation}</span><span class="visitor-ip-live">${groupOnline} aktív / ${sessions.length} munkamenet</span></div>
-                <div class="visitor-ip-actions"><button class="btn-act btn-alias" onclick="setIPAlias('${safeIp}')">✏️ NÉV</button> ${isBan?`<button class="btn-act btn-unban" onclick="unbanIP('${ipKey}')">FELOLDÁS</button>`:`<button class="btn-act btn-ban" onclick="banVisitorIP('${safeIp}')">TILTÁS</button>`}</div></div>${rows}</div>`;
+                <div class="visitor-ip-actions">${g.ip !== 'Nem rögzített' ? `<button class="btn-act btn-alias" onclick="setIPAlias('${safeIp}')">✏️ NÉV</button> ${isBan?`<button class="btn-act btn-unban" onclick="unbanIP('${ipKey}')">FELOLDÁS</button>`:`<button class="btn-act btn-ban" onclick="banVisitorIP('${safeIp}')">TILTÁS</button>`}` : '<span style="color:#91a8c0;font-size:.63rem;">Anonim · nincs IP-cím</span>'}</div></div>${rows}</div>`;
         }).join('');
         const refresh = document.getElementById('visitor-refresh-time');
-        if (refresh && !devVisitorsRefreshTimerId) refresh.textContent = `Részletes lista frissítve: ${new Date().toLocaleTimeString('hu-HU')}`;
+        if (refresh && !String(refresh.textContent || '').startsWith('Élő kapcsolat')) refresh.textContent = `Részletes lista frissítve: ${new Date().toLocaleTimeString('hu-HU')}`;
     }
-    async function setIPAlias(ip) { const k = ip.replace(/\./g,'_'), n = prompt(`Elnevezés (${ip}):`); if (n !== null) { await fetch(`${FIREBASE_URL}/analytics/ip_names/${k}.json`, n.trim() === "" ? { method:'DELETE' } : { method:'PUT', body: JSON.stringify({ name: n.trim() }) }); loadDevAnalyticsData(); } }
+    async function setIPAlias(ip) { const k = ip.replace(/[^0-9a-zA-Z_-]/g,'_'), n = prompt(`Elnevezés (${ip}):`); if (n !== null) { await fetch(`${FIREBASE_URL}/analytics/ip_names/${k}.json`, n.trim() === "" ? { method:'DELETE' } : { method:'PUT', body: JSON.stringify({ name: n.trim() }) }); loadDevAnalyticsData(); } }
     function renderClicksTable(clicks) { const tb = document.getElementById('clicks-table-body'), items = Object.entries(clicks); tb.innerHTML = !items.length ? '<tr><td colspan="3" style="text-align:center;">Nincs kattintás.</td></tr>' : items.map(([k,d])=>`<tr><td>${d.title||'Cikk'}</td><td>${d.count||1}x</td><td><button class="btn-act btn-del" onclick="deleteClickMetric('${k}')">🗑️</button></td></tr>`).join(''); }
     function renderBannedTable(banned) { const tb = document.getElementById('banned-table-body'), items = Object.entries(banned); tb.innerHTML = !items.length ? '<tr><td colspan="3" style="text-align:center;">Nincs tiltott IP.</td></tr>' : items.map(([k,d])=>`<tr><td>${k.replace(/_/g,'.')}</td><td>${d.bannedAt||''}</td><td><button class="btn-act btn-unban" onclick="unbanIP('${k}')">FELOLDÁS</button></td></tr>`).join(''); }
     async function banVisitorIP(ip) { if (ip !== currentVisitorIP && confirm(`Tiltod: ${ip}?`)) { await fetch(`${FIREBASE_URL}/analytics/banned/${ip.replace(/\./g,'_')}.json`, { method:'PUT', body: JSON.stringify({ bannedAt: new Date().toISOString() }) }); loadDevAnalyticsData(); } }
     async function unbanIP(k) { await fetch(`${FIREBASE_URL}/analytics/banned/${k}.json`, { method:'DELETE' }); loadDevAnalyticsData(); }
-    async function deleteVisitor(v) { await fetch(`${FIREBASE_URL}/analytics/visitors/${v}.json`, { method:'DELETE' }); loadDevAnalyticsData(); }
-    async function clearAllVisitors() { if (confirm("Összes törlése?")) { await fetch(`${FIREBASE_URL}/analytics/visitors.json`, { method:'DELETE' }); loadDevAnalyticsData(); } }
     async function deleteClickMetric(k) { await fetch(`${FIREBASE_URL}/analytics/daily_clicks/${new Date().toLocaleDateString('sv-SE')}/${k}.json`, { method:'DELETE' }); loadDevAnalyticsData(); }
     async function clearAllClicks() { if (confirm("Kattintások törlése?")) { await fetch(`${FIREBASE_URL}/analytics/daily_clicks/${new Date().toLocaleDateString('sv-SE')}.json`, { method:'DELETE' }); loadDevAnalyticsData(); } }
 
@@ -5898,7 +6597,9 @@
     async function initNewsroomApp() {
         updateLiveClock(); setInterval(updateLiveClock, 1000);
         initVisitorTracking();
-        updateRealtimeOnlineCount(); setInterval(updateRealtimeOnlineCount, 5000);
+        document.addEventListener('click', trackAnalyticsInteraction, true);
+        document.addEventListener('click', trackUserClicks, true);
+        updateRealtimeOnlineCount(true); setInterval(updateRealtimeOnlineCount, 30000);
         try { await fetchDatabases(); } catch (e) {}
         if (isGoogleWeatherFeatureEnabled()) { ensureGoogleWeatherRefreshScheduler(); loadGoogleWeatherCard(false); }
         scheduleNewsRefresh();
