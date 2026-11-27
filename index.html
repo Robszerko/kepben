@@ -1443,7 +1443,7 @@
     };
     let pwsMetarState = { data: null, loading: false, error: '', lastFetchAt: 0 };
     let pwsSatelliteState = { product: 'InfraCloud', data: null, loading: false, error: '', frameIndex: 0, playing: false, playTimer: null, lastFetchAt: 0, zoomMode: 'hungary', collapsed: false };
-    let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false };
+    let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false, lastWallClockRefreshSlot: null };
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
     let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null };
@@ -1521,13 +1521,15 @@
                 const slotNow = Math.floor(Date.now() / OM_SYNC_SLOT_MS);
                 if (Date.now() - pwsInyreg42State.lastCurrentFetch >= 28000 || nyirOmState.lastForecastSlot !== slotNow || googleWeatherLastClientSlot !== slotNow) fetchPwsInyreg42Data(false);
                 refreshPwsMapsIfDue(true);
+                // A rejtett lapnál leállított radarórát minden láthatóvá váláskor visszaállítjuk.
+                pwsRadarScheduleNextRefresh();
                 pwsFetchCountyMeteo(false);
                 pwsCountyMeteoScheduleNextRefresh();
                 if (pwsRadarState.inViewport && !pwsRadarState.userPaused) pwsRadarStartPlayback(true);
             }
         }
     });
-    window.addEventListener("pageshow", () => { refreshPwsMapsIfDue(true); if (!document.hidden && pwsInyreg42Config?.enabled) { pwsFetchCountyMeteo(false); pwsCountyMeteoScheduleNextRefresh(); } if (analyticsConsentMode !== 'off' && analyticsConsentMode !== 'pending') { visitorReconnectEnabled=true; if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); updateVisitorHeartbeat(); updateRealtimeOnlineCount(); } });
+    window.addEventListener("pageshow", () => { refreshPwsMapsIfDue(true); if (!document.hidden && pwsInyreg42Config?.enabled) { pwsRadarScheduleNextRefresh(); pwsFetchCountyMeteo(false); pwsCountyMeteoScheduleNextRefresh(); } if (analyticsConsentMode !== 'off' && analyticsConsentMode !== 'pending') { visitorReconnectEnabled=true; if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); updateVisitorHeartbeat(); updateRealtimeOnlineCount(); } });
     window.addEventListener("pagehide", () => { markVisitorInactive(); visitorReconnectEnabled=false; if (visitorHeartbeatTimerId) { clearInterval(visitorHeartbeatTimerId); visitorHeartbeatTimerId=null; } if (visitorSocket) { try { visitorSocket.close(1000,'oldal elhagyása'); } catch (_) {} } });
     window.addEventListener("focus", () => {
         if (nyirWeatherConfig && nyirWeatherConfig.enabled) loadWeather();
@@ -1535,6 +1537,8 @@
             const slotNow = Math.floor(Date.now() / OM_SYNC_SLOT_MS);
             if (Date.now() - pwsInyreg42State.lastCurrentFetch >= 28000 || nyirOmState.lastForecastSlot !== slotNow || googleWeatherLastClientSlot !== slotNow) fetchPwsInyreg42Data(false);
             refreshPwsMapsIfDue();
+            // Ablak-visszafókuszáláskor is ellenőrizzük, hogy a radar falióra-időzítője él-e.
+            pwsRadarScheduleNextRefresh();
             pwsFetchCountyMeteo(false);
             pwsCountyMeteoScheduleNextRefresh();
         }
@@ -3581,33 +3585,35 @@
         }
     }
     function pwsRadarStopRefreshSchedule() {
-        if (pwsRadarMapState.refreshTimerId) clearTimeout(pwsRadarMapState.refreshTimerId);
+        if (pwsRadarMapState.refreshTimerId) clearInterval(pwsRadarMapState.refreshTimerId);
         pwsRadarMapState.refreshTimerId = null;
     }
     const PWS_RADAR_WALL_CLOCK_SLOT_MS = 10 * 60 * 1000;
     function pwsRadarScheduleNextRefresh() {
         pwsRadarStopRefreshSchedule();
-        if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
+        if (!pwsInyreg42Config?.enabled) return;
 
-        // A következő helyi falióra-határ: minden óra :00, :10, :20, :30, :40, :50.
-        // Epoch-alapú számítás: nem az előző lekérés végétől indul, így nincs időbeli sodródás.
-        const targetAt = (Math.floor(Date.now() / PWS_RADAR_WALL_CLOCK_SLOT_MS) + 1) * PWS_RADAR_WALL_CLOCK_SLOT_MS;
-        const fireAtWallClockBoundary = () => {
-            const remainingMs = targetAt - Date.now();
-            // Ha a böngésző időzítője néhány ms-mal korábban ébred, csak a maradékra várunk.
-            if (remainingMs > 0) {
-                pwsRadarMapState.refreshTimerId = setTimeout(fireAtWallClockBoundary, remainingMs);
-                return;
-            }
-            pwsRadarMapState.refreshTimerId = null;
-            if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) {
-                // A kérés a falióra-határ elérésekor indul; a következő határt azonnal ütemezzük.
-                // Ha egy előző radarlekérés még tart, a pwsLoadRadar pendingRefresh jelzője sorba állítja.
+        // A szerveroldali Worker minden :00, :10, :20, :30, :40 és :50 időpontban
+        // előre letölti a friss radar-indexet és a legújabb képkockát. A böngésző
+        // csak a megjelenítést frissíti; az időzítés nem függ a hálózati kérés végétől.
+        if (!Number.isFinite(pwsRadarState.lastWallClockRefreshSlot)) {
+            pwsRadarState.lastWallClockRefreshSlot = Math.floor(Date.now() / PWS_RADAR_WALL_CLOCK_SLOT_MS);
+        }
+        // Könnyű, 500 ms-os falióra-ellenőrzés: az aktív oldalon nem tud elveszni
+        // egy egyszeri timeout például hosszabb renderelés vagy egy másik callback miatt.
+        // Rejtett fül esetén a szerveres Cron tovább dolgozik; visszatéréskor azonnal lekérünk.
+        pwsRadarMapState.refreshTimerId = setInterval(() => {
+            if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
+            const currentSlot = Math.floor(Date.now() / PWS_RADAR_WALL_CLOCK_SLOT_MS);
+            if (currentSlot <= pwsRadarState.lastWallClockRefreshSlot) return;
+            pwsRadarState.lastWallClockRefreshSlot = currentSlot;
+            if (pwsRadarState.loading) {
+                pwsRadarState.pendingProduct = pwsRadarState.radarProduct || 'refl2D_pscappi';
+                pwsRadarState.pendingRefresh = true;
+            } else {
                 void pwsLoadRadar(true);
             }
-            pwsRadarScheduleNextRefresh();
-        };
-        pwsRadarMapState.refreshTimerId = setTimeout(fireAtWallClockBoundary, Math.max(0, targetAt - Date.now()));
+        }, 500);
     }
 
     function pwsSetRadarProduct(product) {
@@ -5029,7 +5035,12 @@
         // A radar külön, falióra szerinti 10 perces ütemezővel fut. A 10 perces
         // műholdellenőrzés nem nyúlhat ehhez az időzítőhöz, hogy ne törölje a határperces kérést.
         if (forceOnReturn) {
+            pwsRadarState.lastWallClockRefreshSlot = Math.floor(Date.now() / PWS_RADAR_WALL_CLOCK_SLOT_MS);
             if (!pwsRadarState.loading) pwsLoadRadar(true);
+            else {
+                pwsRadarState.pendingProduct = pwsRadarState.radarProduct || 'refl2D_pscappi';
+                pwsRadarState.pendingRefresh = true;
+            }
             pwsRadarScheduleNextRefresh();
         }
         if (!pwsSatelliteState.loading && (forceOnReturn || now - (pwsSatelliteState.lastFetchAt || 0) >= limit)) pwsLoadSatellite(pwsSatelliteState.product || 'InfraCloud', true);
