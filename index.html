@@ -5076,12 +5076,6 @@
             </div>`;
         }
 
-        const skyVisualCover = skyVisual && skyVisual.cover !== null && skyVisual.cover !== undefined && Number.isFinite(Number(skyVisual.cover))
-            ? Math.max(0,Math.min(100,Number(skyVisual.cover)))
-            : (sky && sky.cloudCover !== null && sky.cloudCover !== undefined && Number.isFinite(Number(sky.cloudCover)) ? Number(sky.cloudCover) : null);
-        const skyPctStr = skyVisualCover !== null ? `${Math.round(skyVisualCover)}%` : '—';
-        const skyTitleStr = skyVisual?.coverLabel || (sky ? sky.short : 'Adat betöltése…');
-        const skyCoverNote = skyVisual?.coverNote || 'A becsült felhőborítottság jelenleg nem számítható.';
         const skyLayerRows = pwsTrackCloudLayerChanges(pwsGetSatelliteCloudLayerRows());
         const skyMetarObservation = pwsMetarState.data?.observation || null;
         const skyMetarEpoch = skyMetarObservation ? pwsMetarEpoch(skyMetarObservation) : null;
@@ -5116,6 +5110,13 @@
             };
         }
         const skyDayNight = skyVisual.scene.startsWith('day-') ? 'day' : 'night';
+        // Csak az égkép jelenet elkészülte után olvassuk ki a korrigált felhőadatokat.
+        const skyVisualCover = skyVisual && skyVisual.cover !== null && skyVisual.cover !== undefined && Number.isFinite(Number(skyVisual.cover))
+            ? Math.max(0,Math.min(100,Number(skyVisual.cover)))
+            : (sky && sky.cloudCover !== null && sky.cloudCover !== undefined && Number.isFinite(Number(sky.cloudCover)) ? Number(sky.cloudCover) : null);
+        const skyPctStr = skyVisualCover !== null ? `${Math.round(skyVisualCover)}%` : '—';
+        const skyTitleStr = skyVisual?.coverLabel || (sky ? sky.short : 'Adat betöltése…');
+        const skyCoverNote = skyVisual?.coverNote || 'A becsült felhőborítottság jelenleg nem számítható.';
 
         const html = `
             <div class="pws-wg-shell" data-gw-key="pws-wg-shell">
