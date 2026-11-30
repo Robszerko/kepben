@@ -1237,6 +1237,9 @@
 .kb-iss-live-map-legend .city-dot{background:#ffbf59}
 .kb-iss-live-map-time{color:#a7bfd6}
 .kb-iss-live-map-legend .track-line{display:inline-block;width:15px;height:3px;border-radius:4px;background:#5fe0f4;box-shadow:0 0 0 1px rgba(95,224,244,.25)}
+.kb-iss-live-map-legend .day-side{background:#d7e8ba;border:1px solid #efffd3}
+.kb-iss-live-map-legend .night-side{background:#152c49;border:1px solid #91a9c1}
+.kb-iss-live-map-legend .sun-side{background:#ffd16d;box-shadow:0 0 0 2px rgba(255,209,109,.18)}
 .kb-iss-live-map-track-note{margin-top:5px;padding-top:6px;border-top:1px solid rgba(164,204,229,.18);color:#c6dced;font-size:.61rem;line-height:1.4}
 @media(max-width:420px){
  .kb-space-section-head>.kb-space-section-tag{max-width:100%;margin-left:0}
@@ -5881,6 +5884,45 @@
             const y=12+(90-clamp(lat,-90,90))/180*132;
             return {x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};
         };
+        // Solar position: Julian date -> apparent solar right ascension/declination -> subsolar longitude.
+        const utcNow=new Date(),jd=utcNow.getTime()/86400000+2440587.5,n=jd-2451545;
+        const rad=Math.PI/180,meanLong=(280.460+.9856474*n)%360;
+        const meanAnomaly=(357.528+.9856003*n)*rad;
+        const eclipticLong=(meanLong+1.915*Math.sin(meanAnomaly)+.020*Math.sin(2*meanAnomaly))*rad;
+        const obliquity=(23.4393-.0000004*n)*rad;
+        const rightAscension=Math.atan2(Math.cos(obliquity)*Math.sin(eclipticLong),Math.cos(eclipticLong))/rad;
+        const solarDeclination=Math.asin(Math.sin(obliquity)*Math.sin(eclipticLong))/rad;
+        const centuries=n/36525;
+        const gmst=280.46061837+360.98564736629*n+.000387933*centuries*centuries-centuries*centuries*centuries/38710000;
+        const sunLon=normalizeLon(rightAscension-gmst),sunLat=solarDeclination;
+        const sunPoint=project(sunLat,sunLon);
+        const declinationRad=solarDeclination*rad,sunLongitudeRad=sunLon*rad;
+        let nightPath='',terminatorPath='';
+        if(Math.abs(Math.sin(declinationRad))<.00001){
+            // At the equinox the terminator is two nearly vertical meridians.
+            const nightStart=normalizeLon(sunLon+90),nightEnd=nightStart+180;
+            const intervals=nightEnd<=180?[[nightStart,nightEnd]]:[[nightStart,180],[-180,nightEnd-360]];
+            nightPath=intervals.map(([a,b])=>{
+                const x1=12+(a+180)/360*356,x2=12+(b+180)/360*356;
+                return 'M'+x1.toFixed(1)+' 12H'+x2.toFixed(1)+'V144H'+x1.toFixed(1)+'Z';
+            }).join(' ');
+            const edgeA=12+(nightStart+180)/360*356,otherLon=normalizeLon(nightStart+180),edgeB=12+(otherLon+180)/360*356;
+            terminatorPath='M'+edgeA.toFixed(1)+' 12V144 M'+edgeB.toFixed(1)+' 12V144';
+        }else{
+            const boundary=[];
+            for(let lon=-180;lon<=180;lon+=2){
+                const delta=(lon-sunLon)*rad;
+                const boundaryLat=Math.atan(-Math.cos(declinationRad)*Math.cos(delta)/Math.sin(declinationRad))/rad;
+                const p=project(boundaryLat,lon);
+                boundary.push(p);
+            }
+            const reverseBoundary=boundary.slice().reverse().map(p=>p.x+' '+p.y).join('L');
+            const nightEdge=solarDeclination<0?12:144;
+            nightPath='M12 '+nightEdge+'L368 '+nightEdge+'L'+reverseBoundary+'Z';
+            terminatorPath='M'+boundary.map(p=>p.x+' '+p.y).join('L');
+        }
+        const sunLabelX=clamp(sunPoint.x+8,17,292),sunLabelY=clamp(sunPoint.y-11,21,133);
+        const sunMarker='<circle cx="'+sunPoint.x+'" cy="'+sunPoint.y+'" r="10" fill="#ffc65e" fill-opacity=".17"/><circle cx="'+sunPoint.x+'" cy="'+sunPoint.y+'" r="4.3" fill="#ffd16d" stroke="#fff4c8" stroke-width="1.2"/><path d="M'+(sunPoint.x-7)+' '+sunPoint.y+'h-3m20 0h-3m-7 '+(sunPoint.y-7)+'v-3m0 20v-3" stroke="#ffe6a1" stroke-width="1.2" stroke-linecap="round"/><text x="'+sunLabelX+'" y="'+sunLabelY+'" fill="#ffe5a7" font-size="7.5" font-weight="900">NAP ALATTI PONT</text>';
         const iss=valid?project(Number(latitude),Number(longitude)):null;
         const city=project(NYIREGYHAZA_LAT,NYIREGYHAZA_LON);
         const samples=(Array.isArray(trackSamples)?trackSamples:[])
@@ -5930,8 +5972,8 @@
           ? '<circle cx="'+iss.x+'" cy="'+iss.y+'" r="13" fill="#62dcff" fill-opacity=".14"/><circle cx="'+iss.x+'" cy="'+iss.y+'" r="6.5" fill="#082843" stroke="#d7f8ff" stroke-width="1.8"/><circle cx="'+iss.x+'" cy="'+iss.y+'" r="2.4" fill="#62dcff"/><path d="M'+(iss.x-15)+' '+iss.y+'h8m14 0h8M'+iss.x+' '+(iss.y-15)+'v8m0 14v8" stroke="#d7f8ff" stroke-width="1.1" stroke-linecap="round"/><rect x="'+issLabelX+'" y="'+issLabelY+'" width="25" height="13" rx="5" fill="#062039" fill-opacity=".95" stroke="#79c9e6" stroke-opacity=".7"/><text x="'+(issLabelX+12.5)+'" y="'+(issLabelY+9.2)+'" fill="#effcff" font-size="8" font-weight="900" text-anchor="middle">ISS</text>'
           : '';
         const stampText=stamp?pwsSpaceAge(stamp):'időpont nélkül';
-        const svg='<svg class="kb-iss-live-svg" viewBox="0 0 380 160" role="img" aria-label="'+(valid?'Natural Earth 1:110m egyszerűsített, valós földrajzi partvonalai az ISS aktuális helyével':'Natural Earth 1:110m egyszerűsített földrajzi partvonalai; az ISS koordinátája jelenleg nem érhető el')+'"><defs><linearGradient id="kb-iss-ocean-real" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5277"/><stop offset="1" stop-color="#0b2947"/></linearGradient><linearGradient id="kb-iss-land-real" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc6b2"/><stop offset="1" stop-color="#5c8e83"/></linearGradient><clipPath id="kb-iss-real-clip"><rect x="12" y="12" width="356" height="132" rx="11"/></clipPath></defs><rect x="12" y="12" width="356" height="132" rx="11" fill="url(#kb-iss-ocean-real)" stroke="#82b3cf" stroke-opacity=".6"/><g clip-path="url(#kb-iss-real-clip)">'+grid.join('')+'<path d="'+landPath+'" fill="url(#kb-iss-land-real)" fill-rule="evenodd" stroke="#c0d8c8" stroke-width=".65" stroke-linejoin="round" stroke-opacity=".9"/><path d="'+trackPath+'" fill="none" stroke="#102c48" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" opacity=".58"/><path d="'+trackPath+'" fill="none" stroke="#5fe0f4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".98"/>'+trailDots+directionArrow+'<path d="M12 12H368V144H12Z" fill="none" stroke="#acd1e4" stroke-opacity=".28"/><circle cx="'+city.x+'" cy="'+city.y+'" r="7" fill="#ffbd58" fill-opacity=".16"/><circle cx="'+city.x+'" cy="'+city.y+'" r="3" fill="#ffbf59" stroke="#fff1d2" stroke-width="1.1"/><path d="M'+(city.x+4)+' '+(city.y+2)+'l7 6" stroke="#ffcf83" stroke-width="1"/><text x="'+(city.x+12)+'" y="'+(city.y+11)+'" fill="#ffe0ad" font-size="8" font-weight="900">NYÍREGYHÁZA</text>'+issMarker+'</g><g fill="#d2e7f6" font-size="7.5" font-weight="750"><text x="15" y="9">180° NY</text><text x="190" y="9" text-anchor="middle">0°</text><text x="365" y="9" text-anchor="end">180° K</text></g></svg>';
-        return '<div class="kb-iss-live-map"><div class="kb-iss-live-map-head"><strong>🌍 AZ ŰRÁLLOMÁS AKTUÁLIS HELYE</strong><span>VALÓS FÖLDRAJZI TÉRKÉP</span></div>'+svg+'<div class="kb-iss-live-map-foot"><div class="kb-iss-live-map-legend"><span><i class="iss-dot"></i> ISS · '+latText+' / '+lonText+'</span><span><i class="city-dot"></i> Nyíregyháza</span><span><i class="track-line"></i> Útvonal és haladási irány</span></div><span class="kb-iss-live-map-time">Mérés: '+stampText+' · Natural Earth 1:110m</span></div><div class="kb-iss-live-map-track-note">'+trackText+' · Az előző pozíciók a böngészőben tárolódnak.</div></div>';
+        const svg='<svg class="kb-iss-live-svg" viewBox="0 0 380 160" role="img" aria-label="'+(valid?'Natural Earth 1:110m egyszerűsített, valós földrajzi partvonalai az ISS aktuális helyével':'Natural Earth 1:110m egyszerűsített földrajzi partvonalai; az ISS koordinátája jelenleg nem érhető el')+'"><defs><linearGradient id="kb-iss-ocean-real" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5277"/><stop offset="1" stop-color="#0b2947"/></linearGradient><linearGradient id="kb-iss-land-real" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc6b2"/><stop offset="1" stop-color="#5c8e83"/></linearGradient><clipPath id="kb-iss-real-clip"><rect x="12" y="12" width="356" height="132" rx="11"/></clipPath></defs><rect x="12" y="12" width="356" height="132" rx="11" fill="url(#kb-iss-ocean-real)" stroke="#82b3cf" stroke-opacity=".6"/><g clip-path="url(#kb-iss-real-clip)">'+grid.join('')+'<path d="'+landPath+'" fill="url(#kb-iss-land-real)" fill-rule="evenodd" stroke="#c0d8c8" stroke-width=".65" stroke-linejoin="round" stroke-opacity=".9"/><path d="'+nightPath+'" fill="#061326" fill-opacity=".57"/><path d="'+terminatorPath+'" fill="none" stroke="#ffd58c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="'+terminatorPath+'" fill="none" stroke="#fff0bc" stroke-width="1.15" stroke-dasharray="3 2" stroke-linecap="round" opacity=".92"/>'+sunMarker+'<path d="'+trackPath+'" fill="none" stroke="#102c48" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" opacity=".58"/><path d="'+trackPath+'" fill="none" stroke="#5fe0f4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".98"/>'+trailDots+directionArrow+'<path d="M12 12H368V144H12Z" fill="none" stroke="#acd1e4" stroke-opacity=".28"/><circle cx="'+city.x+'" cy="'+city.y+'" r="7" fill="#ffbd58" fill-opacity=".16"/><circle cx="'+city.x+'" cy="'+city.y+'" r="3" fill="#ffbf59" stroke="#fff1d2" stroke-width="1.1"/><path d="M'+(city.x+4)+' '+(city.y+2)+'l7 6" stroke="#ffcf83" stroke-width="1"/><text x="'+(city.x+12)+'" y="'+(city.y+11)+'" fill="#ffe0ad" font-size="8" font-weight="900">NYÍREGYHÁZA</text>'+issMarker+'</g><g fill="#d2e7f6" font-size="7.5" font-weight="750"><text x="15" y="9">180° NY</text><text x="190" y="9" text-anchor="middle">0°</text><text x="365" y="9" text-anchor="end">180° K</text></g></svg>';
+        return '<div class="kb-iss-live-map"><div class="kb-iss-live-map-head"><strong>🌍 AZ ŰRÁLLOMÁS · FÖLD NAPPALI / ÉJSZAKAI OLDALA</strong><span>AKTUÁLIS NAPÁLLÁS</span></div>'+svg+'<div class="kb-iss-live-map-foot"><div class="kb-iss-live-map-legend"><span><i class="iss-dot"></i> ISS · '+latText+' / '+lonText+'</span><span><i class="city-dot"></i> Nyíregyháza</span><span><i class="track-line"></i> ISS útvonala</span><span><i class="day-side"></i> Nappal</span><span><i class="night-side"></i> Éjszaka</span><span><i class="sun-side"></i> Nap alatti pont</span></div><span class="kb-iss-live-map-time">ISS-mérés: '+stampText+' · Napállás: UTC alapján számítva</span></div><div class="kb-iss-live-map-track-note">'+trackText+' · A sötét terület a Nap aktuális állása alapján számított éjszakai féltekét jelöli; a világos vonal a nappal és éjszaka határa. A korábbi ISS-pozíciók a böngészőben tárolódnak.</div></div>';
     }
     function kbIssOrbitGraphic(){
         return '<div class="kb-iss-orbit-scene"><svg viewBox="0 0 360 82" role="img" aria-label="A Nemzetközi Űrállomás Föld körüli pályájának stilizált ábrája"><defs><linearGradient id="kb-iss-earth-grad" x1="0" x2="1"><stop offset="0" stop-color="#0c5d91"/><stop offset="1" stop-color="#5ab7d7"/></linearGradient></defs><path d="M34 55Q175 -15 326 48" fill="none" stroke="#8b8acb" stroke-width="2.2" stroke-dasharray="5 5"/><path d="M34 61Q180 2 326 54" fill="none" stroke="#b4cbe0" stroke-width="1.2"/><circle cx="180" cy="65" r="25" fill="url(#kb-iss-earth-grad)"/><path d="M160 57l8-8 7 3 5 8-7 6-9-2zM186 43l9 5 2 8-7 5-6-7zM197 63l8-4 6 7-7 8-8-4z" fill="#74b98e"/><path d="M168 43Q180 35 193 42" fill="none" stroke="#e6f4ff" stroke-width="1.7"/><g transform="translate(282 31)" stroke="#294f75" stroke-width="1.5" stroke-linejoin="round"><path d="M-23 -7h14v14h-14zM9 -7h14v14H9z" fill="#64b1d6"/><path d="M-9 -4H9V4H-9z" fill="#d5eafa"/><path d="M0 -4V-13M-4 -13H4M0 4V12" fill="none"/></g><circle cx="282" cy="31" r="4" fill="#f0b64f"/></svg><div class="kb-iss-orbit-caption">ISS · FÖLD KÖRÜLI PÁLYA · SZEMLÉLTETŐ ÁBRA</div></div>';
