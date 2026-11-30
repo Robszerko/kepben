@@ -1475,7 +1475,7 @@
     let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false, lastWallClockRefreshSlot: null };
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
-    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null, activeView:'county', hungaryRings:null, boundaryLoading:false, boundaryError:'' };
+    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null, retrySlot:-1, retryCount:0, activeView:'county', hungaryRings:null, boundaryLoading:false, boundaryError:'' };
     const PWS_HUNGARY_BOUNDARY_URL = KEPBEN_WEATHER_PROXY_URL + '/api/hungary-boundary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
     // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
@@ -4358,7 +4358,7 @@
             <div class="pws-county-obs-head">
                 <div><div class="pws-county-obs-title">${regionTitle}</div>
                 <div class="pws-county-obs-sub">HungaroMet automata mérőállomások · legutóbbi tényleges mérés: ${gwEsc(pwsCountyObsTime(measuredAt))} · ${freshRows.length} friss (legfeljebb 30 perces) állomás · ${rows.length} ${stationScope} · lekérve: ${gwEsc(pwsCountyObsTime(payload.fetchedAt))}</div></div>
-                <div class="pws-county-obs-head-status"><span class="pws-county-obs-status ${stale||!rows.length?'is-stale':''}">${status}</span><small class="pws-county-obs-refresh">LEKÉRÉS · :00 / :15 / :30 / :45</small></div>
+                <div class="pws-county-obs-head-status"><span class="pws-county-obs-status ${stale||!rows.length?'is-stale':''}">${status}</span><small class="pws-county-obs-refresh">FRISSÍTÉS · 15 PERCENKÉNT</small></div>
             </div>
             ${viewTabs}
             <div class="pws-county-obs-metrics">${metrics}</div>
@@ -4370,33 +4370,70 @@
         if (pwsCountyMeteoState.timerId) clearTimeout(pwsCountyMeteoState.timerId);
         pwsCountyMeteoState.timerId = null;
     }
-    function pwsCountyMeteoScheduleNextRefresh() {
+    function pwsCountyMeteoScheduleNextRefresh(delayOverrideMs=null) {
         pwsCountyMeteoStopSchedule();
         if (!pwsInyreg42Config?.enabled || document.visibilityState !== 'visible') return;
         const now = Date.now();
         const nextSlot = (Math.floor(now / PWS_COUNTY_METEO_SLOT_MS) + 1) * PWS_COUNTY_METEO_SLOT_MS;
+        // A Worker Cronnak hagyunk időt a ZIP letöltésére, feldolgozására és a KV heartbeat mentésére.
+        const delay = Number.isFinite(Number(delayOverrideMs))
+            ? Math.max(1000, Number(delayOverrideMs))
+            : Math.max(500, nextSlot - now + 15000);
         pwsCountyMeteoState.timerId = setTimeout(async () => {
             pwsCountyMeteoState.timerId = null;
-            if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) await pwsFetchCountyMeteo(false);
-            pwsCountyMeteoScheduleNextRefresh();
-        }, Math.max(500, nextSlot - now + 350));
+            try {
+                if (document.visibilityState === 'visible' && pwsInyreg42Config?.enabled) {
+                    const expectedSlot = Math.floor(Date.now() / PWS_COUNTY_METEO_SLOT_MS);
+                    const payload = await pwsFetchCountyMeteo(false);
+                    const workerSlot = Number(payload?.workerScheduledSlot);
+                    // Ha a Worker Cron még nem fejezte be az aktuális negyedórás frissítést,
+                    // rövid időn belül legfeljebb két alkalommal újraolvassuk a közös KV-t.
+                    if (!Number.isSafeInteger(workerSlot) || workerSlot < expectedSlot) {
+                        if (pwsCountyMeteoState.retrySlot !== expectedSlot) {
+                            pwsCountyMeteoState.retrySlot = expectedSlot;
+                            pwsCountyMeteoState.retryCount = 0;
+                        }
+                        if (pwsCountyMeteoState.retryCount < 2) {
+                            pwsCountyMeteoState.retryCount++;
+                            pwsCountyMeteoScheduleNextRefresh(45000);
+                            return;
+                        }
+                    } else {
+                        pwsCountyMeteoState.retrySlot = -1;
+                        pwsCountyMeteoState.retryCount = 0;
+                    }
+                }
+            } catch (error) {
+                console.warn('[KÉPBEN] Országos/megyei állomási frissítés ellenőrzése sikertelen:', error?.message || error);
+            } finally {
+                if (!pwsCountyMeteoState.timerId) pwsCountyMeteoScheduleNextRefresh();
+            }
+        }, delay);
     }
     async function pwsFetchCountyMeteo(force=false) {
-        if(!pwsInyreg42Config?.enabled || document.visibilityState!=='visible' || pwsCountyMeteoState.loading) return;
+        if(!pwsInyreg42Config?.enabled || document.visibilityState!=='visible' || pwsCountyMeteoState.loading) return pwsCountyMeteoState.data;
         const now=Date.now(), slot=Math.floor(now/PWS_COUNTY_METEO_SLOT_MS);
         // Egy negyedórás falióra-slotban sikeres lekérésből csak egyet végzünk.
-        // Hálózati hiba esetén 45 másodperc után engedünk újrapróbálkozást ugyanabban a slotban.
-        if(pwsCountyMeteoState.lastAttemptSlot===slot && now < (pwsCountyMeteoState.retryAfterAt||0)) return;
+        // Hálózati hiba vagy lassú hálózati válasz esetén korlátozott újrapróbálkozást engedünk.
+        if(pwsCountyMeteoState.lastAttemptSlot===slot && now < (pwsCountyMeteoState.retryAfterAt||0)) return pwsCountyMeteoState.data;
         pwsCountyMeteoState.loading=true; pwsCountyMeteoState.error=''; pwsCountyMeteoState.lastAttemptAt=now; pwsCountyMeteoState.lastAttemptSlot=slot; pwsCountyMeteoState.retryAfterAt=now+45000;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        let receivedPayload = null;
         try {
-            // A Cache-Control kérésfejléc CORS preflightot kényszerítene ki; cache:'no-store' elég.
-            const response=await fetch(KEPBEN_WEATHER_PROXY_URL+'/api/hungaromet-auto-observations?refresh=1&slot='+slot,{cache:'no-store',headers:{'Accept':'application/json'}});
-            if(!response.ok) throw new Error('HungaroMet lekérés HTTP '+response.status);
+            // A böngésző csak a Worker közös KV-adatcsomagját olvassa; nem indít upstream lekérést.
+            const response=await fetch(KEPBEN_WEATHER_PROXY_URL+'/api/hungaromet-auto-observations',{cache:'no-store',headers:{'Accept':'application/json'},signal:controller.signal});
+            if(!response.ok) throw new Error('HungaroMet gyorsítótár HTTP '+response.status);
             const payload=await response.json();
             if(!payload?.success || !Array.isArray(payload.stations)) throw new Error(payload?.error||'A mérési adatsor nem használható.');
             pwsCountyMeteoState.data=payload; pwsCountyMeteoState.lastFetchAt=Date.now(); pwsCountyMeteoState.lastSuccessSlot=slot; pwsCountyMeteoState.retryAfterAt=0;
-        } catch(error) { pwsCountyMeteoState.error=error?.message||String(error); }
-        finally {
+            receivedPayload = payload;
+            return payload;
+        } catch(error) {
+            pwsCountyMeteoState.error=error?.name==='AbortError'?'Az országos mérési adatcsomag lekérése 12 másodperc után időtúllépés miatt megszakadt.':(error?.message||String(error));
+            return null;
+        } finally {
+            clearTimeout(timeoutId);
             pwsCountyMeteoState.loading=false;
             const panel=document.querySelector('[data-gw-key="pws-county-observations"]');
             if(panel) panel.outerHTML=pwsRenderCountyMeteoTable();
