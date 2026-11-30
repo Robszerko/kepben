@@ -560,7 +560,7 @@
     .pws-pro-sat-zoom>span { color:#70849a; font:800 8px 'Space Mono',monospace; margin-right:3px; }
     .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(190px,38vw,320px); min-height:190px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:radial-gradient(ellipse at center,#eef5fb,#dce7f1); isolation:isolate; }
     .pws-pro-sat-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:contain; object-position:center; border-radius:0; opacity:1; transition:opacity .28s ease,transform .35s ease; }
-    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(1.92); transform-origin:50% 58%; }
+    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(1.92); transform-origin:58% 53%; image-rendering:auto; }
     .pws-pro-sat-region-tag { position:absolute; left:9px; top:9px; z-index:2; padding:5px 8px; border:1px solid rgba(255,255,255,.32); border-radius:7px; background:rgba(8,27,46,.76); color:#fff; font:800 8px 'Space Mono',monospace; letter-spacing:.3px; box-shadow:0 2px 8px rgba(3,18,32,.18); }
     .pws-pro-sat-time { position:absolute; right:10px; bottom:10px; z-index:2; border-radius:6px; padding:4px 7px; background:rgba(8,27,46,.84); color:#fff; font:700 8px 'Space Mono',monospace; }
     .pws-pro-sat-freshness { display:flex; align-items:center; gap:6px; margin-top:6px; padding:5px 8px; border-radius:7px; font:750 8px 'Space Mono',monospace; letter-spacing:.1px; }
@@ -916,6 +916,11 @@
 <style id="pws-county-observations-style">
 .pws-county-observations{margin-top:12px;padding:14px;border:1px solid #b7cede;border-radius:15px;background:linear-gradient(145deg,#fbfdff,#edf4fa);color:#183750;box-shadow:0 5px 16px rgba(31,65,96,.06);font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
 .pws-county-obs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pws-county-obs-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 2px;padding-bottom:10px;border-bottom:1px solid #d6e3ed}
+.pws-county-obs-tabs button{appearance:none;border:1px solid #c8d9e7;border-radius:999px;background:#fff;color:#355b78;padding:7px 12px;font:800 .63rem/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.pws-county-obs-tabs button.is-active{background:linear-gradient(135deg,#17486c,#176c86);border-color:#17486c;color:#fff;box-shadow:0 2px 7px rgba(20,66,99,.16)}
+.pws-county-obs-tabs button:focus-visible{outline:2px solid #0e7490;outline-offset:2px}
+@media(max-width:440px){.pws-county-obs-tabs button{flex:1 1 auto;padding:8px 9px}}
 .pws-county-obs-title{color:#123d5c;font:900 .82rem/1.3 Inter,system-ui,sans-serif;letter-spacing:.025em}
 .pws-county-obs-sub{margin-top:4px;color:#526f86;font:600 .68rem/1.5 Inter,system-ui,sans-serif}
 .pws-county-obs-status{flex:0 0 auto;padding:6px 9px;border:1px solid #c1d5e5;border-radius:999px;background:#fff;color:#315b78;font:800 .61rem/1.2 'Space Mono',monospace}
@@ -1446,7 +1451,7 @@
     let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false, lastWallClockRefreshSlot: null };
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
-    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null };
+    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null, activeView:'county' };
     const PWS_HUNGARY_BOUNDARY_URL = 'https://maps.pispace.eu/data-download/?file=hungary-boundary.geojson&set=hungary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
     // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
@@ -4031,20 +4036,35 @@
         const d=((Number(deg)%360)+360)%360;
         return Math.round(d)+'° '+dirs[Math.round(d/45)%8];
     }
+    function pwsSetCountyMeteoView(view) {
+        pwsCountyMeteoState.activeView = view === 'national' ? 'national' : 'county';
+        const panel = document.querySelector('[data-gw-key="pws-county-observations"]');
+        if (panel) panel.outerHTML = pwsRenderCountyMeteoTable();
+    }
+
     function pwsRenderCountyMeteoTable() {
         const payload = pwsCountyMeteoState.data;
-        const rows = (payload?.stations || []).filter(s =>
-            Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)) &&
+        const allRows = (payload?.stations || []).filter(s =>
+            Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon))
+        );
+        const national = pwsCountyMeteoState.activeView === 'national';
+        const rows = national ? allRows : allRows.filter(s =>
             pwsCountyObsInsideCounty(Number(s.lon), Number(s.lat))
         );
+        const regionTitle = national ? 'MAGYARORSZÁG · ORSZÁGOS IDŐJÁRÁS' : 'SZABOLCS-SZATMÁR-BEREG · MÉRT MEGYEI IDŐJÁRÁS';
+        const stationScope = national ? 'országos állomásból' : 'megyehatáron belüli állomásból';
+        const viewTabs = `<div class="pws-county-obs-tabs" role="group" aria-label="Mérési terület">
+            <button type="button" class="${national ? '' : 'is-active'}" aria-pressed="${national ? 'false' : 'true'}" onclick="pwsSetCountyMeteoView('county')">Szabolcs-Szatmár-Bereg</button>
+            <button type="button" class="${national ? 'is-active' : ''}" aria-pressed="${national ? 'true' : 'false'}" onclick="pwsSetCountyMeteoView('national')">Országos pillanatkép</button>
+        </div>`;
         const stationAgeMin = r => r?.observedAt && Number.isFinite(Date.parse(r.observedAt))
             ? (Date.now() - Date.parse(r.observedAt)) / 60000 : Infinity;
         const freshRows = rows.filter(r => stationAgeMin(r) >= -5 && stationAgeMin(r) <= 30);
 
         if (!payload) return `<section class="pws-county-observations" data-gw-key="pws-county-observations">
-            <div class="pws-county-obs-head"><div><div class="pws-county-obs-title">SZABOLCS-SZATMÁR-BEREG · MÉRT MEGYEI IDŐJÁRÁS</div>
+            <div class="pws-county-obs-head"><div><div class="pws-county-obs-title">${regionTitle}</div>
             <div class="pws-county-obs-sub">${pwsCountyMeteoState.loading ? 'A HungaroMet 10 perces állomási megfigyeléseinek lekérése…' : gwEsc(pwsCountyMeteoState.error || 'A megyei automata mérőállomások adatainak betöltése folyamatban.')}</div></div>
-            <span class="pws-county-obs-status">HUNGAROMET ODP</span></div></section>`;
+            <span class="pws-county-obs-status">HUNGAROMET ODP</span></div>${viewTabs}</section>`;
 
         const measuredAt = rows.reduce((v, r) => !v || r.observedAt > v ? r.observedAt : v, '');
         const ageMin = measuredAt ? Math.max(0, (Date.now() - Date.parse(measuredAt)) / 60000) : Infinity;
@@ -4071,7 +4091,8 @@
             ? '—' : pwsCountyObsNumber(n, d) + (u ? ' ' + u : '');
         const metric = (label, v, sub='') => `<div class="pws-county-obs-metric"><span>${label}</span><strong>${v}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
         const metrics = freshRows.length ? [
-            metric('Megyei átlaghőmérséklet', value(tempAverage,1,'°C'), temps.length + ' friss állomás'),
+            metric(national ? 'Friss országos mérőállomások' : 'Friss megyei mérőállomások', value(freshRows.length,0,'db'), 'Legfeljebb 30 perces tényleges megfigyelés'),
+            metric(national ? 'Országos átlaghőmérséklet' : 'Megyei átlaghőmérséklet', value(tempAverage,1,'°C'), temps.length + ' friss állomás'),
             metric('Legalacsonyabb hőmérséklet', tmin ? value(tmin.temperatureC,1,'°C') : '—', tmin ? gwEsc(tmin.stationName) : 'nincs friss adat'),
             metric('Legmagasabb hőmérséklet', tmax ? value(tmax.temperatureC,1,'°C') : '—', tmax ? gwEsc(tmax.stationName) : 'nincs friss adat'),
             metric('Legnagyobb 10 perces csapadék', rmax ? value(rmax.rain10mMm,1,'mm') : '—', rmax ? gwEsc(rmax.stationName) : 'nincs mérési adat'),
@@ -4089,12 +4110,13 @@
 
         return `<section class="pws-county-observations" data-gw-key="pws-county-observations">
             <div class="pws-county-obs-head">
-                <div><div class="pws-county-obs-title">SZABOLCS-SZATMÁR-BEREG · MÉRT MEGYEI IDŐJÁRÁS</div>
-                <div class="pws-county-obs-sub">HungaroMet automata mérőállomások · legutóbbi tényleges mérés: ${gwEsc(pwsCountyObsTime(measuredAt))} · ${freshRows.length} friss (legfeljebb 30 perces) állomás · ${rows.length} megyehatáron belüli állomás · lekérve: ${gwEsc(pwsCountyObsTime(payload.fetchedAt))}</div></div>
+                <div><div class="pws-county-obs-title">${regionTitle}</div>
+                <div class="pws-county-obs-sub">HungaroMet automata mérőállomások · legutóbbi tényleges mérés: ${gwEsc(pwsCountyObsTime(measuredAt))} · ${freshRows.length} friss (legfeljebb 30 perces) állomás · ${rows.length} ${stationScope} · lekérve: ${gwEsc(pwsCountyObsTime(payload.fetchedAt))}</div></div>
                 <div class="pws-county-obs-head-status"><span class="pws-county-obs-status ${stale||!rows.length?'is-stale':''}">${status}</span><small class="pws-county-obs-refresh">LEKÉRÉS · :00 / :15 / :30 / :45</small></div>
             </div>
+            ${viewTabs}
             <div class="pws-county-obs-metrics">${metrics}</div>
-            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: minden megyei összesítés tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} Csak a megyehatáron belüli állomások szerepelnek. ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
+            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: minden megyei összesítés tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} ${national ? 'Az országos nézet a HungaroMet által közölt magyarországi automata állomásokat összesíti.' : 'Csak a megyehatáron belüli állomások szerepelnek.'} ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
         </section>`;
     }
     const PWS_COUNTY_METEO_SLOT_MS = 15 * 60 * 1000;
@@ -4627,7 +4649,7 @@
         return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Az infravörös kép olvasása</b><span>MŰHOLDAS MEGFIGYELÉS</span></div><div class="pws-sat-ir-gradient"></div><div class="pws-sat-ir-ends"><span><b>Sötétebb</b> · melegebb felszín vagy felhőzet</span><span><b>Világosabb</b> · hidegebb felhőtető</span></div><small>A nagyon hideg, magas felhőtetők gyakran világosabbak. A fényesség a hőmérsékletet jelzi, nem közvetlenül a felhő magasságát.</small></div>`;
     }
     function pwsRenderSatellitePanel(){
-        const data=pwsSatelliteState.data,imgs=data?.images||[],idx=Math.min(pwsSatelliteState.frameIndex,Math.max(0,imgs.length-1)),frame=imgs[idx],products=[['InfraCloud','Infravörös felhőtetők'],['NaturalRGB','Természetes szín'],['CloudType','Felhőtípus · színes kategóriák'],['FogRGB','Köd / alacsony felhő'],['NightRGB','Éjszakai']];
+        const data=pwsSatelliteState.data,imgs=data?.images||[],idx=Math.min(pwsSatelliteState.frameIndex,Math.max(0,imgs.length-1)),frame=imgs[idx],products=[['InfraCloud','Infravörös felhőtetők'],['HRVCloudRGB','Nagyfelbontású felhőzet · nappal'],['NaturalRGB','Természetes szín'],['CloudType','Felhőtípus · színes kategóriák'],['FogRGB','Köd / alacsony felhő'],['NightRGB','Éjszakai']];
         const meta=pwsSatelliteFrameMeta(frame);
         const head=`<div class="pws-pro-panel-head"><div><div class="pws-pro-kicker">VALÓDI MŰHOLDAS MEGFIGYELÉS</div><div class="pws-pro-title">Meteosat műholdképek</div><div class="pws-pro-sat-subtitle">Magyarország · Kárpát-medence · Európa</div></div><div class="pws-pro-sat-head-actions"><span class="pws-pro-source">HungaroMet · MSG/SEVIRI</span><button class="pws-pro-sat-collapse-btn" type="button" onclick="pwsToggleSatellitePanel()">${pwsSatelliteState.collapsed?'＋ Megnyitás':'× Kilépés'}</button></div></div>`;
         if(pwsSatelliteState.collapsed){
