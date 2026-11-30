@@ -1019,6 +1019,11 @@
 .pws-sat-cloud-head small{display:block;margin-top:3px;font:600 .57rem/1.35 'Inter',sans-serif;color:#6c8295}
 .pws-sat-cloud-head>span,.pws-sat-ir-title>span{flex:none;padding:4px 6px;border-radius:6px;background:#eaf3f9;border:1px solid #d5e3ee;color:#55738a;font:800 7px/1 'Inter',sans-serif;letter-spacing:.06em}
 .pws-sat-cloud-row{margin:8px 0}
+.pws-sat-cloud-source-note{display:block;margin:4px 0 0 13px;color:#71869a;font:600 .49rem/1.35 'Inter',sans-serif}
+.pws-sat-cloud-freshness{margin-top:7px;padding-top:6px;border-top:1px solid #e1eaf1;color:#58768d;font:700 .52rem/1.35 'Inter',sans-serif}
+.pws-sat-cloud-row-metar .pws-sat-cloud-source-note{color:#28728e}
+.pws-sat-cloud-row-model .pws-sat-cloud-source-note{color:#78859a}
+
 .pws-sat-cloud-label{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;color:#426078;font:700 .59rem/1.25 'Inter',sans-serif}
 .pws-sat-cloud-label>span{display:flex;align-items:center;gap:6px;min-width:0}
 .pws-sat-cloud-label small{color:#7c90a2;font:600 .51rem/1.2 'Inter',sans-serif;white-space:nowrap}
@@ -4799,24 +4804,67 @@
         },1800);
         pwsUpdateSatelliteFrameDom();
     }
-    function pwsRenderSatelliteCloudLayerCard(){
-        const layers=nyirOmState.currentLayers||{};
-        const rows=[
+    function pwsGetSatelliteCloudLayerRows(){
+        const model=nyirOmState.currentLayers||{};
+        const ob=pwsMetarState.data?.observation||null;
+        const epoch=ob?pwsMetarEpoch(ob):null;
+        const ageMinutes=epoch===null?null:Math.max(0,Date.now()/60000-epoch/60);
+        // A METAR órás rutinjelentés lehet; 90 percnél idősebb jelentés már ne írja felül a frissebb modellt.
+        const metarFresh=!!ob&&epoch!==null&&ageMinutes!==null&&ageMinutes<=90;
+        const summary=metarFresh?pwsMetarCloudSummary(ob):null;
+        const coverInfo={
+            FEW:{value:19,range:'13–25%',oktas:'1–2/8'},
+            SCT:{value:44,range:'38–50%',oktas:'3–4/8'},
+            BKN:{value:75,range:'63–88%',oktas:'5–7/8'},
+            OVC:{value:100,range:'100%',oktas:'8/8'}
+        };
+        const observed={};
+        (summary?.layers||[]).forEach(layer=>{
+            if(layer.base===null||layer.base===undefined||layer.base===''||!Number.isFinite(Number(layer.base)))return;
+            const cover=String(layer.cover||'').toUpperCase(),info=coverInfo[cover];
+            if(!info)return;
+            const baseFt=Number(layer.base),baseKm=baseFt*0.3048/1000;
+            const key=baseKm<3?'low':(baseKm<8?'mid':'high');
+            // Egy magassági sávban a legnagyobb jelentett fedettséget tartjuk meg; nem adjuk össze a rétegeket.
+            if(!observed[key]||info.value>observed[key].value){
+                observed[key]={...info,cover,baseFt,baseKm,cloudType:layer.type||''};
+            }
+        });
+        const valid=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value));
+        return [
             {key:'low',label:'Alacsony felhőzet',note:'0–3 km'},
             {key:'mid',label:'Középmagas felhőzet',note:'3–8 km'},
             {key:'high',label:'Magas felhőzet',note:'8 km felett'}
-        ];
-        const valid = raw => raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw));
-        const available=rows.some(row=>valid(layers[row.key]));
-        const rowHtml=rows.map((row,index)=>{
-            const raw=layers[row.key],value=valid(raw)?Math.max(0,Math.min(100,Number(raw))):null;
-            return `<div class="pws-sat-cloud-row"><div class="pws-sat-cloud-label"><span><i class="pws-sat-cloud-dot tone-${index}"></i>${row.label}</span><small>${row.note}</small><strong>${value===null?'Nincs adat':Math.round(value)+'%'}</strong></div><div class="pws-sat-cloud-track"><i class="tone-${index}" style="width:${value===null?0:value}%"></i></div></div>`;
-        }).join('');
-        return `<div class="pws-sat-cloud-card"><div class="pws-sat-cloud-head"><div><b>Felhőrétegek Nyíregyháza felett</b><small>Open-Meteo · a legközelebbi órás modellérték</small></div><span>MODELLADAT</span></div>${available?rowHtml:'<div class="pws-sat-cloud-empty">A modell most nem adott értéket ehhez a három felhőréteghez.</div>'}<p>Az alacsony, középmagas és magas felhőzet külön modellmezőből érkezik; hiányzó mérésből nem képzünk 0%-ot.</p></div>`;
+        ].map(row=>{
+            const measured=observed[row.key];
+            if(measured){
+                return {...row,value:measured.value,display:measured.range,bar:measured.value,kind:'metar',
+                    source:'LHNY METAR · '+measured.cover,
+                    sourceNote:'Felhőalap: '+measured.baseKm.toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1})+' km · '+measured.oktas};
+            }
+            const raw=model[row.key];
+            if(valid(raw)){
+                const value=Math.max(0,Math.min(100,Number(raw)));
+                return {...row,value,display:Math.round(value)+'%',bar:value,kind:'model',
+                    source:'Open-Meteo · modellpótlás',
+                    sourceNote:metarFresh?'Ehhez a magassági sávhoz nincs külön jelentett LHNY-felhőcsoport.':'Nincs friss METAR-réteg; órás modellérték'};
+            }
+            return {...row,value:null,display:'Nincs adat',bar:0,kind:'none',
+                source:'Nincs elérhető adat',sourceNote:'A hiányzó értéket nem tekintjük 0%-nak.'};
+        });
+    }
+    function pwsRenderSatelliteCloudLayerCard(){
+        const rows=pwsGetSatelliteCloudLayerRows();
+        const available=rows.some(row=>row.kind!=='none');
+        const rowHtml=rows.map((row,index)=>`<div class="pws-sat-cloud-row pws-sat-cloud-row-${row.kind}"><div class="pws-sat-cloud-label"><span><i class="pws-sat-cloud-dot tone-${index}"></i>${row.label}</span><small>${row.note}</small><strong>${row.display}</strong></div><div class="pws-sat-cloud-track"><i class="tone-${index}" style="width:${row.bar}%"></i></div><small class="pws-sat-cloud-source-note">${row.source} · ${row.sourceNote}</small></div>`).join('');
+        const ob=pwsMetarState.data?.observation||null,epoch=ob?pwsMetarEpoch(ob):null;
+        const age=epoch===null?'METAR-időpont nem érhető el':pwsMetarAgeLabel(ob);
+        const stamp=ob&&epoch!==null&&Date.now()/60000-epoch/60<=90?'LHNY megfigyelés · '+age:'A METAR nem elég friss vagy nem érkezett meg';
+        return `<div class="pws-sat-cloud-card"><div class="pws-sat-cloud-head"><div><b>Háromrétegű felhőborítottság · Nyíregyháza</b><small>LHNY METAR/SPECI elsőként · hiányzó rétegenként Open-Meteo-pótlás</small></div><span>METAR + MODELL</span></div>${available?rowHtml:'<div class="pws-sat-cloud-empty">Jelenleg egyik forrásból sincs használható rétegadat.</div>'}<p>A METAR FEW/SCT/BKN/OVC kategóriája tartományt jelent, nem pontos százalékos mérőértéket. Csak a ténylegesen jelentett, magassággal ellátott rétegeket soroljuk be; a nem jelentett réteg nem automatikusan 0%.</p><div class="pws-sat-cloud-freshness">${stamp}</div><p>A HungaroMet NWCSAF CloudType külön műholdas osztályozás; a „Felhőtípus” műholdnézetben vizuálisan ellenőrizhető.</p></div>`;
     }
     function pwsRenderSatelliteInfraredGuide(){
         if(pwsSatelliteState.product==='HRVCloudRGB')return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Nagyfelbontású nappali műholdkép</b><span>HRV · LÁTHATÓ CSATORNA</span></div><small>A nappali HRV-kép részletesebb felbontású, mint a hagyományos infravörös termék. Napnyugta után vagy friss HRV-képkocka hiányában a rendszer automatikusan az infravörös képre vált.</small></div>`;
-        if(pwsSatelliteState.product==='CloudType')return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Mit mutat a felhőtípus-térkép?</b><span>OSZTÁLYOZÁS</span></div><small>A színek automatikusan felismert felhőkategóriákat különítenek el; nem csapadékintenzitást mutatnak. Országos léptékben Magyarország kis mérete miatt ez a színes nézet nehezebben olvasható. A könnyebb helyi értelmezéshez az <b>Infravörös felhőtetők</b> nézetet és az alatta látható háromrétegű felhőborítottságot érdemes használni.</small></div>`;
+        if(pwsSatelliteState.product==='CloudType')return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Mit mutat a felhőtípus-térkép?</b><span>NWCSAF OSZTÁLYOZÁS</span></div><small>A HungaroMet Meteosat/NWCSAF terméke automatikusan osztályozza a felhőtípusokat, ez a műholdas vizuális ellenőrzés. A nyilvános adattár ezt a terméket PNG-képként teszi közzé, ezért a színekből nem számítunk bizonytalan helyi százalékot. Az alatta lévő háromrétegű értékeket a friss LHNY METAR jelentett felhőcsoportjaiból képezzük, a hiányzó magassági sávot pedig Open-Meteo modelladattal pótoljuk.</small></div>`;
         if(pwsSatelliteState.product!=='InfraCloud')return '';
         return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Az infravörös kép olvasása</b><span>MŰHOLDAS MEGFIGYELÉS</span></div><div class="pws-sat-ir-gradient"></div><div class="pws-sat-ir-ends"><span><b>Sötétebb</b> · melegebb felszín vagy felhőzet</span><span><b>Világosabb</b> · hidegebb felhőtető</span></div><small>A nagyon hideg, magas felhőtetők gyakran világosabbak. A fényesség a hőmérsékletet jelzi, nem közvetlenül a felhő magasságát.</small></div>`;
     }
