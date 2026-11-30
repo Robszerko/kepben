@@ -1219,6 +1219,32 @@
 .kb-iss-subpoint-status{font-size:.62rem!important;line-height:1.5!important}
 .kb-iss-subpoint-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .kb-iss-subpoint-grid .kb-iss-weather-item{min-height:54px}
+
+/* ISS élő földrajzi pozíció – könnyű SVG, a meglévő pozíciófrissítéssel együtt rajzolva */
+.kb-space-section-head{flex-wrap:wrap!important}
+.kb-space-section-head>.kb-space-section-tag{margin-left:auto;max-width:48%}
+.kb-iss-live-map{margin:0 0 12px;padding:10px 11px 9px;border:1px solid #294c70;border-radius:14px;background:radial-gradient(ellipse at 48% 0%,#1b4a70 0%,#102d4b 52%,#0b1c34 100%);box-shadow:0 5px 16px rgba(11,38,67,.12);overflow:hidden}
+.kb-iss-live-map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.kb-iss-live-map-head strong{color:#f0f7ff;font-size:.72rem;line-height:1.35;font-weight:850}
+.kb-iss-live-map-head span{display:inline-flex;align-items:center;gap:5px;color:#a8e8d4;font-size:.61rem;font-weight:850;white-space:nowrap}
+.kb-iss-live-map-head span:before{content:'';width:7px;height:7px;flex:none;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+.kb-iss-live-svg{display:block;width:100%;height:auto;max-height:210px}
+.kb-iss-live-map-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;color:#c0d5e9;font-size:.61rem;line-height:1.4}
+.kb-iss-live-map-legend{display:flex;gap:11px;flex-wrap:wrap}
+.kb-iss-live-map-legend span{display:inline-flex;align-items:center;gap:5px}
+.kb-iss-live-map-legend i{width:7px;height:7px;display:inline-block;border-radius:50%}
+.kb-iss-live-map-legend .iss-dot{background:#63dcff;box-shadow:0 0 0 2px rgba(99,220,255,.2)}
+.kb-iss-live-map-legend .city-dot{background:#ffbf59}
+.kb-iss-live-map-time{color:#a7bfd6}
+@media(max-width:420px){
+ .kb-space-section-head>.kb-space-section-tag{max-width:100%;margin-left:0}
+ .kb-iss-live-map{padding:9px 8px}
+ .kb-iss-live-map-head strong{font-size:.68rem}
+ .kb-iss-live-map-head span{font-size:.57rem}
+ .kb-iss-live-map-foot{font-size:.57rem}
+ .kb-iss-live-svg{max-height:190px}
+}
+@media(prefers-reduced-motion:reduce){.kb-iss-live-map *{animation:none!important;transition:none!important}}
 @media(max-width:420px){
  .kb-space-section{padding:12px!important}
  .kb-space-section-title{font-size:.84rem!important}
@@ -5807,6 +5833,35 @@
     function kbSpaceAuroraGraphic(){
         return '<svg viewBox="0 0 180 72" role="img" aria-label="Sarki fény stilizált szemléltető ábrája"><path d="M0 56Q38 44 78 56T180 52V72H0Z" fill="#24446a" opacity=".85"/><path d="M4 48Q40 4 80 37T176 22" fill="none" stroke="#36b98b" stroke-width="5" stroke-linecap="round" opacity=".82"/><path d="M1 54Q40 16 83 44T178 31" fill="none" stroke="#53c9c4" stroke-width="3" stroke-linecap="round" opacity=".78"/><path d="M25 51Q62 20 105 48T175 42" fill="none" stroke="#8b85d6" stroke-width="2" stroke-linecap="round" opacity=".85"/><circle cx="24" cy="14" r="1.6" fill="#fff"/><circle cx="92" cy="8" r="1.4" fill="#fff"/><circle cx="150" cy="12" r="1.7" fill="#fff"/><path d="M0 62l32-5 20 4 22-3 19 4 22-5 25 4 20-4" fill="none" stroke="#9ab5d0" stroke-width="1.5"/></svg>';
     }
+    function kbIssRealtimeMap(latitude,longitude,stamp){
+        const valid=Number.isFinite(Number(latitude))&&Number.isFinite(Number(longitude));
+        const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+        const normalizeLon=v=>((v+180)%360+360)%360-180;
+        const project=(lat,lon)=>{
+            const x=12+(normalizeLon(lon)+180)/360*356;
+            const y=12+(90-clamp(lat,-90,90))/180*132;
+            return {x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};
+        };
+        const iss=valid?project(Number(latitude),Number(longitude)):null;
+        const city=project(NYIREGYHAZA_LAT,NYIREGYHAZA_LON);
+        const issLabelX=iss?clamp(iss.x-12,16,334):0;
+        const issLabelY=iss?clamp(iss.y+22,27,132):0;
+        const latText=valid?Math.abs(Number(latitude)).toFixed(2)+'° '+(Number(latitude)>=0?'É':'D'):'nincs adat';
+        const lonText=valid?Math.abs(Number(longitude)).toFixed(2)+'° '+(Number(longitude)>=0?'K':'Ny'):'nincs adat';
+        const grid=[];
+        [-120,-60,0,60,120].forEach(lon=>{
+            const x=12+(lon+180)/360*356;
+            grid.push('<path d="M'+x.toFixed(1)+' 12V144" stroke="#8ab5d2" stroke-opacity=".27" stroke-width="1"/>');
+        });
+        [-60,-30,0,30,60].forEach(lat=>{
+            const y=12+(90-lat)/180*132;
+            grid.push('<path d="M12 '+y.toFixed(1)+'H368" stroke="#8ab5d2" stroke-opacity="'+(lat===0?'.48':'.24')+'" stroke-width="'+(lat===0?'1.3':'1')+'"/>');
+        });
+        const issMarker=iss?'<circle cx="'+iss.x+'" cy="'+iss.y+'" r="13" fill="#63dcff" fill-opacity=".16"/><circle cx="'+iss.x+'" cy="'+iss.y+'" r="7" fill="#0c2945" stroke="#baf1ff" stroke-width="2"/><circle cx="'+iss.x+'" cy="'+iss.y+'" r="2.7" fill="#63dcff"/><path d="M'+(iss.x-14)+' '+iss.y+'h8m12 0h8M'+iss.x+' '+(iss.y-14)+'v8m0 12v8" stroke="#d8f7ff" stroke-width="1.2" stroke-linecap="round"/><rect x="'+issLabelX+'" y="'+issLabelY+'" width="25" height="13" rx="5" fill="#0b2947" fill-opacity=".9"/><text x="'+(issLabelX+12.5)+'" y="'+(issLabelY+9.2)+'" fill="#eafaff" font-size="8" font-weight="900" text-anchor="middle">ISS</text>':'';
+        const stampText=stamp?pwsSpaceAge(stamp):'időpont nélkül';
+        const svg='<svg class="kb-iss-live-svg" viewBox="0 0 380 160" role="img" aria-label="'+(valid?'Az ISS aktuális helye a világtérképen, a valós földrajzi koordináták alapján':'Az ISS helyadata jelenleg nem érhető el')+'"><defs><linearGradient id="kb-iss-ocean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17486b"/><stop offset="1" stop-color="#0c2947"/></linearGradient><clipPath id="kb-iss-world-clip"><rect x="12" y="12" width="356" height="132" rx="12"/></clipPath></defs><rect x="12" y="12" width="356" height="132" rx="12" fill="url(#kb-iss-ocean)" stroke="#6b9dbc" stroke-opacity=".55"/><g clip-path="url(#kb-iss-world-clip)">'+grid.join('')+'<g fill="#78a9a0" fill-opacity=".88" stroke="#a9d0c4" stroke-opacity=".55" stroke-width=".8"><path d="M36 40l12-12 17-5 10 5 10-1 6 8 14 2 4 9-9 5-6 10-12 3-5 12-10-4-7-10-11-3-7-11-10-1zM104 79l12-6 10 5 5 12-5 9-4 14-7 17-7-8-3-14-6-12zM121 22l10-6 12 4 8 10-8 9-15-2zM177 38l9-7 12 2 7 6-7 6-13 1zM183 51l14-4 13 7 4 13-7 12-7 18-9 9-7-12-5-15-6-11zM205 40l15-9 21 3 12-5 20 7 21-1 24 11-2 9-18 3-11 9-16-5-12 7-14-3-10-10-13 2-7-11-12-1zM245 78l9-4 10 7-5 10-7 7-7-10zM286 106l16-7 18 5 9 10-9 9-20 1-13-7zM333 80l8-5 9 6-4 9-9 1z"/></g><path d="M12 12H368V144H12Z" fill="none" stroke="#9cc5dd" stroke-opacity=".34"/> <circle cx="'+city.x+'" cy="'+city.y+'" r="5.2" fill="#ffbf59" fill-opacity=".23"/><circle cx="'+city.x+'" cy="'+city.y+'" r="2.7" fill="#ffbf59" stroke="#fff1d2" stroke-width="1"/><path d="M'+(city.x+4)+' '+(city.y+2)+'l7 6" stroke="#ffcf83" stroke-width="1"/><text x="'+(city.x+12)+'" y="'+(city.y+11)+'" fill="#ffdda5" font-size="8.5" font-weight="850">NYÍREGYHÁZA</text>'+issMarker+'</g><g fill="#d2e7f6" font-size="7.5" font-weight="750"><text x="15" y="9">180° NY</text><text x="190" y="9" text-anchor="middle">0°</text><text x="365" y="9" text-anchor="end">180° K</text></g></svg>';
+        return '<div class="kb-iss-live-map"><div class="kb-iss-live-map-head"><strong>🌍 AZ ŰRÁLLOMÁS AKTUÁLIS HELYE</strong><span>FRISS POZÍCIÓ</span></div>'+svg+'<div class="kb-iss-live-map-foot"><div class="kb-iss-live-map-legend"><span><i class="iss-dot"></i> ISS · '+latText+' / '+lonText+'</span><span><i class="city-dot"></i> Nyíregyháza</span></div><span class="kb-iss-live-map-time">Mérés: '+stampText+'</span></div></div>';
+    }
     function kbIssOrbitGraphic(){
         return '<div class="kb-iss-orbit-scene"><svg viewBox="0 0 360 82" role="img" aria-label="A Nemzetközi Űrállomás Föld körüli pályájának stilizált ábrája"><defs><linearGradient id="kb-iss-earth-grad" x1="0" x2="1"><stop offset="0" stop-color="#0c5d91"/><stop offset="1" stop-color="#5ab7d7"/></linearGradient></defs><path d="M34 55Q175 -15 326 48" fill="none" stroke="#8b8acb" stroke-width="2.2" stroke-dasharray="5 5"/><path d="M34 61Q180 2 326 54" fill="none" stroke="#b4cbe0" stroke-width="1.2"/><circle cx="180" cy="65" r="25" fill="url(#kb-iss-earth-grad)"/><path d="M160 57l8-8 7 3 5 8-7 6-9-2zM186 43l9 5 2 8-7 5-6-7zM197 63l8-4 6 7-7 8-8-4z" fill="#74b98e"/><path d="M168 43Q180 35 193 42" fill="none" stroke="#e6f4ff" stroke-width="1.7"/><g transform="translate(282 31)" stroke="#294f75" stroke-width="1.5" stroke-linejoin="round"><path d="M-23 -7h14v14h-14zM9 -7h14v14H9z" fill="#64b1d6"/><path d="M-9 -4H9V4H-9z" fill="#d5eafa"/><path d="M0 -4V-13M-4 -13H4M0 4V12" fill="none"/></g><circle cx="282" cy="31" r="4" fill="#f0b64f"/></svg><div class="kb-iss-orbit-caption">ISS · FÖLD KÖRÜLI PÁLYA · SZEMLÉLTETŐ ÁBRA</div></div>';
     }
@@ -6023,7 +6078,7 @@
             const passesHtml=`<div class="kb-iss-passes"><div class="kb-iss-passes-head"><span class="kb-iss-passes-title">🌠 Mikor halad el Nyíregyháza felett?</span><span class="kb-space-section-tag">PÁLYAELŐREJELZÉS</span></div>${upcoming.length?upcoming.map(p=>{const maxEl=asNum(p.culminate?.degrees), width=maxEl!==null?Math.max(2,Math.min(100,maxEl/90*100)):0;const peakDir=p.culminate?.direction||'—';return `<div class="kb-iss-pass"><div class="kb-iss-pass-date">${gwEsc(pwsSpaceDateTime(p.culminate?.time))}</div><div class="kb-iss-pass-main"><strong>${maxEl!==null?fmt(maxEl,0)+'°':'—'} legmagasabb pont</strong><span>${gwEsc(peakDir)} · ${asNum(p.culminate?.azimuth)!==null?fmt(p.culminate.azimuth,0)+'°':''}</span></div>${kbIssPassArc(maxEl)}<div class="kb-iss-pass-times"><span>Feltűnik: ${gwEsc(pwsSpaceDate(p.rise?.time))} · ${gwEsc(p.rise?.direction||'')}</span><span>Eltűnik: ${gwEsc(pwsSpaceDate(p.set?.time))} · ${gwEsc(p.set?.direction||'')}</span><span>${gwEsc(p.length_mins||'')}</span></div></div>`}).join(''):(spaceWeatherState.passesLoading?'<div class="kb-iss-pass-empty">A következő átvonulásokat számolom…</div>':`<div class="kb-iss-pass-empty">${gwEsc(spaceWeatherState.passesError||'Most nincs megjeleníthető előrejelzett átvonulás.')}</div>`)}<div class="kb-iss-subpoint-foot">Az időpontok előrejelzések a friss pályaelemek alapján; a tényleges láthatóságot felhőzet és a Nap állása is befolyásolja. Számítás frissítve: ${gwEsc(spaceWeatherState.passes?.computedAt?pwsSpaceDateTime(spaceWeatherState.passes.computedAt):'—')}.</div></div>`;
             const pointInfoHtml=`<div class="kb-iss-subpoint-place">${gwEsc(place)} · ${gwEsc(pointCoords)}</div><div class="kb-iss-subpoint-status">Az ISS pozíciójának időpontja szerinti ${gwEsc(pointTimeLabel)}: <strong>${gwEsc(pointLocalTime)}</strong>${mapPointUrl?` · <a href="${gwEsc(mapPointUrl)}" target="_blank" rel="noopener noreferrer">Pontos földpont megnyitása térképen ↗</a>`:''}${groundLoc?.locationAttribution?` · ${gwEsc(groundLoc.locationAttribution)}`:''}</div>`;
             const weatherHtml=surfaceItems?`<div class="kb-iss-subpoint"><div class="kb-iss-subpoint-title">🌍 IDŐJÁRÁS AZ ISS ALATTI FÖLDPONTON</div>${pointInfoHtml}${surface?.summary?`<div class="kb-space-subtitle">${gwEsc(surface.summary)}</div>`:''}<div class="kb-iss-subpoint-grid">${surfaceItems}</div><div class="kb-iss-subpoint-status">Felszíni modelladat időpontja · ${gwEsc(surface.time?pwsSpaceDateTime(surface.time):'friss adat')}</div><div class="kb-iss-subpoint-foot">A koordináta a tényleges földpont. A közelben jelölt település/terület a térképadatbázis legközelebbi megfelelő objektuma; a távolság légvonalban értendő. Az időjárás modelladat, nem helyszíni mérés.</div></div>`:`<div class="kb-iss-subpoint"><div class="kb-iss-subpoint-title">🌍 IDŐJÁRÁS AZ ISS ALATTI FÖLDPONTON</div>${pointInfoHtml}<div class="kb-iss-subpoint-foot">${gwEsc(spaceWeatherState.groundError || (spaceWeatherState.groundLoading?'A felszíni időjárás betöltése…':'Ehhez a ponthoz most nincs használható modelladat.'))}</div></div>`;
-            issHtml=`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">🛰️ Nemzetközi Űrállomás · ISS</span><span class="kb-space-section-tag">AKTUÁLIS POZÍCIÓ</span></div>${kbIssOrbitGraphic()}<div class="kb-iss-grid"><div class="kb-iss-val"><span>Magasság a Föld felett</span><strong>${alt!==null?Math.round(alt)+' km':'—'}</strong></div><div class="kb-iss-val"><span>Haladási sebesség</span><strong>${vel!==null?Math.round(vel).toLocaleString('hu-HU')+' km/h':'—'}</strong></div><div class="kb-iss-val"><span>Nyíregyházától · felszíni távolság</span><strong>${Number.isFinite(dist)?Math.round(dist).toLocaleString('hu-HU')+' km':'—'}</strong></div><div class="kb-iss-val"><span>Földrajzi koordináta</span><strong>${lat!==null&&lon!==null?lat.toFixed(2)+'° · '+lon.toFixed(2)+'°':'—'}</strong></div>${footprint!==null?`<div class="kb-iss-val"><span>Az ISS rádióhorizontjának szélessége</span><strong>${Math.round(footprint).toLocaleString('hu-HU')} km</strong></div>`:''}<div class="kb-iss-val"><span>Megvilágítás</span><strong>${gwEsc(light||'—')}</strong></div></div>${weatherHtml}${passesHtml}<div class="kb-space-time">ISS-pozíció időpontja: ${gwEsc(issStamp?pwsSpaceDate(issStamp):'—')}</div></div>`;
+            issHtml=`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">🛰️ Nemzetközi Űrállomás · ISS</span><span class="kb-space-section-tag">AKTUÁLIS HELYZET · FRISSÜLŐ ADAT</span></div>${kbIssRealtimeMap(lat,lon,issStamp)}<div class="kb-iss-grid"><div class="kb-iss-val"><span>Magasság a Föld felett</span><strong>${alt!==null?Math.round(alt)+' km':'—'}</strong></div><div class="kb-iss-val"><span>Haladási sebesség</span><strong>${vel!==null?Math.round(vel).toLocaleString('hu-HU')+' km/h':'—'}</strong></div><div class="kb-iss-val"><span>Nyíregyházától · felszíni távolság</span><strong>${Number.isFinite(dist)?Math.round(dist).toLocaleString('hu-HU')+' km':'—'}</strong></div><div class="kb-iss-val"><span>Földrajzi koordináta</span><strong>${lat!==null&&lon!==null?lat.toFixed(2)+'° · '+lon.toFixed(2)+'°':'—'}</strong></div>${footprint!==null?`<div class="kb-iss-val"><span>Az ISS rádióhorizontjának szélessége</span><strong>${Math.round(footprint).toLocaleString('hu-HU')} km</strong></div>`:''}<div class="kb-iss-val"><span>Megvilágítás</span><strong>${gwEsc(light||'—')}</strong></div></div>${weatherHtml}${passesHtml}<div class="kb-space-time">ISS-pozíció időpontja: ${gwEsc(issStamp?pwsSpaceDate(issStamp):'—')}</div></div>`;
         } else if (spaceWeatherState.issLoading) {
             issHtml=`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">🛰️ Nemzetközi Űrállomás · ISS</span></div><div class="kb-space-loading">Az űrállomás aktuális helyzetének betöltése…</div></div>`;
         }
