@@ -2394,7 +2394,7 @@
         const qLon = Number.isFinite(Number(lon)) ? Number(lon).toFixed(4) : NYIREGYHAZA_LON;
 
         const doForecast = async () => {
-            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
+            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
             let isMulti = false;
             let res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}&models=best_match`, { cache: 'no-store' }).catch(() => null);
             if (!res || !res.ok) { isMulti = false; res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}`, { cache: 'no-store' }).catch(() => null); }
@@ -2470,12 +2470,11 @@
                         hourlyList.push({ date: d, epoch: d.getTime(), rawTemp: bT, temp: bT, pop: popVal, qpf: con.qpf, phrase: hInfo.phrase, kind: hInfo.kind, windSpeed: bW, windCard: getShortCompass(wdA ? wdA[i] : null), isNight: isNightHour, cloudCover: con.cloudCover, modelSpreadNote: con.modelSpreadNote, visibility: visA ? visA[i] : null, soilTemp0: s0A ? s0A[i] : null, soilTemp6: s6A ? s6A[i] : null, soilMoist: smA ? smA[i] : null, cape: capeA ? capeA[i] : null, freezingHeight: frzA ? frzA[i] : null });
                     }
                     nyirOmState.hourlyList = hourlyList;
-                    const currentLayer = key => omBlendMetric(omPickScalar(data.current, key, m1), m2 ? omPickScalar(data.current, key, m2) : null, 0.55);
                     const hourlyLayer = (a, b) => omBlendMetric(a ? a[curHourIdx] : null, b ? b[curHourIdx] : null, 0.55);
                     nyirOmState.currentLayers = {
-                        low: currentLayer('cloud_cover_low') ?? hourlyLayer(cL1A, cL2A),
-                        mid: currentLayer('cloud_cover_mid') ?? hourlyLayer(cM1A, cM2A),
-                        high: currentLayer('cloud_cover_high') ?? hourlyLayer(cH1A, cH2A)
+                        low: hourlyLayer(cL1A, cL2A),
+                        mid: hourlyLayer(cM1A, cM2A),
+                        high: hourlyLayer(cH1A, cH2A)
                     };
                 }
                 nyirOmState.lastForecastSlot = slot; nyirOmState.lastForecastFetchAt = Date.now();
@@ -4591,19 +4590,7 @@
         const explanatory=cloud?.plain||'A felhőzetet a repülőtéri jelentés kódja írja le.';
         return `<section class="pws-pro-panel pws-pro-metar-panel" data-gw-key="pws-pro-metar"><div class="pws-pro-panel-head"><div><div class="pws-pro-kicker">FÜGGETLEN HELYI MEGFIGYELÉS</div><div class="pws-pro-title">Repülőtéri égbolt · LHNY</div></div><span class="pws-pro-source pws-pro-source-live">METAR / SPECI</span></div><div class="pws-pro-metar-scene-wrap">${visual}<div class="pws-pro-metar-scene-copy"><span>MIT LÁTNA EGY MEGFIGYELŐ?</span><strong>${gwEsc(cloud?.label||'Felhőzet nem ismert')}</strong><p>${gwEsc(explanatory)}</p></div></div>${percent}${metarExtra}<div class="pws-pro-metar-grid pws-pro-metar-grid-clear"><div class="pws-pro-metar-main"><span>${gwEsc(ceilingLabel)}</span><strong>${gwEsc(height)}</strong><small>${cloud?.ceilingType==='VV'?'Függőleges látás':'Felhőplafon'}</small></div><div class="pws-pro-metar-meta"><span>Megfigyelés kora</span><strong>${gwEsc(age)}</strong><span>Megfigyelési idő</span><strong>${gwEsc(ts||'időpont nélkül')}</strong></div></div>${layerChips?`<div class="pws-pro-cloud-layers pws-pro-cloud-layers-detail"><b>Jelentett felhőrétegek</b>${layerChips}</div>`:''}<details class="pws-pro-metar-raw"><summary>Részletes METAR-kód megtekintése</summary><div class="pws-pro-raw">${gwEsc(ob.rawOb||ob.raw||'Nyers METAR nem érkezett')}</div></details><button class="pws-pro-inline-btn" type="button" onclick="pwsLoadMetar(true)">↻ Frissítés</button></section>`;
     }
-    function pwsSatellitePreferredProduct() {
-        return 'InfraCloud';
-        const now = Date.now();
-        const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-        const values = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
-        const dateKey = values.year + '-' + values.month + '-' + values.day;
-        const sun = nyirOmState.dailySun?.[dateKey];
-        if (sun && Number.isFinite(Number(sun.riseEpoch)) && Number.isFinite(Number(sun.setEpoch))) {
-            return now >= Number(sun.riseEpoch) && now < Number(sun.setEpoch) ? 'HRVCloudRGB' : 'InfraCloud';
-        }
-        const hour = Number(new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Budapest',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
-        return Number.isFinite(hour) && hour >= 7 && hour < 17 ? 'HRVCloudRGB' : 'InfraCloud';
-    }
+
     async function pwsLoadSatellite(product,force=false) {
         if(!['CloudType','InfraCloud','NaturalRGB','NightRGB','FogRGB','HRVCloudRGB','AirmassRGB','24hCloudRGB'].includes(product))return;
         if(pwsSatelliteState.loading)return;
@@ -6858,4 +6845,5 @@
 <!-- KEPBEN_BOUNDARY_HRV_FOCUS_20261130 -->
 <!-- KEPBEN_SATELLITE_SMOOTH_ENGINE_20261130 -->
 <!-- KEPBEN_SATELLITE_SMOOTH_SCRUB_20261130 -->
+<!-- KEPBEN_CLOUD_LAYERS_NULL_FIX_SAT_DEFAULT_20261130 -->
 <!-- KEPBEN_CLOUD_LAYERS_NULL_FIX_SAT_DEFAULT_20261130 -->
