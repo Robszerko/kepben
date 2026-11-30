@@ -1451,7 +1451,7 @@
     let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false, lastWallClockRefreshSlot: null };
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
-    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null, activeView:'county' };
+    let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null, activeView:'county', hungaryRings:null, boundaryLoading:false, boundaryError:'' };
     const PWS_HUNGARY_BOUNDARY_URL = 'https://maps.pispace.eu/data-download/?file=hungary-boundary.geojson&set=hungary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
     // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
@@ -4021,6 +4021,41 @@
         }
         return inside;
     }
+    function pwsCountyPointInRing(lon, lat, ring) {
+        let inside = false;
+        for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+            const a=ring[i], b=ring[j];
+            if (((a[1]>lat)!==(b[1]>lat)) && (lon < (b[0]-a[0])*(lat-a[1])/(b[1]-a[1] || 1e-12)+a[0])) inside=!inside;
+        }
+        return inside;
+    }
+    function pwsCountyObsInsideHungary(lon, lat) {
+        const rings = pwsCountyMeteoState.hungaryRings || [];
+        return rings.some(ring => pwsCountyPointInRing(lon, lat, ring));
+    }
+    async function pwsCountyLoadHungaryBoundary() {
+        if (Array.isArray(pwsCountyMeteoState.hungaryRings) && pwsCountyMeteoState.hungaryRings.length) return true;
+        const state = pwsRadarMapState;
+        if (!state.hungaryBoundaryPromise) {
+            state.hungaryBoundaryPromise = fetch(PWS_HUNGARY_BOUNDARY_URL, {cache:'force-cache'})
+                .then(response => { if (!response.ok) throw new Error('Országhatár HTTP ' + response.status); return response.json(); })
+                .then(geo => geo && (geo.type === 'FeatureCollection' || geo.type === 'Feature') ? geo : null)
+                .catch(error => { console.info('[KÉPBEN] A magyar országhatár nem tölthető be:', error?.message || ''); return null; });
+        }
+        const geo = await state.hungaryBoundaryPromise;
+        if (!geo) throw new Error('A magyar országhatár geometriája nem érhető el; a szomszédos országok állomásait nem vesszük bele az összesítésbe.');
+        const features = geo.type === 'FeatureCollection' ? (geo.features || []) : [geo];
+        const rings = [];
+        const collect = geometry => {
+            if (!geometry) return;
+            if (geometry.type === 'Polygon' && Array.isArray(geometry.coordinates?.[0])) rings.push(geometry.coordinates[0]);
+            else if (geometry.type === 'MultiPolygon') for (const polygon of (geometry.coordinates || [])) if (Array.isArray(polygon?.[0])) rings.push(polygon[0]);
+        };
+        features.forEach(feature => collect(feature?.geometry));
+        if (!rings.length) throw new Error('A magyar országhatár geometriája nem értelmezhető.');
+        pwsCountyMeteoState.hungaryRings = rings;
+        return true;
+    }
     function pwsCountyObsNumber(value, digits=1) {
         const n=Number(value);
         return value===null || value===undefined || value==='' || !Number.isFinite(n) ? '—' : n.toLocaleString('hu-HU',{minimumFractionDigits:digits,maximumFractionDigits:digits});
@@ -4036,8 +4071,17 @@
         const d=((Number(deg)%360)+360)%360;
         return Math.round(d)+'° '+dirs[Math.round(d/45)%8];
     }
-    function pwsSetCountyMeteoView(view) {
+    async function pwsSetCountyMeteoView(view) {
         pwsCountyMeteoState.activeView = view === 'national' ? 'national' : 'county';
+        pwsCountyMeteoState.boundaryError = '';
+        if (pwsCountyMeteoState.activeView === 'national' && !pwsCountyMeteoState.hungaryRings) {
+            pwsCountyMeteoState.boundaryLoading = true;
+            const loadingPanel = document.querySelector('[data-gw-key="pws-county-observations"]');
+            if (loadingPanel) loadingPanel.outerHTML = pwsRenderCountyMeteoTable();
+            try { await pwsCountyLoadHungaryBoundary(); }
+            catch (error) { pwsCountyMeteoState.boundaryError = error?.message || 'A magyar országhatár nem tölthető be.'; }
+            finally { pwsCountyMeteoState.boundaryLoading = false; }
+        }
         const panel = document.querySelector('[data-gw-key="pws-county-observations"]');
         if (panel) panel.outerHTML = pwsRenderCountyMeteoTable();
     }
@@ -4048,11 +4092,12 @@
             Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon))
         );
         const national = pwsCountyMeteoState.activeView === 'national';
-        const rows = national ? allRows : allRows.filter(s =>
-            pwsCountyObsInsideCounty(Number(s.lon), Number(s.lat))
-        );
+        const countryBoundaryReady = !national || (Array.isArray(pwsCountyMeteoState.hungaryRings) && pwsCountyMeteoState.hungaryRings.length > 0);
+        const rows = national
+            ? (countryBoundaryReady ? allRows.filter(s => pwsCountyObsInsideHungary(Number(s.lon), Number(s.lat))) : [])
+            : allRows.filter(s => pwsCountyObsInsideCounty(Number(s.lon), Number(s.lat)));
         const regionTitle = national ? 'MAGYARORSZÁG · ORSZÁGOS IDŐJÁRÁS' : 'SZABOLCS-SZATMÁR-BEREG · MÉRT MEGYEI IDŐJÁRÁS';
-        const stationScope = national ? 'országos állomásból' : 'megyehatáron belüli állomásból';
+        const stationScope = national ? 'magyarországi állomásból' : 'megyehatáron belüli állomásból';
         const viewTabs = `<div class="pws-county-obs-tabs" role="group" aria-label="Mérési terület">
             <button type="button" class="${national ? '' : 'is-active'}" aria-pressed="${national ? 'false' : 'true'}" onclick="pwsSetCountyMeteoView('county')">Szabolcs-Szatmár-Bereg</button>
             <button type="button" class="${national ? 'is-active' : ''}" aria-pressed="${national ? 'true' : 'false'}" onclick="pwsSetCountyMeteoView('national')">Országos pillanatkép</button>
@@ -4069,7 +4114,7 @@
         const measuredAt = rows.reduce((v, r) => !v || r.observedAt > v ? r.observedAt : v, '');
         const ageMin = measuredAt ? Math.max(0, (Date.now() - Date.parse(measuredAt)) / 60000) : Infinity;
         const stale = ageMin > 30 || payload.staleResponse;
-        const status = !rows.length ? 'NINCS MEGYEI MÉRÉS' : stale ? 'KÉSLELTETETT MÉRÉS' : 'AKTUÁLIS ADATSOR';
+        const status = !rows.length ? (national ? 'NINCS ORSZÁGOS MÉRÉS' : 'NINCS MEGYEI MÉRÉS') : stale ? 'KÉSLELTETETT MÉRÉS' : 'AKTUÁLIS ADATSOR';
         const valid = key => freshRows.filter(r => r[key] !== null && r[key] !== undefined && Number.isFinite(Number(r[key])));
         const temps = valid('temperatureC'), humid = valid('humidityPct'), rain = valid('rain10mMm');
         const wind = valid('windMeanMs'), vis = valid('visibilityM'), radiation = valid('globalRadiationWm2');
@@ -4090,7 +4135,7 @@
         const value = (n, d=1, u='') => n === null || n === undefined || !Number.isFinite(Number(n))
             ? '—' : pwsCountyObsNumber(n, d) + (u ? ' ' + u : '');
         const metric = (label, v, sub='') => `<div class="pws-county-obs-metric"><span>${label}</span><strong>${v}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
-        const metrics = freshRows.length ? [
+        const metrics = !countryBoundaryReady ? '<div class="pws-county-obs-empty">' + (pwsCountyMeteoState.boundaryLoading ? 'Magyarország országhatárának betöltése…' : gwEsc(pwsCountyMeteoState.boundaryError || 'A magyarországi állomások pontos szűrése most nem érhető el.')) + '</div>' : freshRows.length ? [
             metric(national ? 'Friss országos mérőállomások' : 'Friss megyei mérőállomások', value(freshRows.length,0,'db'), 'Legfeljebb 30 perces tényleges megfigyelés'),
             metric(national ? 'Országos átlaghőmérséklet' : 'Megyei átlaghőmérséklet', value(tempAverage,1,'°C'), temps.length + ' friss állomás'),
             metric('Legalacsonyabb hőmérséklet', tmin ? value(tmin.temperatureC,1,'°C') : '—', tmin ? gwEsc(tmin.stationName) : 'nincs friss adat'),
@@ -4116,7 +4161,7 @@
             </div>
             ${viewTabs}
             <div class="pws-county-obs-metrics">${metrics}</div>
-            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: ${national ? 'minden országos összesítés' : 'minden megyei összesítés'} tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} ${national ? 'Az országos nézet a HungaroMet által közölt magyarországi automata állomásokat összesíti.' : 'Csak a megyehatáron belüli állomások szerepelnek.'} ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
+            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: ${national ? 'minden országos összesítés' : 'minden megyei összesítés'} tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} ${national ? 'Az országos nézet a HungaroMet állomásait a tényleges magyar országhatár-polygon alapján szűri; a szomszédos országok mérőpontjai kimaradnak.' : 'Csak a megyehatáron belüli állomások szerepelnek.'} ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
         </section>`;
     }
     const PWS_COUNTY_METEO_SLOT_MS = 15 * 60 * 1000;
