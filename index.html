@@ -558,11 +558,11 @@
     .pws-pro-sat-tabs { margin-bottom:8px; }
     .pws-pro-sat-zoom { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:-1px 0 8px; }
     .pws-pro-sat-zoom>span { color:#70849a; font:800 8px 'Space Mono',monospace; margin-right:3px; }
-    .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(270px,48vw,420px); min-height:270px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:radial-gradient(ellipse at center,#eef5fb,#dce7f1); isolation:isolate; }
+    .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(270px,48vw,420px); min-height:270px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:#10243b; isolation:isolate; }
     .pws-pro-sat-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:contain; object-position:center; border-radius:0; opacity:0; transition:opacity .08s linear,transform .35s ease; backface-visibility:hidden; pointer-events:none; will-change:opacity; }
     .pws-pro-sat-image-wrap img.is-visible { opacity:1; }
     .pws-pro-sat-image-wrap img.is-hidden { opacity:0; }
-    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.88); transform-origin:53% 52%; image-rendering:auto; }
+    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.88); transform-origin:56% 52%; image-rendering:auto; }
     .pws-pro-sat-region-tag { position:absolute; left:9px; top:9px; z-index:2; padding:5px 8px; border:1px solid rgba(255,255,255,.32); border-radius:7px; background:rgba(8,27,46,.76); color:#fff; font:800 8px 'Space Mono',monospace; letter-spacing:.3px; box-shadow:0 2px 8px rgba(3,18,32,.18); }
     .pws-pro-sat-time { position:absolute; right:10px; bottom:10px; z-index:2; border-radius:6px; padding:4px 7px; background:rgba(8,27,46,.84); color:#fff; font:700 8px 'Space Mono',monospace; }
     .pws-pro-sat-freshness { display:flex; align-items:center; gap:6px; margin-top:6px; padding:5px 8px; border-radius:7px; font:750 8px 'Space Mono',monospace; letter-spacing:.1px; }
@@ -578,7 +578,7 @@
       .pws-pro-metar-sky { max-height:150px; }
       .pws-pro-metar-scene-copy strong { font-size:14px; }
       .pws-pro-sat-image-wrap { height:clamp(240px,72vw,340px); }
-      .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.52); transform-origin:52% 52%; }
+      .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.52); transform-origin:55% 52%; }
       .pws-pro-sat-zoom { align-items:flex-start; }
     }
     @media (max-width:420px) {
@@ -2242,8 +2242,9 @@
         return (suffix && section[`${key}_${suffix}`] !== undefined) ? section[`${key}_${suffix}`] : section[key];
     }
     function omBlendMetric(v1, v2, weight1 = 0.5) {
-        const ok1 = v1 !== undefined && v1 !== null && !isNaN(Number(v1));
-        const ok2 = v2 !== undefined && v2 !== null && !isNaN(Number(v2));
+        const isValid = value => value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value));
+        const ok1 = isValid(v1);
+        const ok2 = isValid(v2);
         if (ok1 && ok2) return Number(v1) * weight1 + Number(v2) * (1 - weight1);
         if (ok1) return Number(v1);
         if (ok2) return Number(v2);
@@ -2393,7 +2394,7 @@
         const qLon = Number.isFinite(Number(lon)) ? Number(lon).toFixed(4) : NYIREGYHAZA_LON;
 
         const doForecast = async () => {
-            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
+            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
             let isMulti = false;
             let res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}&models=best_match`, { cache: 'no-store' }).catch(() => null);
             if (!res || !res.ok) { isMulti = false; res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}`, { cache: 'no-store' }).catch(() => null); }
@@ -2469,10 +2470,12 @@
                         hourlyList.push({ date: d, epoch: d.getTime(), rawTemp: bT, temp: bT, pop: popVal, qpf: con.qpf, phrase: hInfo.phrase, kind: hInfo.kind, windSpeed: bW, windCard: getShortCompass(wdA ? wdA[i] : null), isNight: isNightHour, cloudCover: con.cloudCover, modelSpreadNote: con.modelSpreadNote, visibility: visA ? visA[i] : null, soilTemp0: s0A ? s0A[i] : null, soilTemp6: s6A ? s6A[i] : null, soilMoist: smA ? smA[i] : null, cape: capeA ? capeA[i] : null, freezingHeight: frzA ? frzA[i] : null });
                     }
                     nyirOmState.hourlyList = hourlyList;
+                    const currentLayer = key => omBlendMetric(omPickScalar(data.current, key, m1), m2 ? omPickScalar(data.current, key, m2) : null, 0.55);
+                    const hourlyLayer = (a, b) => omBlendMetric(a ? a[curHourIdx] : null, b ? b[curHourIdx] : null, 0.55);
                     nyirOmState.currentLayers = {
-                        low: omBlendMetric(cL1A ? cL1A[curHourIdx] : null, cL2A ? cL2A[curHourIdx] : null, 0.55),
-                        mid: omBlendMetric(cM1A ? cM1A[curHourIdx] : null, cM2A ? cM2A[curHourIdx] : null, 0.55),
-                        high: omBlendMetric(cH1A ? cH1A[curHourIdx] : null, cH2A ? cH2A[curHourIdx] : null, 0.55)
+                        low: currentLayer('cloud_cover_low') ?? hourlyLayer(cL1A, cL2A),
+                        mid: currentLayer('cloud_cover_mid') ?? hourlyLayer(cM1A, cM2A),
+                        high: currentLayer('cloud_cover_high') ?? hourlyLayer(cH1A, cH2A)
                     };
                 }
                 nyirOmState.lastForecastSlot = slot; nyirOmState.lastForecastFetchAt = Date.now();
@@ -4589,6 +4592,7 @@
         return `<section class="pws-pro-panel pws-pro-metar-panel" data-gw-key="pws-pro-metar"><div class="pws-pro-panel-head"><div><div class="pws-pro-kicker">FÜGGETLEN HELYI MEGFIGYELÉS</div><div class="pws-pro-title">Repülőtéri égbolt · LHNY</div></div><span class="pws-pro-source pws-pro-source-live">METAR / SPECI</span></div><div class="pws-pro-metar-scene-wrap">${visual}<div class="pws-pro-metar-scene-copy"><span>MIT LÁTNA EGY MEGFIGYELŐ?</span><strong>${gwEsc(cloud?.label||'Felhőzet nem ismert')}</strong><p>${gwEsc(explanatory)}</p></div></div>${percent}${metarExtra}<div class="pws-pro-metar-grid pws-pro-metar-grid-clear"><div class="pws-pro-metar-main"><span>${gwEsc(ceilingLabel)}</span><strong>${gwEsc(height)}</strong><small>${cloud?.ceilingType==='VV'?'Függőleges látás':'Felhőplafon'}</small></div><div class="pws-pro-metar-meta"><span>Megfigyelés kora</span><strong>${gwEsc(age)}</strong><span>Megfigyelési idő</span><strong>${gwEsc(ts||'időpont nélkül')}</strong></div></div>${layerChips?`<div class="pws-pro-cloud-layers pws-pro-cloud-layers-detail"><b>Jelentett felhőrétegek</b>${layerChips}</div>`:''}<details class="pws-pro-metar-raw"><summary>Részletes METAR-kód megtekintése</summary><div class="pws-pro-raw">${gwEsc(ob.rawOb||ob.raw||'Nyers METAR nem érkezett')}</div></details><button class="pws-pro-inline-btn" type="button" onclick="pwsLoadMetar(true)">↻ Frissítés</button></section>`;
     }
     function pwsSatellitePreferredProduct() {
+        return 'InfraCloud';
         const now = Date.now();
         const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
         const values = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
@@ -4645,23 +4649,36 @@
         const ageText=ageMin===null?'az adatkor nem számítható':ageMin<60?`${ageMin} perce készült`:ageMin<1440?`${Math.floor(ageMin/60)} óra ${ageMin%60} perce készült`:`${Math.floor(ageMin/1440)} napja készült`;
         return {freshness,ageText,stamp:frame?.timestamp?new Date(frame.timestamp).toLocaleString('hu-HU',{timeZone:'UTC'}):'—'};
     }
-    function pwsSatelliteSetLayerFrame(img, frame, opacity) {
-        if (!img || !frame || !frame.imageUrl) return;
+    function pwsSatelliteLayerReady(img, url) {
+        if (!img || img.dataset.frameUrl !== url) return false;
+        if (img.dataset.loadedUrl === url) return true;
+        if (img.complete && img.naturalWidth > 0) { img.dataset.loadedUrl = url; return true; }
+        return false;
+    }
+    function pwsSatelliteSetLayerFrame(img, frame) {
+        if (!img || !frame || !frame.imageUrl) return false;
         const url = frame.imageUrl;
-        img.dataset.targetOpacity = String(Math.max(0, Math.min(1, opacity)));
-        const applyOpacity = () => { if (img.dataset.frameUrl === url) img.style.opacity = img.dataset.targetOpacity || '0'; };
-        if (img.dataset.frameUrl !== url) {
-            img.style.opacity = '0';
-            img.onload = applyOpacity;
-            img.onerror = () => { if (img.dataset.frameUrl === url) img.style.opacity = '0'; };
-            img.dataset.frameUrl = url;
-            img.src = url;
-        } else if (img.complete && img.naturalWidth > 0) {
-            applyOpacity();
-        } else {
-            img.onload = applyOpacity;
-            img.onerror = () => { if (img.dataset.frameUrl === url) img.style.opacity = '0'; };
+        const onReady = () => {
+            if (img.dataset.frameUrl !== url) return;
+            if (img.naturalWidth > 0) {
+                img.dataset.loadedUrl = url;
+                const pos = pwsSatelliteState.previewPosition !== null && pwsSatelliteState.previewPosition !== undefined ? pwsSatelliteState.previewPosition : pwsSatelliteState.frameIndex;
+                pwsSatelliteApplyBlend(pos);
+            }
+        };
+        if (img.dataset.frameUrl === url) {
+            if (pwsSatelliteLayerReady(img, url)) return true;
+            img.onload = onReady;
+            img.onerror = () => { if (img.dataset.frameUrl === url) img.dataset.loadedUrl = ''; };
+            return false;
         }
+        img.style.opacity = '0';
+        img.dataset.frameUrl = url;
+        img.dataset.loadedUrl = '';
+        img.onload = onReady;
+        img.onerror = () => { if (img.dataset.frameUrl === url) { img.dataset.loadedUrl = ''; img.dataset.frameUrl = ''; } };
+        img.src = url;
+        return pwsSatelliteLayerReady(img, url);
     }
     function pwsSatelliteApplyBlend(position) {
         const panel = document.querySelector('[data-gw-key="pws-pro-satellite"]');
@@ -4672,19 +4689,34 @@
         const lowFrame = frames[lo], highFrame = frames[hi];
         const layerA = panel.querySelector('#pws-pro-sat-image-a'), layerB = panel.querySelector('#pws-pro-sat-image-b');
         if (!layerA || !layerB) return;
-        if (lo === hi || lowFrame.imageUrl === highFrame.imageUrl) {
-            const keep = layerA.dataset.frameUrl === lowFrame.imageUrl ? layerA : layerB.dataset.frameUrl === lowFrame.imageUrl ? layerB : layerA;
-            const other = keep === layerA ? layerB : layerA;
-            pwsSatelliteSetLayerFrame(keep, lowFrame, 1);
-            other.style.opacity = '0';
+        const readyA = pwsSatelliteLayerReady(layerA, layerA.dataset.frameUrl);
+        const readyB = pwsSatelliteLayerReady(layerB, layerB.dataset.frameUrl);
+        let lowLayer = readyA && layerA.dataset.frameUrl === lowFrame.imageUrl ? layerA
+            : readyB && layerB.dataset.frameUrl === lowFrame.imageUrl ? layerB : null;
+        if (!lowLayer) {
+            // Amíg az új alapképkocka töltődik, az előző, már betöltött képet teljesen láthatóan hagyjuk.
+            const fallback = readyA && Number(layerA.style.opacity || (layerA.classList.contains('is-visible') ? 1 : 0)) > 0.001 ? layerA
+                : readyB && Number(layerB.style.opacity || (layerB.classList.contains('is-visible') ? 1 : 0)) > 0.001 ? layerB
+                : readyA ? layerA : readyB ? layerB : null;
+            const target = fallback ? (fallback === layerA ? layerB : layerA) : layerA;
+            pwsSatelliteSetLayerFrame(target, lowFrame);
+            if (fallback) fallback.style.opacity = '1';
             return;
         }
-        const directCost = (layerA.dataset.frameUrl === lowFrame.imageUrl ? 0 : 1) + (layerB.dataset.frameUrl === highFrame.imageUrl ? 0 : 1);
-        const reverseCost = (layerB.dataset.frameUrl === lowFrame.imageUrl ? 0 : 1) + (layerA.dataset.frameUrl === highFrame.imageUrl ? 0 : 1);
-        const lowLayer = reverseCost < directCost ? layerB : layerA;
         const highLayer = lowLayer === layerA ? layerB : layerA;
-        pwsSatelliteSetLayerFrame(lowLayer, lowFrame, 1 - mix);
-        pwsSatelliteSetLayerFrame(highLayer, highFrame, mix);
+        if (lo === hi || lowFrame.imageUrl === highFrame.imageUrl) {
+            lowLayer.style.opacity = '1';
+            highLayer.style.opacity = '0';
+            return;
+        }
+        const highReady = pwsSatelliteSetLayerFrame(highLayer, highFrame);
+        if (!highReady) {
+            // A következő képkocka letöltésekor nem halványítjuk el az előzőt.
+            lowLayer.style.opacity = '1';
+            return;
+        }
+        lowLayer.style.opacity = String(1 - mix);
+        highLayer.style.opacity = String(mix);
     }
     function pwsSatellitePositionMeta(position) {
         const frames = pwsSatelliteState.data?.images || [];
@@ -4787,12 +4819,13 @@
             {key:'mid',label:'Középmagas felhőzet',note:'3–8 km'},
             {key:'high',label:'Magas felhőzet',note:'8 km felett'}
         ];
-        const available=rows.some(row=>layers[row.key]!==null&&layers[row.key]!==undefined&&Number.isFinite(Number(layers[row.key])));
+        const valid = raw => raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw));
+        const available=rows.some(row=>valid(layers[row.key]));
         const rowHtml=rows.map((row,index)=>{
-            const raw=layers[row.key],value=raw!==null&&raw!==undefined&&Number.isFinite(Number(raw))?Math.max(0,Math.min(100,Number(raw))):null;
-            return `<div class="pws-sat-cloud-row"><div class="pws-sat-cloud-label"><span><i class="pws-sat-cloud-dot tone-${index}"></i>${row.label}</span><small>${row.note}</small><strong>${value===null?'—':Math.round(value)+'%'}</strong></div><div class="pws-sat-cloud-track"><i class="tone-${index}" style="width:${value===null?0:value}%"></i></div></div>`;
+            const raw=layers[row.key],value=valid(raw)?Math.max(0,Math.min(100,Number(raw))):null;
+            return `<div class="pws-sat-cloud-row"><div class="pws-sat-cloud-label"><span><i class="pws-sat-cloud-dot tone-${index}"></i>${row.label}</span><small>${row.note}</small><strong>${value===null?'Nincs adat':Math.round(value)+'%'}</strong></div><div class="pws-sat-cloud-track"><i class="tone-${index}" style="width:${value===null?0:value}%"></i></div></div>`;
         }).join('');
-        return `<div class="pws-sat-cloud-card"><div class="pws-sat-cloud-head"><div><b>Felhőrétegek Nyíregyháza felett</b><small>Három magassági szint, könnyen összehasonlíthatóan</small></div><span>MODELLADAT</span></div>${available?rowHtml:'<div class="pws-sat-cloud-empty">A felhőréteg-adatok betöltése folyamatban van.</div>'}<p>Open-Meteo modell szerinti égboltfedettség. Ez kiegészítő becslés, nem a MeteoSat-kép pixelpontosságú mérése.</p></div>`;
+        return `<div class="pws-sat-cloud-card"><div class="pws-sat-cloud-head"><div><b>Felhőrétegek Nyíregyháza felett</b><small>Open-Meteo modell · aktuális 15 perces érték, szükség esetén órás pótlás</small></div><span>MODELLADAT</span></div>${available?rowHtml:'<div class="pws-sat-cloud-empty">A modell most nem adott értéket ehhez a három felhőréteghez.</div>'}<p>Az alacsony, középmagas és magas felhőzet külön modellmezőből érkezik; hiányzó mérésből nem képzünk 0%-ot.</p></div>`;
     }
     function pwsRenderSatelliteInfraredGuide(){
         if(pwsSatelliteState.product==='HRVCloudRGB')return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Nagyfelbontású nappali műholdkép</b><span>HRV · LÁTHATÓ CSATORNA</span></div><small>A nappali HRV-kép részletesebb felbontású, mint a hagyományos infravörös termék. Napnyugta után vagy friss HRV-képkocka hiányában a rendszer automatikusan az infravörös képre vált.</small></div>`;
@@ -5185,7 +5218,7 @@
         pwsCountyMeteoScheduleNextRefresh();
         pwsLoadMetar(false);
         if (document.visibilityState === 'visible') {
-            if (!pwsSatelliteState.lastFetchAt && !pwsSatelliteState.loading) pwsSatelliteState.product = pwsSatellitePreferredProduct();
+            if (!pwsSatelliteState.lastFetchAt && !pwsSatelliteState.loading) pwsSatelliteState.product = 'InfraCloud';
             pwsLoadSatellite(pwsSatelliteState.product || 'InfraCloud', false);
             pwsLoadRadar(false);
             pwsRadarScheduleNextRefresh();
@@ -6825,3 +6858,4 @@
 <!-- KEPBEN_BOUNDARY_HRV_FOCUS_20261130 -->
 <!-- KEPBEN_SATELLITE_SMOOTH_ENGINE_20261130 -->
 <!-- KEPBEN_SATELLITE_SMOOTH_SCRUB_20261130 -->
+<!-- KEPBEN_CLOUD_LAYERS_NULL_FIX_SAT_DEFAULT_20261130 -->
