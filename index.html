@@ -4745,7 +4745,8 @@
     function pwsSatelliteSliderChange(value){
         const frames=pwsSatelliteState.data?.images||[];if(!frames.length)return;
         if(pwsSatelliteState.previewRafId){cancelAnimationFrame(pwsSatelliteState.previewRafId);pwsSatelliteState.previewRafId=0;}
-        pwsStopSatelliteAnimation();
+        if(pwsSatelliteState.playTimer)clearInterval(pwsSatelliteState.playTimer);
+        pwsSatelliteState.playTimer=null;pwsSatelliteState.playing=false;
         pwsSatelliteState.previewPosition=null;
         pwsSatelliteState.frameIndex=Math.max(0,Math.min(frames.length-1,Math.round(Number(value)||0)));
         pwsUpdateSatelliteFrameDom();
