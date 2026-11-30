@@ -4105,7 +4105,7 @@
             metric('Átlagos talajhőmérséklet · 5 cm', value(soil5Average,1,'°C'), soil5.length + ' friss állomás alapján'),
             metric('Legmagasabb talajhőmérséklet · 5 cm', soil5Max ? value(soil5Max.soilTemp5cmC,1,'°C') : '—', soil5Max ? gwEsc(soil5Max.stationName) : 'nincs friss adat'),
             metric('Legnagyobb 10 perces hőingás', tempRangeMax ? value(Number(tempRangeMax.temperatureMax10mC)-Number(tempRangeMax.temperatureMin10mC),1,'°C') : '—', tempRangeMax ? gwEsc(tempRangeMax.stationName) : 'nincs érvényes min./max. adat')
-        ].join('') : '<div class="pws-county-obs-empty">Nincs 30 percnél frissebb megyei mérés. A régebbi állomási adatok időbélyeggel láthatók, de a pillanatnyi összesítésből kimaradnak.</div>';
+        ].join('') : '<div class="pws-county-obs-empty">${national ? 'Nincs 30 percnél frissebb országos állomási mérés.' : 'Nincs 30 percnél frissebb megyei mérés.'} A régebbi állomási adatok időbélyeggel láthatók, de a pillanatnyi összesítésből kimaradnak.</div>';
 
 
         return `<section class="pws-county-observations" data-gw-key="pws-county-observations">
@@ -4116,7 +4116,7 @@
             </div>
             ${viewTabs}
             <div class="pws-county-obs-metrics">${metrics}</div>
-            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: minden megyei összesítés tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} ${national ? 'Az országos nézet a HungaroMet által közölt magyarországi automata állomásokat összesíti.' : 'Csak a megyehatáron belüli állomások szerepelnek.'} ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
+            <div class="pws-county-obs-note">Forrás: HungaroMet ODP · automata állomási mérések. A rendszer a falióra szerint minden negyedórában (:00, :15, :30, :45) kér friss adatot, a forrás új mérési időpontokat 10 percenként tesz közzé. A táblázat nem becsül és nem interpolál: ${national ? 'minden országos összesítés' : 'minden megyei összesítés'} tényleges, legfeljebb 30 perces mérési sorokból készül. A szélerősség a 10 perces átlagból számított km/h, széllökés nem szerepel. A légnyomás műszerszinti érték, ezért különböző tengerszint feletti magasságú állomások között nem közvetlenül összehasonlítható. ${payload.staleResponse?'A legutóbbi lekérés az előző, gyorsítótárazott adatsort adta vissza.':''} ${national ? 'Az országos nézet a HungaroMet által közölt magyarországi automata állomásokat összesíti.' : 'Csak a megyehatáron belüli állomások szerepelnek.'} ${pwsCountyMeteoState.error?'Az utolsó frissítési kísérlet hibázott: '+gwEsc(pwsCountyMeteoState.error)+'. A korábban letöltött értékek megmaradtak.':''}</div>
         </section>`;
     }
     const PWS_COUNTY_METEO_SLOT_MS = 15 * 60 * 1000;
