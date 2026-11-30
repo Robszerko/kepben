@@ -362,9 +362,9 @@
     .pws-sky-art { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
     .pws-sky-starfield { position:absolute; inset:0; opacity:0; background-image:radial-gradient(circle at 12% 19%,rgba(255,255,255,.95) 0 1px,transparent 1.6px),radial-gradient(circle at 34% 11%,rgba(255,255,255,.8) 0 1px,transparent 1.7px),radial-gradient(circle at 76% 18%,rgba(255,255,255,.8) 0 1px,transparent 1.7px),radial-gradient(circle at 88% 38%,rgba(255,255,255,.75) 0 1px,transparent 1.7px),radial-gradient(circle at 58% 29%,rgba(255,255,255,.7) 0 1px,transparent 1.7px); }
     .pws-sky-scene-card[data-sky-scene^="night"] .pws-sky-starfield { opacity:.9; }
-    .pws-sky-orb { position:absolute; display:block; border-radius:50%; }
+    .pws-sky-orb { position:absolute; display:block; border-radius:50%; transform:translate(-50%,-50%); }
     .pws-sky-sun-orb { width:22px;height:22px;left:72%;top:20%;background:radial-gradient(circle at 35% 30%,#fff9c2 0%,#ffe36b 48%,#f6a623 100%);box-shadow:0 0 0 5px rgba(255,220,100,.11),0 0 14px rgba(255,218,100,.28); }
-    .pws-sky-moon-orb { width:25px;height:25px;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px rgba(226,238,255,.30)); }
+    .pws-sky-moon-orb { width:25px;height:25px;overflow:visible;filter:drop-shadow(0 0 5px rgba(226,238,255,.30)); }
     .pws-sky-moon-orb svg { display:block;width:100%;height:100%; }
     .pws-sky-cloud { position:absolute; height:17px; width:53px; border-radius:18px; background:rgba(246,250,255,.88); box-shadow:-12px 5px 0 -2px rgba(246,250,255,.88),13px 5px 0 -3px rgba(246,250,255,.88),0 5px 9px rgba(12,26,44,.12); }
     .pws-sky-cloud.is-dark { background:rgba(67,84,103,.92); box-shadow:-12px 5px 0 -2px rgba(67,84,103,.92),13px 5px 0 -3px rgba(67,84,103,.92),0 5px 9px rgba(12,26,44,.18); }
@@ -2003,14 +2003,20 @@
         return Number.isFinite(fallback) ? fallback : quarter;
     }
     function pwsWgMoonPhaseSvg(size = 32, phaseDetails = {}) {
-        const fracRaw = Number(phaseDetails.phaseFrac), frac = Number.isFinite(fracRaw) ? ((fracRaw % 1) + 1) % 1 : 0;
+        const fracRaw = Number(phaseDetails.phaseFrac);
+        const frac = Number.isFinite(fracRaw) ? ((fracRaw % 1) + 1) % 1 : 0;
         const waxing = frac < 0.5;
-        const terminator = waxing ? Math.cos(frac * Math.PI * 2) : -Math.cos(frac * Math.PI * 2);
-        const controlX = (16 + 20 * terminator).toFixed(2);
+        // The curved terminator follows the waxing/waning phase: new moon has almost no
+        // illuminated area, quarter moon has one half, and full moon has the whole disc.
+        const cosine = Math.cos(frac * Math.PI * 2);
+        const controlX = (16 + (waxing ? 28 : -28) * cosine).toFixed(2);
         const sweep = waxing ? 1 : 0;
         const title = gwEsc(phaseDetails.title || 'Holdfázis');
+        const illumRaw = Number(phaseDetails.illumPct);
+        const illumination = Number.isFinite(illumRaw) ? Math.max(0,Math.min(100,illumRaw)) : Math.round((1-Math.cos(frac*2*Math.PI))*50);
         const svgClass = size <= 28 ? 'pws-sky-moon-svg' : 'gw-astro-phase-icon';
-        return `<svg class="${svgClass}" width="${size}" height="${size}" viewBox="0 0 32 32" role="img" aria-label="${title}"><circle cx="16" cy="16" r="14" fill="#1e2b4b" stroke="#a5b4fc" stroke-width=".8"/><path d="M16 2 A14 14 0 0 ${sweep} 16 30 Q${controlX} 16 16 2Z" fill="#fff4c7"/><circle cx="11" cy="10" r="1.1" fill="#c9bd91" opacity=".42"/><circle cx="21" cy="19" r="1.4" fill="#c9bd91" opacity=".34"/><circle cx="13" cy="22" r=".8" fill="#c9bd91" opacity=".34"/></svg>`;
+        const aria = gwEsc(`${title} · ${Math.round(illumination)}% megvilágított`);
+        return `<svg class="${svgClass}" width="${size}" height="${size}" viewBox="0 0 32 32" role="img" aria-label="${aria}" title="${aria}"><defs><radialGradient id="pws-moon-lit-${size}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#fffde8"/><stop offset=".68" stop-color="#fff0bd"/><stop offset="1" stop-color="#e4d39f"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="#172642" stroke="#a5b4d4" stroke-width=".8"/><path d="M16 2 A14 14 0 0 ${sweep} 16 30 Q${controlX} 16 16 2Z" fill="url(#pws-moon-lit-${size})"/><circle cx="11" cy="10" r="1.1" fill="#c9bd91" opacity=".38"/><circle cx="21" cy="19" r="1.4" fill="#c9bd91" opacity=".30"/><circle cx="13" cy="22" r=".8" fill="#c9bd91" opacity=".30"/></svg>`;
     }
     function pwsWgMoonPhaseHungarian(sourcePhase, fallbackName) {
         const phase = String(sourcePhase || '').toLowerCase();
@@ -2028,22 +2034,27 @@
         const now = new Date();
         const sun = omCalcSolarElevation(NYIREGYHAZA_LAT, NYIREGYHAZA_LON, now);
         const elevation = Number.isFinite(Number(sun.elev)) ? Number(sun.elev) : -90;
+        const sunAz = Number.isFinite(Number(sun.azimuth)) ? Number(sun.azimuth) : 180;
         const isDay = elevation > -0.833;
         const rawKind = sky?.kind || 'partly';
         const allowed = new Set(['clear','mostly_clear','partly','overcast','rain','rain_heavy','drizzle','snow','mix','fog','thunder']);
         const kind = allowed.has(rawKind) ? rawKind : 'partly';
         const scene = `${isDay ? 'day' : 'night'}-${kind}`;
-        const cloud = sky && sky.cloudCover !== null && sky.cloudCover !== undefined && Number.isFinite(Number(sky.cloudCover))
+        const cloud = sky && sky.cloudCover !== null && sky.cloudCover !== undefined && sky.cloudCover !== '' && Number.isFinite(Number(sky.cloudCover))
             ? Math.max(0, Math.min(100, Number(sky.cloudCover))) : null;
-        const layerValues = layers ? [layers.low, layers.mid, layers.high].map(v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Math.max(0,Math.min(100,Number(v))) : null).filter(v => v !== null) : [];
-        const layerCloud = layerValues.length ? Math.max(...layerValues) : null;
-        const cover = cloud !== null ? cloud : (layerCloud !== null ? Math.min(100, layerCloud * 0.88) : (['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind) ? 88 : 38));
+        const layerNumber = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
+            ? Math.max(0,Math.min(100,Number(value))) : null;
+        const lowLayer = layerNumber(layers?.low), midLayer = layerNumber(layers?.mid), highLayer = layerNumber(layers?.high);
+        // Az alacsony felhő jobban takarja az égiteseket; a magas fátyolfelhő kevésbé.
+        const layerObscuration = [lowLayer,midLayer===null?null:midLayer*.78,highLayer===null?null:highLayer*.46]
+            .filter(value=>value!==null);
+        const layerCloud = layerObscuration.length ? Math.max(...layerObscuration) : null;
+        const cover = cloud !== null ? Math.max(cloud,layerCloud===null?0:layerCloud)
+            : (layerCloud !== null ? Math.min(100,layerCloud) : (['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind) ? 88 : 38));
         const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind);
         const cloudOpacity = Math.max(0.18, Math.min(0.94, 0.22 + cover / 100 * 0.68));
+
         const moon = pwsWgCalcMoonPosition(now), phase = omCalcMoonPhase(now);
-        const moonVisibleByHorizon = pwsWgIsAboveHorizonByEvents(now, astro?.moon, moon.altitude > -0.83);
-        const moonX = Math.max(7, Math.min(93, moon.azimuth < 90 ? 7 : moon.azimuth > 270 ? 93 : ((moon.azimuth - 90) / 180) * 100));
-        const moonY = Math.max(18, Math.min(84, 82 - Math.max(0, moon.altitude) * 0.68));
         const moonIllum = pwsWgMoonIllumination(astro?.moon, phase);
         let moonPhaseFraction = 0;
         try {
@@ -2054,27 +2065,51 @@
             if (!window.__kepbenMoonPhaseFallbackLogged) { window.__kepbenMoonPhaseFallbackLogged = true; console.warn('[KÉPBEN PWS] Holdfázis-tartalékérték használatban:', moonPhaseError); }
         }
         const phaseTitle = pwsWgMoonPhaseHungarian(astro?.moon?.phase, phase.name);
-        const blockedSunKinds = new Set(['overcast','rain','rain_heavy','drizzle','snow','mix','fog','thunder']);
-        const sunVisible = elevation > -0.833 && !blockedSunKinds.has(kind) && cover < 93;
-        const sunAttenuation = Math.max(0.12, Math.min(1, 1 - Math.max(0, cover - 12) / 93 * 0.90));
-        const sunAz = Number.isFinite(Number(sun.azimuth)) ? Number(sun.azimuth) : 180;
-        // Dél felé néző égboltkép: kelet balra, dél középen, nyugat jobbra.
-        const sunX = Math.max(8, Math.min(92, 20 + ((sunAz - 90 + 360) % 360) / 180 * 60));
-        const sunY = Math.max(13, Math.min(79, 77 - Math.max(0, elevation) * 0.66));
+
+        // A csempe egy déli irányba néző égboltot mutat. A horizont a felső égbolt
+        // alsó peremén fut; az égitestek mindig a kártya felső, jól látható részén maradnak.
+        const horizonY = 43;
+        const skyY = altitude => horizonY - Math.max(0,Math.min(90,Number(altitude)||0)) * 0.22;
+        const skyX = azimuth => 8 + Math.max(0,Math.min(1,(Number(azimuth)-50)/260)) * 84;
+        const sunInView = sunAz >= 48 && sunAz <= 312;
+        const sunY = skyY(elevation);
+        const sunX = skyX(sunAz);
+        const hardOcclusion = new Set(['overcast','rain','rain_heavy','drizzle','snow','mix','fog','thunder']);
+        // Derült/gyengén felhős időben erős, erős felhőzetben szórt fény látszik.
+        const sunVisible = elevation > -0.833 && sunInView && cover < 98 && !hardOcclusion.has(kind);
+        const sunAttenuation = Math.max(0.06, Math.min(1, 1 - Math.max(0,cover-8)/94*.92));
         const golden = elevation < 12;
-        const sunSize = elevation < 8 ? 25 : 23;
+        const sunSize = elevation < 8 ? 23 : 21;
         const sunCore = golden
             ? 'radial-gradient(circle at 34% 30%,#fff9df 0%,#ffd18a 48%,#ef8b43 100%)'
             : 'radial-gradient(circle at 34% 30%,#fffde0 0%,#ffe36b 48%,#f4a51e 100%)';
-        const sunGlow = golden ? '0 0 0 6px rgba(255,190,120,.14),0 0 22px rgba(255,168,100,.42)' : '0 0 0 5px rgba(255,220,100,.13),0 0 18px rgba(255,218,100,.40)';
+        const sunGlow = golden ? '0 0 0 5px rgba(255,190,120,.12),0 0 18px rgba(255,168,100,.32)' : '0 0 0 4px rgba(255,220,100,.11),0 0 15px rgba(255,218,100,.34)';
         const sunOrb = sunVisible
-            ? `<span class="pws-sky-orb pws-sky-sun-orb" style="left:${sunX.toFixed(1)}%;top:${sunY.toFixed(1)}%;width:${sunSize}px;height:${sunSize}px;opacity:${sunAttenuation.toFixed(2)};background:${sunCore};box-shadow:${sunGlow}" title="Nap · tényleges számított magasság és irány"></span>`
+            ? `<span class="pws-sky-orb pws-sky-sun-orb" style="left:${sunX.toFixed(1)}%;top:${sunY.toFixed(1)}%;width:${sunSize}px;height:${sunSize}px;opacity:${sunAttenuation.toFixed(2)};background:${sunCore};box-shadow:${sunGlow}" title="Nap · magasság ${elevation.toFixed(1)}° · azimut ${sunAz.toFixed(0)}°"></span>`
             : '';
-        const moonVisible = !isDay && moonVisibleByHorizon && cover < 78 && !heavyCloud;
-        const moonOpacity = Math.max(0.25, 1 - cover / 100 * 0.85);
+
+        // A Hold nappal is feltűnhet, de csak a horizont felett, kellő megvilágítással
+        // és a Nap irányától távol; borult/felhős ég alatt nem rajzoljuk ki.
+        const moonAltitude = Number(moon.altitude);
+        const moonAzimuth = Number(moon.azimuth);
+        const moonAboveByEvents = pwsWgIsAboveHorizonByEvents(now, astro?.moon, moonAltitude > -0.83);
+        const moonAbove = Number.isFinite(moonAltitude) && moonAltitude > -0.35 && moonAboveByEvents;
+        const moonFront = Number.isFinite(moonAzimuth) && moonAzimuth >= 42 && moonAzimuth <= 318;
+        const toRad = Math.PI/180;
+        const separationCos = Math.sin(elevation*toRad)*Math.sin(moonAltitude*toRad)
+            + Math.cos(elevation*toRad)*Math.cos(moonAltitude*toRad)*Math.cos((sunAz-moonAzimuth)*toRad);
+        const sunMoonSeparation = Math.acos(Math.max(-1,Math.min(1,separationCos)))/toRad;
+        const dayMoonVisible = isDay && moonIllum >= 18 && sunMoonSeparation >= 24 && cover < 58;
+        const nightMoonVisible = !isDay && moonIllum >= 5;
+        const moonVisible = moonAbove && moonFront && !heavyCloud && cover < 82 && (dayMoonVisible || nightMoonVisible);
+        const moonX = skyX(moonAzimuth);
+        const moonY = skyY(moonAltitude);
+        const moonCloudAttenuation = Math.max(.18,1-cover/100*.78);
+        const moonOpacity = Math.min(1,moonCloudAttenuation*(isDay ? .48 : .96));
         const moonOrb = moonVisible
-            ? `<span class="pws-sky-orb pws-sky-moon-orb" style="left:${moonX.toFixed(1)}%;top:${moonY.toFixed(1)}%;opacity:${moonOpacity.toFixed(2)}" title="Hold · ${gwEsc(phaseTitle)}, ${moonIllum.toFixed(0)}% megvilágítás">${pwsWgMoonPhaseSvg(25,{phaseFrac:moonPhaseFraction,illumPct:moonIllum,title:phaseTitle})}</span>`
+            ? `<span class="pws-sky-orb pws-sky-moon-orb" style="left:${moonX.toFixed(1)}%;top:${moonY.toFixed(1)}%;opacity:${moonOpacity.toFixed(2)}" title="Hold · ${gwEsc(phaseTitle)} · ${moonIllum.toFixed(0)}% megvilágítva">${pwsWgMoonPhaseSvg(25,{phaseFrac:moonPhaseFraction,illumPct:moonIllum,title:phaseTitle})}</span>`
             : '';
+
         const cloudDark = !isDay || cover >= 67 || ['rain','rain_heavy','drizzle','thunder','mix','fog'].includes(kind);
         const cloudDefs = [
             {x:8,y:41,scale:1.10}, {x:36,y:53,scale:.82}, {x:62,y:35,scale:1.22}, {x:78,y:58,scale:.76}, {x:20,y:67,scale:.68}
@@ -3162,7 +3197,8 @@
         map.setMaxZoom(18);
 
         if (next === 'hungary') {
-            // Országos mód: az eredeti, teljes Magyarországot mutató illesztés.
+            // Országos mód: ugyanaz a dayLayer és radarkép, csak teljes országra illesztett kamera.
+            // A szomszédos területek láthatók maradnak; Magyarországot külön kontúr jelöli.
             const bounds = state.hungaryBounds || L.latLngBounds(PWS_HUNGARY_FALLBACK_BOUNDS);
             map.setMinZoom(6);
             map.setMaxZoom(9);
@@ -3199,48 +3235,41 @@
     async function pwsRadarEnsureHungaryOutline(map) {
         const state = pwsRadarMapState;
         if (!map || !window.L || pwsRadarState.view !== 'hungary') return;
-        if (state.hungaryBoundaryLayer && map.hasLayer(state.hungaryBoundaryLayer) && state.hungaryMaskLayer && map.hasLayer(state.hungaryMaskLayer)) return;
+        // The county and national views deliberately share the same Leaflet map,
+        // Esri Light Gray base layer and vector label layer. Only the camera bounds differ.
+        if (state.hungaryBoundaryLayer && map.hasLayer(state.hungaryBoundaryLayer)) return;
         if (!state.hungaryBoundaryPromise) {
             state.hungaryBoundaryPromise = fetch(PWS_HUNGARY_BOUNDARY_URL, {cache:'no-store'})
                 .then(response => { if (!response.ok) throw new Error(`Országhatár HTTP ${response.status}`); return response.json(); })
                 .then(payload => { const geo = payload?.geojson || payload; return geo && (geo.type === 'FeatureCollection' || geo.type === 'Feature') ? geo : null; })
-                .catch(error => { state.hungaryBoundaryPromise = null; console.info('[KÉPBEN] Az országos határvonal most nem tölthető be; a magyarországi alapkeret marad használatban.', error?.message || ''); return null; });
+                .catch(error => { state.hungaryBoundaryPromise = null; console.info('[KÉPBEN] Az országos határvonal most nem tölthető be; az egységes alaptérkép marad használatban.', error?.message || ''); return null; });
         }
         const geo = await state.hungaryBoundaryPromise;
         if (!geo || state.map !== map || pwsRadarState.view !== 'hungary' || !map.getContainer()?.isConnected) return;
         try {
             const features = geo.type === 'FeatureCollection' ? (geo.features || []) : [geo];
-            const countryRings = [];
-            const collectRings = geometry => {
-                if (!geometry) return;
-                if (geometry.type === 'Polygon') {
-                    if (Array.isArray(geometry.coordinates?.[0])) countryRings.push(geometry.coordinates[0]);
-                } else if (geometry.type === 'MultiPolygon') {
-                    for (const polygon of (geometry.coordinates || [])) if (Array.isArray(polygon?.[0])) countryRings.push(polygon[0]);
-                }
-            };
-            features.forEach(feature => collectRings(feature?.geometry));
-            if (!countryRings.length) throw new Error('Az országhatár geometriája nem Polygon/MultiPolygon.');
+            const validFeatures = features.filter(feature => {
+                const geometry = feature?.geometry;
+                return geometry && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon')
+                    && Array.isArray(geometry.coordinates) && geometry.coordinates.length > 0;
+            });
+            if (!validFeatures.length) throw new Error('Az országhatár geometriája nem Polygon/MultiPolygon.');
 
-            // Külön Leaflet panelek: a maszk a radar fölött, az országhatár még fölötte jelenik meg.
-            if (!map.getPane('pwsHungaryMaskPane')) {
-                const pane = map.createPane('pwsHungaryMaskPane'); pane.style.zIndex = '650'; pane.style.pointerEvents = 'none';
-            }
+            // Csak az országhatár kerül felülre. Nem takarjuk ki a szomszédos országokat:
+            // országos módban is ugyanaz az alaptérkép és ugyanazok a feliratok látszanak.
             if (!map.getPane('pwsHungaryBorderPane')) {
-                const pane = map.createPane('pwsHungaryBorderPane'); pane.style.zIndex = '670'; pane.style.pointerEvents = 'none';
+                const pane = map.createPane('pwsHungaryBorderPane');
+                pane.style.zIndex = '670';
+                pane.style.pointerEvents = 'none';
             }
-            if (state.hungaryMaskLayer) { try { map.removeLayer(state.hungaryMaskLayer); } catch (e) {} }
-            if (state.hungaryBoundaryLayer) { try { map.removeLayer(state.hungaryBoundaryLayer); } catch (e) {} }
-
-            // Az országon kívüli területet takarjuk; a Magyarország-poligon belseje átlátszó marad.
-            // Így az országos radarkép vizuálisan valóban az országhatárra szűkül.
-            const worldRing = [[85,-180],[85,180],[-85,180],[-85,-180]];
-            const holes = countryRings.map(ring => ring.map(([lon,lat]) => [lat,lon]));
-            state.hungaryMaskLayer = L.polygon([worldRing, ...holes], {
-                pane:'pwsHungaryMaskPane', stroke:false, fill:true,
-                fillColor:'#e7edf3', fillOpacity:1, fillRule:'evenodd', interactive:false
-            }).addTo(map);
-            state.hungaryBoundaryLayer = L.geoJSON(geo, {
+            if (state.hungaryMaskLayer) {
+                try { map.removeLayer(state.hungaryMaskLayer); } catch (e) {}
+                state.hungaryMaskLayer = null;
+            }
+            if (state.hungaryBoundaryLayer) {
+                try { map.removeLayer(state.hungaryBoundaryLayer); } catch (e) {}
+            }
+            state.hungaryBoundaryLayer = L.geoJSON({type:'FeatureCollection',features:validFeatures}, {
                 pane:'pwsHungaryBorderPane',
                 style: {color:'#075985', weight:2.5, opacity:1, fill:false, fillOpacity:0, lineJoin:'round'},
                 interactive:false
@@ -3249,15 +3278,13 @@
             if (bounds && bounds.isValid()) {
                 state.hungaryBounds = bounds;
                 if (pwsRadarState.view === 'hungary') {
-                    // A középpontot az ország határain belüli bounding box tartja; a maszkolás
-                    // a nem téglalap alakú országhatáron kívüli térképrészt is eltakarja.
-                    // A későn megérkező pontos országhatár alapján újraszámoljuk az országos, de továbbra is fix nézetet.
+                    // A pontos országkontúr alapján finomítjuk a nagyítást ugyanazon a térképen.
                     pwsRadarConfigureMapView(map, 'hungary', true);
                 }
             }
             if (state.cityMarkerLayer) state.cityMarkerLayer.bringToFront();
         } catch (error) {
-            console.info('[KÉPBEN] Az országos határ/mask megjelenítése most kimaradt.', error?.message || '');
+            console.info('[KÉPBEN] Az országos országhatár kirajzolása kimaradt; az egységes alaptérkép megmarad.', error?.message || '');
         }
     }
     async function pwsRadarPrepareTransparentOverlay(sourceUrl, signal) {
