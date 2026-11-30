@@ -558,9 +558,9 @@
     .pws-pro-sat-tabs { margin-bottom:8px; }
     .pws-pro-sat-zoom { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:-1px 0 8px; }
     .pws-pro-sat-zoom>span { color:#70849a; font:800 8px 'Space Mono',monospace; margin-right:3px; }
-    .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(190px,38vw,320px); min-height:190px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:radial-gradient(ellipse at center,#eef5fb,#dce7f1); isolation:isolate; }
-    .pws-pro-sat-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:contain; object-position:center; border-radius:0; opacity:1; transition:opacity .28s ease,transform .35s ease; }
-    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(1.92); transform-origin:58% 53%; image-rendering:auto; }
+    .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(230px,42vw,360px); min-height:230px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:radial-gradient(ellipse at center,#eef5fb,#dce7f1); isolation:isolate; }
+    .pws-pro-sat-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:contain; object-position:center; border-radius:0; opacity:1; transition:opacity .28s ease,transform .35s ease; backface-visibility:hidden; }
+    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.48); transform-origin:53% 52%; image-rendering:auto; }
     .pws-pro-sat-region-tag { position:absolute; left:9px; top:9px; z-index:2; padding:5px 8px; border:1px solid rgba(255,255,255,.32); border-radius:7px; background:rgba(8,27,46,.76); color:#fff; font:800 8px 'Space Mono',monospace; letter-spacing:.3px; box-shadow:0 2px 8px rgba(3,18,32,.18); }
     .pws-pro-sat-time { position:absolute; right:10px; bottom:10px; z-index:2; border-radius:6px; padding:4px 7px; background:rgba(8,27,46,.84); color:#fff; font:700 8px 'Space Mono',monospace; }
     .pws-pro-sat-freshness { display:flex; align-items:center; gap:6px; margin-top:6px; padding:5px 8px; border-radius:7px; font:750 8px 'Space Mono',monospace; letter-spacing:.1px; }
@@ -575,8 +575,8 @@
       .pws-pro-metar-scene-wrap { grid-template-columns:minmax(0,1fr); gap:7px; }
       .pws-pro-metar-sky { max-height:150px; }
       .pws-pro-metar-scene-copy strong { font-size:14px; }
-      .pws-pro-sat-image-wrap { height:clamp(190px,62vw,260px); }
-      .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(1.76); transform-origin:50% 58%; }
+      .pws-pro-sat-image-wrap { height:clamp(210px,68vw,300px); }
+      .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.16); transform-origin:52% 52%; }
       .pws-pro-sat-zoom { align-items:flex-start; }
     }
     @media (max-width:420px) {
@@ -1452,7 +1452,7 @@
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
     let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null, activeView:'county', hungaryRings:null, boundaryLoading:false, boundaryError:'' };
-    const PWS_HUNGARY_BOUNDARY_URL = 'https://maps.pispace.eu/data-download/?file=hungary-boundary.geojson&set=hungary';
+    const PWS_HUNGARY_BOUNDARY_URL = KEPBEN_WEATHER_PROXY_URL + '/api/hungary-boundary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
     // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
     const PWS_HUNGAROMET_RADAR_BOUNDS = [[44.004,13.5],[50.5,25.5]]; // HungaroMet hivatalos lat/lon lefedettség
@@ -3179,10 +3179,10 @@
         if (!map || !window.L || pwsRadarState.view !== 'hungary') return;
         if (state.hungaryBoundaryLayer && map.hasLayer(state.hungaryBoundaryLayer) && state.hungaryMaskLayer && map.hasLayer(state.hungaryMaskLayer)) return;
         if (!state.hungaryBoundaryPromise) {
-            state.hungaryBoundaryPromise = fetch(PWS_HUNGARY_BOUNDARY_URL, {cache:'force-cache'})
+            state.hungaryBoundaryPromise = fetch(PWS_HUNGARY_BOUNDARY_URL, {cache:'no-store'})
                 .then(response => { if (!response.ok) throw new Error(`Országhatár HTTP ${response.status}`); return response.json(); })
-                .then(geo => geo && (geo.type === 'FeatureCollection' || geo.type === 'Feature') ? geo : null)
-                .catch(error => { console.info('[KÉPBEN] Az országos határvonal most nem tölthető be; a magyarországi alapkeret marad használatban.', error?.message || ''); return null; });
+                .then(payload => { const geo = payload?.geojson || payload; return geo && (geo.type === 'FeatureCollection' || geo.type === 'Feature') ? geo : null; })
+                .catch(error => { state.hungaryBoundaryPromise = null; console.info('[KÉPBEN] Az országos határvonal most nem tölthető be; a magyarországi alapkeret marad használatban.', error?.message || ''); return null; });
         }
         const geo = await state.hungaryBoundaryPromise;
         if (!geo || state.map !== map || pwsRadarState.view !== 'hungary' || !map.getContainer()?.isConnected) return;
@@ -4037,10 +4037,10 @@
         if (Array.isArray(pwsCountyMeteoState.hungaryRings) && pwsCountyMeteoState.hungaryRings.length) return true;
         const state = pwsRadarMapState;
         if (!state.hungaryBoundaryPromise) {
-            state.hungaryBoundaryPromise = fetch(PWS_HUNGARY_BOUNDARY_URL, {cache:'force-cache'})
+            state.hungaryBoundaryPromise = fetch(PWS_HUNGARY_BOUNDARY_URL, {cache:'no-store'})
                 .then(response => { if (!response.ok) throw new Error('Országhatár HTTP ' + response.status); return response.json(); })
-                .then(geo => geo && (geo.type === 'FeatureCollection' || geo.type === 'Feature') ? geo : null)
-                .catch(error => { console.info('[KÉPBEN] A magyar országhatár nem tölthető be:', error?.message || ''); return null; });
+                .then(payload => { const geo = payload?.geojson || payload; return geo && (geo.type === 'FeatureCollection' || geo.type === 'Feature') ? geo : null; })
+                .catch(error => { state.hungaryBoundaryPromise = null; console.info('[KÉPBEN] A magyar országhatár nem tölthető be:', error?.message || ''); return null; });
         }
         const geo = await state.hungaryBoundaryPromise;
         if (!geo) throw new Error('A magyar országhatár geometriája nem érhető el; a szomszédos országok állomásait nem vesszük bele az összesítésbe.');
@@ -4586,17 +4586,55 @@
         const explanatory=cloud?.plain||'A felhőzetet a repülőtéri jelentés kódja írja le.';
         return `<section class="pws-pro-panel pws-pro-metar-panel" data-gw-key="pws-pro-metar"><div class="pws-pro-panel-head"><div><div class="pws-pro-kicker">FÜGGETLEN HELYI MEGFIGYELÉS</div><div class="pws-pro-title">Repülőtéri égbolt · LHNY</div></div><span class="pws-pro-source pws-pro-source-live">METAR / SPECI</span></div><div class="pws-pro-metar-scene-wrap">${visual}<div class="pws-pro-metar-scene-copy"><span>MIT LÁTNA EGY MEGFIGYELŐ?</span><strong>${gwEsc(cloud?.label||'Felhőzet nem ismert')}</strong><p>${gwEsc(explanatory)}</p></div></div>${percent}${metarExtra}<div class="pws-pro-metar-grid pws-pro-metar-grid-clear"><div class="pws-pro-metar-main"><span>${gwEsc(ceilingLabel)}</span><strong>${gwEsc(height)}</strong><small>${cloud?.ceilingType==='VV'?'Függőleges látás':'Felhőplafon'}</small></div><div class="pws-pro-metar-meta"><span>Megfigyelés kora</span><strong>${gwEsc(age)}</strong><span>Megfigyelési idő</span><strong>${gwEsc(ts||'időpont nélkül')}</strong></div></div>${layerChips?`<div class="pws-pro-cloud-layers pws-pro-cloud-layers-detail"><b>Jelentett felhőrétegek</b>${layerChips}</div>`:''}<details class="pws-pro-metar-raw"><summary>Részletes METAR-kód megtekintése</summary><div class="pws-pro-raw">${gwEsc(ob.rawOb||ob.raw||'Nyers METAR nem érkezett')}</div></details><button class="pws-pro-inline-btn" type="button" onclick="pwsLoadMetar(true)">↻ Frissítés</button></section>`;
     }
+    function pwsSatellitePreferredProduct() {
+        const now = Date.now();
+        const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+        const values = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+        const dateKey = values.year + '-' + values.month + '-' + values.day;
+        const sun = nyirOmState.dailySun?.[dateKey];
+        if (sun && Number.isFinite(Number(sun.riseEpoch)) && Number.isFinite(Number(sun.setEpoch))) {
+            return now >= Number(sun.riseEpoch) && now < Number(sun.setEpoch) ? 'HRVCloudRGB' : 'InfraCloud';
+        }
+        const hour = Number(new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Budapest',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
+        return Number.isFinite(hour) && hour >= 7 && hour < 17 ? 'HRVCloudRGB' : 'InfraCloud';
+    }
     async function pwsLoadSatellite(product,force=false) {
         if(!['CloudType','InfraCloud','NaturalRGB','NightRGB','FogRGB','HRVCloudRGB','AirmassRGB','24hCloudRGB'].includes(product))return;
         if(pwsSatelliteState.loading)return;
         if(!force && pwsSatelliteState.product===product && pwsSatelliteState.data && Date.now()-pwsSatelliteState.lastFetchAt<4*60000){renderPwsInyreg42Widget();return;}
-        pwsSatelliteState.product=product;pwsSatelliteState.loading=true;pwsSatelliteState.error='';renderPwsInyreg42Widget();
-        try{
-            const res=await fetch(`${KEPBEN_WEATHER_PROXY_URL}/api/satellite?product=${encodeURIComponent(product)}&frames=300&t=${Math.floor(Date.now()/60000)}`,{cache:'no-store'});
-            const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||`Műhold HTTP ${res.status}`);
-            pwsSatelliteState.data=data;pwsSatelliteState.frameIndex=Math.max(0,(data.images||[]).length-1);pwsSatelliteState.lastFetchAt=Date.now();pwsSatelliteState.error='';
-        }catch(e){pwsSatelliteState.error=e?.message||'Műholdkép nem érhető el.';}
-        finally{pwsSatelliteState.loading=false;renderPwsInyreg42Widget();}
+        pwsSatelliteState.product=product;pwsSatelliteState.loading=true;pwsSatelliteState.error='';
+        if (pwsSatelliteState.data?.product !== product) pwsSatelliteState.data = null;
+        renderPwsInyreg42Widget();
+        const fetchProduct = async requestedProduct => {
+            const res = await fetch(`${KEPBEN_WEATHER_PROXY_URL}/api/satellite?product=${encodeURIComponent(requestedProduct)}&frames=300&t=${Math.floor(Date.now()/60000)}`, {cache:'no-store'});
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || `Műhold HTTP ${res.status}`);
+            return data;
+        };
+        try {
+            let actualProduct = product, data;
+            try {
+                data = await fetchProduct(product);
+                const latestMs = Date.parse(data?.latest?.timestamp || '');
+                const staleHrv = product === 'HRVCloudRGB' && (!Number.isFinite(latestMs) || Date.now() - latestMs > 75*60000);
+                if (!Array.isArray(data.images) || !data.images.length || staleHrv) throw new Error('A nagyfelbontású nappali képből most nincs kellően friss képkocka.');
+            } catch (primaryError) {
+                if (product !== 'HRVCloudRGB') throw primaryError;
+                actualProduct = 'InfraCloud';
+                data = await fetchProduct(actualProduct);
+                data.fallbackNote = 'A nagyfelbontású nappali HRV-kép most nem friss; a folyamatos infravörös megfigyelést mutatjuk.';
+            }
+            pwsSatelliteState.product=actualProduct;
+            pwsSatelliteState.data=data;
+            pwsSatelliteState.frameIndex=Math.max(0,(data.images||[]).length-1);
+            pwsSatelliteState.lastFetchAt=Date.now();
+            pwsSatelliteState.error='';
+        } catch(e) {
+            pwsSatelliteState.error=e?.message||'Műholdkép nem érhető el.';
+        } finally {
+            pwsSatelliteState.loading=false;
+            renderPwsInyreg42Widget();
+        }
     }
     function pwsSatelliteFrameMeta(frame){
         const frameMs=frame&&frame.timestamp?Date.parse(frame.timestamp):NaN;
@@ -4689,6 +4727,7 @@
         return `<div class="pws-sat-cloud-card"><div class="pws-sat-cloud-head"><div><b>Felhőrétegek Nyíregyháza felett</b><small>Három magassági szint, könnyen összehasonlíthatóan</small></div><span>MODELLADAT</span></div>${available?rowHtml:'<div class="pws-sat-cloud-empty">A felhőréteg-adatok betöltése folyamatban van.</div>'}<p>Open-Meteo modell szerinti égboltfedettség. Ez kiegészítő becslés, nem a MeteoSat-kép pixelpontosságú mérése.</p></div>`;
     }
     function pwsRenderSatelliteInfraredGuide(){
+        if(pwsSatelliteState.product==='HRVCloudRGB')return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Nagyfelbontású nappali műholdkép</b><span>HRV · LÁTHATÓ CSATORNA</span></div><small>A nappali HRV-kép részletesebb felbontású, mint a hagyományos infravörös termék. Napnyugta után vagy friss HRV-képkocka hiányában a rendszer automatikusan az infravörös képre vált.</small></div>`;
         if(pwsSatelliteState.product==='CloudType')return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Mit mutat a felhőtípus-térkép?</b><span>OSZTÁLYOZÁS</span></div><small>A színek automatikusan felismert felhőkategóriákat különítenek el; nem csapadékintenzitást mutatnak. Országos léptékben Magyarország kis mérete miatt ez a színes nézet nehezebben olvasható. A könnyebb helyi értelmezéshez az <b>Infravörös felhőtetők</b> nézetet és az alatta látható háromrétegű felhőborítottságot érdemes használni.</small></div>`;
         if(pwsSatelliteState.product!=='InfraCloud')return '';
         return `<div class="pws-sat-ir-guide"><div class="pws-sat-ir-title"><b>Az infravörös kép olvasása</b><span>MŰHOLDAS MEGFIGYELÉS</span></div><div class="pws-sat-ir-gradient"></div><div class="pws-sat-ir-ends"><span><b>Sötétebb</b> · melegebb felszín vagy felhőzet</span><span><b>Világosabb</b> · hidegebb felhőtető</span></div><small>A nagyon hideg, magas felhőtetők gyakran világosabbak. A fényesség a hőmérsékletet jelzi, nem közvetlenül a felhő magasságát.</small></div>`;
@@ -4696,16 +4735,17 @@
     function pwsRenderSatellitePanel(){
         const data=pwsSatelliteState.data,imgs=data?.images||[],idx=Math.min(pwsSatelliteState.frameIndex,Math.max(0,imgs.length-1)),frame=imgs[idx],products=[['InfraCloud','Infravörös felhőtetők'],['HRVCloudRGB','Nagyfelbontású felhőzet · nappal'],['NaturalRGB','Természetes szín'],['CloudType','Felhőtípus · színes kategóriák'],['FogRGB','Köd / alacsony felhő'],['NightRGB','Éjszakai']];
         const meta=pwsSatelliteFrameMeta(frame);
-        const head=`<div class="pws-pro-panel-head"><div><div class="pws-pro-kicker">VALÓDI MŰHOLDAS MEGFIGYELÉS</div><div class="pws-pro-title">Meteosat műholdképek</div><div class="pws-pro-sat-subtitle">Magyarország · Kárpát-medence · Európa</div></div><div class="pws-pro-sat-head-actions"><span class="pws-pro-source">HungaroMet · MSG/SEVIRI</span><button class="pws-pro-sat-collapse-btn" type="button" onclick="pwsToggleSatellitePanel()">${pwsSatelliteState.collapsed?'＋ Megnyitás':'× Kilépés'}</button></div></div>`;
+        const head=`<div class="pws-pro-panel-head"><div><div class="pws-pro-kicker">VALÓDI MŰHOLDAS MEGFIGYELÉS</div><div class="pws-pro-title">Meteosat műholdképek</div><div class="pws-pro-sat-subtitle">Magyarországra fókuszálva · nappal HRV nagyfelbontású csatornával</div></div><div class="pws-pro-sat-head-actions"><span class="pws-pro-source">HungaroMet · MSG/SEVIRI</span><button class="pws-pro-sat-collapse-btn" type="button" onclick="pwsToggleSatellitePanel()">${pwsSatelliteState.collapsed?'＋ Megnyitás':'× Kilépés'}</button></div></div>`;
         if(pwsSatelliteState.collapsed){
             return `<section class="pws-pro-panel pws-pro-sat-panel" data-gw-key="pws-pro-satellite">${head}<div class="pws-pro-sat-collapsed"><span>${frame?`${gwEsc(meta.freshness.label)} · ${gwEsc(meta.ageText)} · ${gwEsc(products.find(x=>x[0]===pwsSatelliteState.product)?.[1]||'Műholdkép')}`:'A műholdkép-panel össze van csukva.'}</span><button class="pws-pro-inline-btn" type="button" onclick="pwsToggleSatellitePanel()">Műholdképek megnyitása</button></div></section>`;
         }
         const tabs=products.map(([v,l])=>`<button type="button" class="pws-pro-toggle ${pwsSatelliteState.product===v?'active':''}" onclick="pwsSetSatelliteProduct('${v}')">${l}</button>`).join('');
-        const zoomButtons=`<div class="pws-pro-sat-zoom"><span>TERÜLET</span><button type="button" data-sat-zoom="hungary" class="pws-pro-toggle ${pwsSatelliteState.zoomMode==='hungary'?'active':''}" onclick="pwsSetSatelliteZoom('hungary')">Magyarország</button><button type="button" data-sat-zoom="europe" class="pws-pro-toggle ${pwsSatelliteState.zoomMode==='europe'?'active':''}" onclick="pwsSetSatelliteZoom('europe')">Teljes Európa</button></div>`;
+        const zoomButtons=`<div class="pws-pro-sat-zoom"><span>TERÜLET</span><button type="button" data-sat-zoom="hungary" class="pws-pro-toggle ${pwsSatelliteState.zoomMode==='hungary'?'active':''}" onclick="pwsSetSatelliteZoom('hungary')">Magyarország · közeli nézet</button><button type="button" data-sat-zoom="europe" class="pws-pro-toggle ${pwsSatelliteState.zoomMode==='europe'?'active':''}" onclick="pwsSetSatelliteZoom('europe')">Teljes Európa</button></div>`;
         const image=frame?`<div class="pws-pro-sat-image-wrap ${pwsSatelliteState.zoomMode==='hungary'?'is-hungary-zoom':''}"><img id="pws-pro-sat-image" data-frame-url="${gwEsc(frame.imageUrl)}" src="${gwEsc(frame.imageUrl)}" alt="HungaroMet Meteosat ${gwEsc(data.product)} műholdkép, ${pwsSatelliteState.zoomMode==='hungary'?'Magyarországra nagyítva':'európai áttekintés'}" loading="lazy" decoding="async"><span class="pws-pro-sat-region-tag">${pwsSatelliteState.zoomMode==='hungary'?'MAGYARORSZÁG · KÁRPÁT-MEDENCE':'EURÓPAI ÁTTEKINTÉS'}</span><span id="pws-pro-sat-time" class="pws-pro-sat-time">${gwEsc(meta.stamp)} UTC</span></div><div id="pws-pro-sat-freshness" class="pws-pro-sat-freshness ${meta.freshness.cls}"><span></span>${meta.freshness.label} · ${meta.ageText}</div>`:`<div class="pws-pro-chart-empty">${pwsSatelliteState.loading?'HungaroMet műholdképek keresése…':gwEsc(pwsSatelliteState.error||'Ehhez a termékhez most nincs elérhető kép.')}<button type="button" class="pws-pro-inline-btn" onclick="pwsLoadSatellite(pwsSatelliteState.product,true)">↻ Újrapróbálás</button></div>`;
         const transport=imgs.length?`<div class="pws-pro-sat-timeline"><div class="pws-pro-sat-timeline-head"><span>Múltbeli képsor · ${Number(data?.nominalIntervalMinutes)||15} perces mintavétel</span><strong id="pws-pro-sat-selected-time">${gwEsc(meta.stamp)} UTC · ${idx+1}/${imgs.length}</strong></div><input id="pws-pro-sat-slider" class="pws-pro-sat-slider" type="range" min="0" max="${Math.max(0,imgs.length-1)}" step="1" value="${idx}" oninput="pwsSatelliteSliderPreview(this.value)" onchange="pwsSatelliteSliderChange(this.value)" aria-label="MeteoSat múltbeli képkockák idővonala" ${imgs.length<2?'disabled':''}><div class="pws-pro-sat-slider-ends"><span id="pws-pro-sat-start">${gwEsc(pwsSatelliteFrameMeta(imgs[0]).stamp)} UTC</span><span id="pws-pro-sat-end">${gwEsc(pwsSatelliteFrameMeta(imgs[imgs.length-1]).stamp)} UTC</span></div><div class="pws-pro-sat-controls"><button id="pws-pro-sat-prev" type="button" class="pws-pro-inline-btn" onclick="pwsMoveSatelliteFrame(-1)" ${idx<=0?'disabled':''}>‹ Régebbi</button><button id="pws-pro-sat-play-btn" type="button" class="pws-pro-inline-btn" onclick="pwsToggleSatelliteAnimation()">${pwsSatelliteState.playing?'Ⅱ Szünet':'▶ Lejátszás'}</button><button id="pws-pro-sat-next" type="button" class="pws-pro-inline-btn" onclick="pwsMoveSatelliteFrame(1)" ${idx>=imgs.length-1?'disabled':''}>Újabb ›</button><button id="pws-pro-sat-latest" type="button" class="pws-pro-inline-btn" onclick="pwsSatelliteShowLatest()" ${idx>=imgs.length-1?'disabled':''}>Legfrissebb</button><span id="pws-pro-sat-counter">${idx+1} / ${imgs.length}</span></div><div class="pws-pro-sat-timeline-note">A csúszka kizárólag a már elkészült műholdképek között mozog; jövőbeli képkocka nem érhető el.</div></div>`:'';
         const exitRow=`<div class="pws-pro-sat-exit-row"><button type="button" class="pws-pro-inline-btn" onclick="pwsToggleSatellitePanel()">－ Műholdnézet bezárása</button></div>`;
-        return `<section class="pws-pro-panel pws-pro-sat-panel" data-gw-key="pws-pro-satellite">${head}<div class="pws-pro-controls pws-pro-sat-tabs">${tabs}</div>${zoomButtons}${image}${pwsRenderSatelliteInfraredGuide()}${pwsRenderSatelliteCloudLayerCard()}${transport}${exitRow}</section>`;
+        const fallbackNote = data?.fallbackNote ? `<div class="pws-pro-chart-empty">${gwEsc(data.fallbackNote)}</div>` : '';
+        return `<section class="pws-pro-panel pws-pro-sat-panel" data-gw-key="pws-pro-satellite">${head}<div class="pws-pro-controls pws-pro-sat-tabs">${tabs}</div>${zoomButtons}${fallbackNote}${image}${pwsRenderSatelliteInfraredGuide()}${pwsRenderSatelliteCloudLayerCard()}${transport}${exitRow}</section>`;
     }
 
     function renderPwsInyreg42Widget() {
@@ -5077,6 +5117,7 @@
         pwsCountyMeteoScheduleNextRefresh();
         pwsLoadMetar(false);
         if (document.visibilityState === 'visible') {
+            if (!pwsSatelliteState.lastFetchAt && !pwsSatelliteState.loading) pwsSatelliteState.product = pwsSatellitePreferredProduct();
             pwsLoadSatellite(pwsSatelliteState.product || 'InfraCloud', false);
             pwsLoadRadar(false);
             pwsRadarScheduleNextRefresh();
@@ -6713,3 +6754,4 @@
 </body>
 </html>
 <!-- KEPBEN_DEPLOY_REFRESH_20261130_02 -->
+<!-- KEPBEN_BOUNDARY_HRV_FOCUS_20261130 -->
