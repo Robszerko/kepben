@@ -375,7 +375,7 @@
     .pws-sky-scene-card > :not(.pws-sky-art) { position:relative; z-index:1; }
     .pws-sky-scene-card .pws-wg-card-head,.pws-sky-scene-card .pws-wg-val,.pws-sky-scene-card .pws-wg-unit,.pws-sky-scene-card .pws-wg-sub2 { color:#f8fafc; }
     .pws-sky-scene-card .pws-wg-sky-layers-mini { color:#f8fafc; }
-    .pws-sky-scene-card .pws-wg-sky-layers-mini span { background:rgba(12,28,49,.44);border-color:rgba(255,255,255,.22); }
+    .pws-sky-scene-card .pws-wg-sky-layers-mini>span { background:rgba(9,27,48,.56);border-color:rgba(255,255,255,.22); }
     .pws-sky-art-wrap { width:100%;height:58px;position:relative;overflow:hidden;margin:1px 0 3px; }
     .pws-sky-astro-line { margin-top:3px;color:rgba(239,246,255,.92);font-size:9.5px;font-weight:700;line-height:1.25;letter-spacing:.05px; }
     .pws-wg-card[data-gw-key="pws-card-temp"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-hum"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-dew"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-gust"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-precip"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-pres"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-uv"] .pws-wg-card-head,.pws-wg-card[data-gw-key="pws-card-rad"] .pws-wg-card-head { color:#20354d; }
@@ -432,10 +432,22 @@
 
     /* HŐÉRZET ÉS ÉGKÉP PILL */
     .pws-wg-temp-feels { margin-top: 4px; padding: 3px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.10); font-size: 11px; font-weight: 700; color: #1e293b; line-height: 1.25; max-width: 100%; font-variant-numeric: tabular-nums; }
-    .pws-wg-sky-layers-mini { margin-top:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:9px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums; }
-    .pws-wg-sky-layers-mini span { display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px;border:1px solid rgba(255,255,255,.22);border-radius:7px;background:rgba(12,28,49,.48); }
-    .pws-wg-sky-layers-mini small { font-size:8px;line-height:1.1;color:rgba(239,246,255,.82);font-weight:700; }
-    .pws-wg-sky-layers-mini strong { font-size:11px;line-height:1.1;color:#fff;font-weight:800; }
+    .pws-wg-sky-layers-head { margin:7px 1px 4px;display:flex;align-items:center;justify-content:space-between;gap:5px;color:rgba(240,248,255,.95);font-size:7px;font-weight:850;letter-spacing:.075em;line-height:1.2; }
+    .pws-wg-sky-layers-head small { color:rgba(226,240,251,.78);font-size:6.7px;font-weight:650;letter-spacing:0;text-align:right;white-space:nowrap; }
+    .pws-wg-sky-layers-mini { margin-top:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;font-size:9px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums; }
+    .pws-wg-sky-layers-mini>span { display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 3px auto;align-content:center;gap:3px;min-width:0;padding:5px 5px 4px;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(9,27,48,.56);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .2s ease,background .2s ease,box-shadow .2s ease; }
+    .pws-wg-sky-layers-mini>span>small { font-size:7px;line-height:1.1;color:rgba(239,246,255,.78);font-weight:850;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap; }
+    .pws-wg-sky-layers-mini>span>strong { font-size:10px;line-height:1.08;color:#fff;font-weight:850;white-space:nowrap;letter-spacing:-.12px; }
+    .pws-sky-layer-track { display:block;height:3px;border-radius:99px;background:rgba(231,242,252,.22);overflow:hidden; }
+    .pws-sky-layer-track>b { display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#78d6ed,#e4faff);box-shadow:0 0 6px rgba(125,211,252,.34); }
+    .pws-sky-layer-source { display:flex;align-items:center;gap:2px;min-height:8px;color:rgba(223,239,250,.76);font-size:6.2px;font-style:normal;font-weight:750;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .pws-wg-sky-layers-mini>span.is-model { border-color:rgba(190,205,255,.30); }
+    .pws-wg-sky-layers-mini>span.is-none { opacity:.62; }
+    .pws-wg-sky-layers-mini>span.is-changing { border-color:rgba(167,243,208,.95);background:rgba(10,66,67,.68);animation:pwsSkyLayerPulse 1.8s ease-out 1; }
+    .pws-wg-sky-layers-mini>span.is-recently-changed { box-shadow:inset 0 0 0 1px rgba(167,243,208,.18); }
+    .pws-sky-layer-change { margin-left:auto;color:#b8f5d6;font-size:5.8px;font-style:normal;font-weight:900;letter-spacing:.02em; }
+    .pws-wg-sky-layers-foot { margin-top:4px;color:rgba(226,240,251,.68);font-size:6.5px;font-weight:650;line-height:1.2;text-align:right; }
+    @keyframes pwsSkyLayerPulse { 0%{box-shadow:0 0 0 0 rgba(167,243,208,.0)} 35%{box-shadow:0 0 0 2px rgba(167,243,208,.38),0 0 12px rgba(125,211,252,.20)} 100%{box-shadow:inset 0 0 0 1px rgba(167,243,208,.18)} }
 
     /* KREATÍV GRAFIKUS TELEMETRIA SÁVOK (NAGYOBB, OLVASHATÓ BETŰK) */
     .pws-wg-extra-section { margin-top: 9px; background: rgba(255, 255, 255, 0.94); border: 1px solid #c9d7e6; border-radius: 14px; padding: 11px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03); }
@@ -1454,6 +1466,7 @@
         windPulsePending: false, lastWindObservationEpoch: null
     };
     let pwsMetarState = { data: null, loading: false, error: '', lastFetchAt: 0 };
+    let pwsCloudLayerTrackingState = { signatures:null, changedAt:{} };
     let pwsSatelliteState = { product: 'InfraCloud', data: null, loading: false, error: '', frameIndex: 0, playing: false, playTimer: null, lastFetchAt: 0, zoomMode: 'hungary', collapsed: false };
     let pwsRadarState = { data: null, loading: false, error: '', lastFetchAt: 0, frameIndex: 0, playing: false, playTimer: null, mapObserver: null, mapObservedTarget: null, inViewport: false, userPaused: false, analysis: null, analysisLoading: false, analysisError: '', lastAnalysisAt: 0, analysisFrameIndex: null, analysisRequestId: 0, pixelCache: new Map(), county: null, countyLoading: false, countyError: '', mapMode: 'precip', view: 'county', radarProduct: 'refl2D_pscappi', activeSource: 'hungaromet', pendingProduct: null, pendingRefresh: false, lastWallClockRefreshSlot: null };
     let pwsRadarLeafletPromise = null;
@@ -2022,7 +2035,7 @@
         const scene = `${isDay ? 'day' : 'night'}-${kind}`;
         const cloud = sky && sky.cloudCover !== null && sky.cloudCover !== undefined && Number.isFinite(Number(sky.cloudCover))
             ? Math.max(0, Math.min(100, Number(sky.cloudCover))) : null;
-        const layerValues = layers ? [layers.low, layers.mid, layers.high].map(v => Number.isFinite(Number(v)) ? Math.max(0,Math.min(100,Number(v))) : null).filter(v => v !== null) : [];
+        const layerValues = layers ? [layers.low, layers.mid, layers.high].map(v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Math.max(0,Math.min(100,Number(v))) : null).filter(v => v !== null) : [];
         const layerCloud = layerValues.length ? Math.max(...layerValues) : null;
         const cover = cloud !== null ? cloud : (layerCloud !== null ? Math.min(100, layerCloud * 0.88) : (['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind) ? 88 : 38));
         const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind);
@@ -4853,6 +4866,23 @@
                 source:'Nincs elérhető adat',sourceNote:'A hiányzó értéket nem tekintjük 0%-nak.'};
         });
     }
+    function pwsTrackCloudLayerChanges(rows){
+        const now=Date.now(),state=pwsCloudLayerTrackingState;
+        const previous=state.signatures;
+        const next={};
+        const tracked=(rows||[]).map(row=>{
+            const signature=[row.kind,row.display,row.source,row.sourceNote].join('|');
+            const hasPrevious=!!previous&&Object.prototype.hasOwnProperty.call(previous,row.key);
+            if(hasPrevious&&previous[row.key]!==signature)state.changedAt[row.key]=now;
+            next[row.key]=signature;
+            const changedAt=state.changedAt[row.key]||0,age=changedAt?now-changedAt:Infinity;
+            return {...row,changedPulse:age<2200,recentlyChanged:age<90000};
+        });
+        state.signatures=next;
+        Object.keys(state.changedAt).forEach(key=>{if(now-state.changedAt[key]>180000)delete state.changedAt[key];});
+        return tracked;
+    }
+
     function pwsRenderSatelliteCloudLayerCard(){
         const rows=pwsGetSatelliteCloudLayerRows();
         const available=rows.some(row=>row.kind!=='none');
@@ -5004,13 +5034,27 @@
         }
 
         const skyPctStr = (sky && sky.cloudCover !== null && sky.cloudCover !== undefined) ? `${Math.round(Number(sky.cloudCover))}%` : '—', skyTitleStr = sky ? sky.short : 'Adat betöltése…';
-        const layerPct = value => value !== null && value !== undefined && Number.isFinite(Number(value)) ? `${Math.round(Number(value))}%` : '—';
-        const cLowStr = layerPct(layers?.low), cMidStr = layerPct(layers?.mid), cHighStr = layerPct(layers?.high);
+        const skyLayerRows = pwsTrackCloudLayerChanges(pwsGetSatelliteCloudLayerRows());
+        const skyMetarObservation = pwsMetarState.data?.observation || null;
+        const skyMetarEpoch = skyMetarObservation ? pwsMetarEpoch(skyMetarObservation) : null;
+        const skyLayerTime = value => value ? new Date(value).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'}) : '';
+        const skyLayerMiniHtml = skyLayerRows.map(row=>{
+            const sourceLabel = row.kind==='metar'?'LHNY':row.kind==='model'?'MODELL':'NINCS ADAT';
+            const sourceTime = row.kind==='metar' && skyMetarEpoch!==null ? skyLayerTime(skyMetarEpoch*1000)
+                : row.kind==='model' ? skyLayerTime(nyirOmState.lastForecastFetchAt) : '';
+            const stateClass = row.kind==='none'?'is-none':row.kind==='model'?'is-model':'is-metar';
+            const changeClass = row.changedPulse?'is-changing':row.recentlyChanged?'is-recently-changed':'';
+            const title = [row.source,row.sourceNote,sourceTime?'Forrásidő: '+sourceTime:''].filter(Boolean).join(' · ');
+            return `<span class="pws-sky-layer-pill ${stateClass} ${changeClass}" title="${gwEsc(title)}"><small>${row.key==='low'?'ALACSONY':row.key==='mid'?'KÖZÉP':'MAGAS'}</small><strong>${gwEsc(row.display)}</strong><i class="pws-sky-layer-track"><b style="width:${row.bar}%"></b></i><em class="pws-sky-layer-source">${sourceLabel}${sourceTime?' · '+sourceTime:''}${row.recentlyChanged?'<b class="pws-sky-layer-change">VÁLTOZOTT</b>':''}</em></span>`;
+        }).join('');
+        const skyLayerRefreshMs = Math.max(pwsMetarState.lastFetchAt||0,nyirOmState.lastForecastFetchAt||0);
+        const skyLayerRefreshLabel = skyLayerRefreshMs ? 'Frissítve '+skyLayerTime(skyLayerRefreshMs) : 'Frissítésre vár';
+        const skyLayerSceneValues = Object.fromEntries(skyLayerRows.map(row=>[row.key,row.value]));
         // Az égkép grafika hibája soha ne akadályozhassa a teljes élő PWS-kártya kirajzolását.
         let skyVisual;
         try {
             const skyAstro = getNyirAstronomyData();
-            skyVisual = pwsWgSkyTileScene(sky, layers, skyAstro);
+            skyVisual = pwsWgSkyTileScene(sky, skyLayerSceneValues, skyAstro);
         } catch (skySceneError) {
             if (!window.__kepbenPwsSkySceneFallbackLogged) {
                 window.__kepbenPwsSkySceneFallbackLogged = true;
@@ -5073,7 +5117,7 @@
                         <div class="pws-sky-art-wrap" aria-hidden="true"></div>
                         <div class="pws-wg-val-row"><span class="pws-wg-unit">Felhő:</span><span class="pws-wg-val">${gwEsc(skyPctStr)}</span></div>
                         <div class="pws-wg-sub2">${gwEsc(skyTitleStr)}</div>
-                        <div class="pws-wg-sky-layers-mini"><span><small>Alacsony</small><strong>${gwEsc(cLowStr)}</strong></span><span><small>Közép</small><strong>${gwEsc(cMidStr)}</strong></span><span><small>Magas</small><strong>${gwEsc(cHighStr)}</strong></span></div>
+                        <div class="pws-wg-sky-layers-head"><span>FELHŐRÉTEGEK</span><small>${gwEsc(skyLayerRefreshLabel)} · 5/10 P</small></div><div class="pws-wg-sky-layers-mini">${skyLayerMiniHtml}</div><div class="pws-wg-sky-layers-foot">LHNY METAR · 5 perc &nbsp;|&nbsp; Open-Meteo · 10 perc</div>
                     </div>
 
                     <div class="pws-wg-card" data-gw-key="pws-card-hum" style="--pws-card-bg:${themes.hTheme.bg};--pws-card-border:${themes.hTheme.border};--pws-val-color:${themes.hTheme.val}">
