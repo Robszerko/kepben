@@ -558,9 +558,11 @@
     .pws-pro-sat-tabs { margin-bottom:8px; }
     .pws-pro-sat-zoom { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:-1px 0 8px; }
     .pws-pro-sat-zoom>span { color:#70849a; font:800 8px 'Space Mono',monospace; margin-right:3px; }
-    .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(230px,42vw,360px); min-height:230px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:radial-gradient(ellipse at center,#eef5fb,#dce7f1); isolation:isolate; }
-    .pws-pro-sat-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:contain; object-position:center; border-radius:0; opacity:1; transition:opacity .28s ease,transform .35s ease; backface-visibility:hidden; }
-    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.48); transform-origin:53% 52%; image-rendering:auto; }
+    .pws-pro-sat-image-wrap { position:relative; width:100%; height:clamp(270px,48vw,420px); min-height:270px; display:block; border-radius:11px; overflow:hidden; border:1px solid #cbd9e7; background:radial-gradient(ellipse at center,#eef5fb,#dce7f1); isolation:isolate; }
+    .pws-pro-sat-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:contain; object-position:center; border-radius:0; opacity:0; transition:opacity .08s linear,transform .35s ease; backface-visibility:hidden; pointer-events:none; will-change:opacity; }
+    .pws-pro-sat-image-wrap img.is-visible { opacity:1; }
+    .pws-pro-sat-image-wrap img.is-hidden { opacity:0; }
+    .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.88); transform-origin:53% 52%; image-rendering:auto; }
     .pws-pro-sat-region-tag { position:absolute; left:9px; top:9px; z-index:2; padding:5px 8px; border:1px solid rgba(255,255,255,.32); border-radius:7px; background:rgba(8,27,46,.76); color:#fff; font:800 8px 'Space Mono',monospace; letter-spacing:.3px; box-shadow:0 2px 8px rgba(3,18,32,.18); }
     .pws-pro-sat-time { position:absolute; right:10px; bottom:10px; z-index:2; border-radius:6px; padding:4px 7px; background:rgba(8,27,46,.84); color:#fff; font:700 8px 'Space Mono',monospace; }
     .pws-pro-sat-freshness { display:flex; align-items:center; gap:6px; margin-top:6px; padding:5px 8px; border-radius:7px; font:750 8px 'Space Mono',monospace; letter-spacing:.1px; }
@@ -575,8 +577,8 @@
       .pws-pro-metar-scene-wrap { grid-template-columns:minmax(0,1fr); gap:7px; }
       .pws-pro-metar-sky { max-height:150px; }
       .pws-pro-metar-scene-copy strong { font-size:14px; }
-      .pws-pro-sat-image-wrap { height:clamp(210px,68vw,300px); }
-      .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.16); transform-origin:52% 52%; }
+      .pws-pro-sat-image-wrap { height:clamp(240px,72vw,340px); }
+      .pws-pro-sat-image-wrap.is-hungary-zoom img { transform:scale(2.52); transform-origin:52% 52%; }
       .pws-pro-sat-zoom { align-items:flex-start; }
     }
     @media (max-width:420px) {
@@ -4643,26 +4645,75 @@
         const ageText=ageMin===null?'az adatkor nem számítható':ageMin<60?`${ageMin} perce készült`:ageMin<1440?`${Math.floor(ageMin/60)} óra ${ageMin%60} perce készült`:`${Math.floor(ageMin/1440)} napja készült`;
         return {freshness,ageText,stamp:frame?.timestamp?new Date(frame.timestamp).toLocaleString('hu-HU',{timeZone:'UTC'}):'—'};
     }
+    function pwsSatelliteSetLayerFrame(img, frame, opacity) {
+        if (!img || !frame || !frame.imageUrl) return;
+        const url = frame.imageUrl;
+        img.dataset.targetOpacity = String(Math.max(0, Math.min(1, opacity)));
+        const applyOpacity = () => { if (img.dataset.frameUrl === url) img.style.opacity = img.dataset.targetOpacity || '0'; };
+        if (img.dataset.frameUrl !== url) {
+            img.style.opacity = '0';
+            img.onload = applyOpacity;
+            img.onerror = () => { if (img.dataset.frameUrl === url) img.style.opacity = '0'; };
+            img.dataset.frameUrl = url;
+            img.src = url;
+        } else if (img.complete && img.naturalWidth > 0) {
+            applyOpacity();
+        } else {
+            img.onload = applyOpacity;
+            img.onerror = () => { if (img.dataset.frameUrl === url) img.style.opacity = '0'; };
+        }
+    }
+    function pwsSatelliteApplyBlend(position) {
+        const panel = document.querySelector('[data-gw-key="pws-pro-satellite"]');
+        const frames = pwsSatelliteState.data?.images || [];
+        if (!panel || !frames.length) return;
+        const pos = Math.max(0, Math.min(frames.length - 1, Number(position) || 0));
+        const lo = Math.floor(pos), hi = Math.min(frames.length - 1, lo + 1), mix = pos - lo;
+        const lowFrame = frames[lo], highFrame = frames[hi];
+        const layerA = panel.querySelector('#pws-pro-sat-image-a'), layerB = panel.querySelector('#pws-pro-sat-image-b');
+        if (!layerA || !layerB) return;
+        if (lo === hi || lowFrame.imageUrl === highFrame.imageUrl) {
+            const keep = layerA.dataset.frameUrl === lowFrame.imageUrl ? layerA : layerB.dataset.frameUrl === lowFrame.imageUrl ? layerB : layerA;
+            const other = keep === layerA ? layerB : layerA;
+            pwsSatelliteSetLayerFrame(keep, lowFrame, 1);
+            other.style.opacity = '0';
+            return;
+        }
+        const directCost = (layerA.dataset.frameUrl === lowFrame.imageUrl ? 0 : 1) + (layerB.dataset.frameUrl === highFrame.imageUrl ? 0 : 1);
+        const reverseCost = (layerB.dataset.frameUrl === lowFrame.imageUrl ? 0 : 1) + (layerA.dataset.frameUrl === highFrame.imageUrl ? 0 : 1);
+        const lowLayer = reverseCost < directCost ? layerB : layerA;
+        const highLayer = lowLayer === layerA ? layerB : layerA;
+        pwsSatelliteSetLayerFrame(lowLayer, lowFrame, 1 - mix);
+        pwsSatelliteSetLayerFrame(highLayer, highFrame, mix);
+    }
+    function pwsSatellitePositionMeta(position) {
+        const frames = pwsSatelliteState.data?.images || [];
+        if (!frames.length) return {stamp:'—',freshness:{label:'IDŐPONT NÉLKÜL',cls:'unknown'},ageText:'az adatkor nem számítható'};
+        const pos = Math.max(0, Math.min(frames.length - 1, Number(position) || 0));
+        const lo = Math.floor(pos), hi = Math.min(frames.length - 1, lo + 1), fraction = pos - lo;
+        const a = Date.parse(frames[lo]?.timestamp || ''), b = Date.parse(frames[hi]?.timestamp || '');
+        const frameMs = Number.isFinite(a) && Number.isFinite(b) ? a + (b - a) * fraction : a;
+        const ageMin = Number.isFinite(frameMs) ? Math.max(0, Math.round((Date.now() - frameMs) / 60000)) : null;
+        const freshness = ageMin === null ? {label:'IDŐPONT NÉLKÜL',cls:'unknown'} : ageMin <= 45 ? {label:'FRISS MŰHOLDKÉP',cls:'fresh'} : ageMin <= 90 ? {label:'KÉSLELTETETT',cls:'delayed'} : {label:'RÉGI KÉP',cls:'stale'};
+        const ageText = ageMin === null ? 'az adatkor nem számítható' : ageMin < 60 ? ageMin + ' perce készült' : ageMin < 1440 ? Math.floor(ageMin/60) + ' óra ' + (ageMin%60) + ' perce készült' : Math.floor(ageMin/1440) + ' napja készült';
+        const stamp = Number.isFinite(frameMs) ? new Date(frameMs).toLocaleString('hu-HU',{timeZone:'UTC'}) : '—';
+        return {stamp,freshness,ageText};
+    }
     function pwsUpdateSatelliteFrameDom(){
         const panel=document.querySelector('[data-gw-key="pws-pro-satellite"]');
         const imgs=pwsSatelliteState.data?.images||[];
         if(!panel||!imgs.length)return;
-        const idx=Math.min(pwsSatelliteState.frameIndex,imgs.length-1),frame=imgs[idx],meta=pwsSatelliteFrameMeta(frame);
-        const img=panel.querySelector('#pws-pro-sat-image');
-        if(img&&frame?.imageUrl&&img.dataset.frameUrl!==frame.imageUrl){
-            img.style.opacity='.55';
-            img.onload=()=>{img.style.opacity='1';};
-            img.onerror=()=>{img.style.opacity='1';};
-            img.src=frame.imageUrl;img.dataset.frameUrl=frame.imageUrl;
-        }
-        const time=panel.querySelector('#pws-pro-sat-time');if(time)time.textContent=`${meta.stamp} UTC`;
+        const idx=Math.min(pwsSatelliteState.frameIndex,imgs.length-1),meta=pwsSatellitePositionMeta(idx);
+        pwsSatelliteState.previewPosition = null;
+        pwsSatelliteApplyBlend(idx);
+        const time=panel.querySelector('#pws-pro-sat-time');if(time)time.textContent=meta.stamp+' UTC';
         const fresh=panel.querySelector('#pws-pro-sat-freshness');
-        if(fresh){fresh.className=`pws-pro-sat-freshness ${meta.freshness.cls}`;fresh.innerHTML=`<span></span>${meta.freshness.label} · ${meta.ageText}`;}
-        const counter=panel.querySelector('#pws-pro-sat-counter');if(counter)counter.textContent=`${idx+1} / ${imgs.length}`;
+        if(fresh){fresh.className='pws-pro-sat-freshness '+meta.freshness.cls;fresh.innerHTML='<span></span>'+meta.freshness.label+' · '+meta.ageText;}
+        const counter=panel.querySelector('#pws-pro-sat-counter');if(counter)counter.textContent=(idx+1)+' / '+imgs.length;
         const slider=panel.querySelector('#pws-pro-sat-slider');if(slider)slider.value=String(idx);
-        const selected=panel.querySelector('#pws-pro-sat-selected-time');if(selected)selected.textContent=`${meta.stamp} UTC · ${idx+1}/${imgs.length}`;
-        const start=panel.querySelector('#pws-pro-sat-start');if(start)start.textContent=imgs.length?`${pwsSatelliteFrameMeta(imgs[0]).stamp} UTC`:'—';
-        const end=panel.querySelector('#pws-pro-sat-end');if(end)end.textContent=imgs.length?`${pwsSatelliteFrameMeta(imgs[imgs.length-1]).stamp} UTC`:'—';
+        const selected=panel.querySelector('#pws-pro-sat-selected-time');if(selected)selected.textContent=meta.stamp+' UTC · '+(idx+1)+'/'+imgs.length;
+        const start=panel.querySelector('#pws-pro-sat-start');if(start)start.textContent=pwsSatelliteFrameMeta(imgs[0]).stamp+' UTC';
+        const end=panel.querySelector('#pws-pro-sat-end');if(end)end.textContent=pwsSatelliteFrameMeta(imgs[imgs.length-1]).stamp+' UTC';
         const prev=panel.querySelector('#pws-pro-sat-prev');if(prev)prev.disabled=idx<=0;
         const next=panel.querySelector('#pws-pro-sat-next');if(next)next.disabled=idx>=imgs.length-1;
         const latest=panel.querySelector('#pws-pro-sat-latest');if(latest)latest.disabled=idx>=imgs.length-1;
@@ -4672,16 +4723,31 @@
     function pwsToggleSatellitePanel(){pwsSatelliteState.collapsed=!pwsSatelliteState.collapsed;if(pwsSatelliteState.collapsed)pwsStopSatelliteAnimation();renderPwsInyreg42Widget();}
     function pwsSetSatelliteZoom(mode){pwsSatelliteState.zoomMode=mode==='europe'?'europe':'hungary';const panel=document.querySelector('[data-gw-key="pws-pro-satellite"]');const wrap=panel?.querySelector('.pws-pro-sat-image-wrap');if(wrap)wrap.classList.toggle('is-hungary-zoom',pwsSatelliteState.zoomMode==='hungary');panel?.querySelectorAll('[data-sat-zoom]').forEach(b=>b.classList.toggle('active',b.dataset.satZoom===pwsSatelliteState.zoomMode));}
     function pwsSatelliteSliderPreview(value){
-        const imgs=pwsSatelliteState.data?.images||[];if(!imgs.length)return;
-        const idx=Math.max(0,Math.min(imgs.length-1,Math.round(Number(value)||0)));
-        const panel=document.querySelector('[data-gw-key="pws-pro-satellite"]');
-        const selected=panel?.querySelector('#pws-pro-sat-selected-time');
-        if(selected)selected.textContent=`${pwsSatelliteFrameMeta(imgs[idx]).stamp} UTC · ${idx+1}/${imgs.length}`;
+        const frames=pwsSatelliteState.data?.images||[];if(!frames.length)return;
+        const position=Math.max(0,Math.min(frames.length-1,Number(value)||0));
+        pwsSatelliteState.previewPosition=position;
+        if(pwsSatelliteState.previewRafId)return;
+        pwsSatelliteState.previewRafId=requestAnimationFrame(()=>{
+            pwsSatelliteState.previewRafId=0;
+            const pos=pwsSatelliteState.previewPosition;
+            if(pos===null||pos===undefined)return;
+            pwsSatelliteApplyBlend(pos);
+            const panel=document.querySelector('[data-gw-key="pws-pro-satellite"]');if(!panel)return;
+            const meta=pwsSatellitePositionMeta(pos),fraction=pos-Math.floor(pos);
+            const positionLabel=(pos+1).toFixed(fraction>0.005?1:0);
+            const selected=panel.querySelector('#pws-pro-sat-selected-time');if(selected)selected.textContent=meta.stamp+' UTC · '+positionLabel+'/'+frames.length;
+            const time=panel.querySelector('#pws-pro-sat-time');if(time)time.textContent=meta.stamp+' UTC';
+            const fresh=panel.querySelector('#pws-pro-sat-freshness');
+            if(fresh){fresh.className='pws-pro-sat-freshness '+meta.freshness.cls;fresh.innerHTML='<span></span>'+meta.freshness.label+' · '+meta.ageText;}
+            const counter=panel.querySelector('#pws-pro-sat-counter');if(counter)counter.textContent=positionLabel+' / '+frames.length;
+        });
     }
     function pwsSatelliteSliderChange(value){
-        const imgs=pwsSatelliteState.data?.images||[];if(!imgs.length)return;
+        const frames=pwsSatelliteState.data?.images||[];if(!frames.length)return;
+        if(pwsSatelliteState.previewRafId){cancelAnimationFrame(pwsSatelliteState.previewRafId);pwsSatelliteState.previewRafId=0;}
         pwsStopSatelliteAnimation();
-        pwsSatelliteState.frameIndex=Math.max(0,Math.min(imgs.length-1,Math.round(Number(value)||0)));
+        pwsSatelliteState.previewPosition=null;
+        pwsSatelliteState.frameIndex=Math.max(0,Math.min(frames.length-1,Math.round(Number(value)||0)));
         pwsUpdateSatelliteFrameDom();
     }
     function pwsSatelliteShowLatest(){
@@ -6755,3 +6821,4 @@
 </html>
 <!-- KEPBEN_DEPLOY_REFRESH_20261130_02 -->
 <!-- KEPBEN_BOUNDARY_HRV_FOCUS_20261130 -->
+<!-- KEPBEN_SATELLITE_SMOOTH_ENGINE_20261130 -->
