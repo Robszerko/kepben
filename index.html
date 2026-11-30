@@ -4768,7 +4768,8 @@
         const windKm = metarNum(ob.wspd) ? Number(ob.wspd)*1.852 : null;
         const gustKm = metarNum(ob.wgst) ? Number(ob.wgst)*1.852 : null;
         const wxRaw = String(ob.wxString||'').toUpperCase();
-        const wxLabel = wxRaw ? (wxRaw.includes('TS')?'Zivatar':wxRaw.includes('SN')?'Havazás':wxRaw.includes('FZRA')?'Ónos eső':wxRaw.includes('RA')?'Eső':wxRaw.includes('DZ')?'Szitálás':wxRaw.includes('FG')?'Köd':wxRaw.includes('BR')?'Párásság':wxRaw.includes('HZ')?'Homályos levegő':wxRaw.includes('SH')?'Zápor':wxRaw) : null;
+        const wxSummary = pwsMetarWeatherSummary(ob);
+        const wxLabel = wxSummary?.label || (wxRaw ? (wxRaw.includes('TS')?'Zivatar':wxRaw.includes('SN')?'Havazás':wxRaw.includes('FZRA')?'Ónos eső':wxRaw.includes('SH')?'Zápor':wxRaw.includes('RA')?'Eső':wxRaw.includes('DZ')?'Szitálás':wxRaw.includes('FG')?'Köd':wxRaw.includes('BR')?'Párásság':wxRaw.includes('HZ')?'Homályos levegő':wxRaw) : null);
         const metarRows = [
             ['Hőmérséklet',metarNum(ob.temp)?`${Number(ob.temp).toFixed(1)} °C`:null],
             ['Harmatpont',metarNum(ob.dewp)?`${Number(ob.dewp).toFixed(1)} °C`:null],
