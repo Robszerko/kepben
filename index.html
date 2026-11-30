@@ -2832,6 +2832,7 @@
                         mid: hourlyLayer(cM1A, cM2A),
                         high: hourlyLayer(cH1A, cH2A)
                     };
+                    nyirOmState.currentLayersTime = times[curHourIdx] || null;
                 }
                 nyirOmState.lastForecastSlot = slot; nyirOmState.lastForecastFetchAt = Date.now();
             }
@@ -5187,6 +5188,14 @@
     }
     function pwsGetSatelliteCloudLayerRows(){
         const model=nyirOmState.currentLayers||{};
+        const fetchedAt=Number(nyirOmState.lastForecastFetchAt||0);
+        const modelAgeMinutes=fetchedAt>0?Math.max(0,(Date.now()-fetchedAt)/60000):null;
+        // A frissen lekért, de órás felbontású modellérték sem műholdas vagy helyszíni mérés.
+        // 25 percnél régebbi lekérésből nem mutatunk réteg%-ot élő adatként.
+        const modelFresh=modelAgeMinutes!==null&&modelAgeMinutes<=25;
+        const modelTime=String(nyirOmState.currentLayersTime||'');
+        const modelTimeLabel=modelTime?modelTime.replace('T',' '):'az időpont nem érhető el';
+        const modelAgeLabel=modelAgeMinutes===null?'lekérés ideje nem ismert':Math.round(modelAgeMinutes)+' perce lekérve';
         const ob=pwsMetarState.data?.observation||null;
         const epoch=ob?pwsMetarEpoch(ob):null;
         const ageMinutes=epoch===null?null:Math.max(0,Date.now()/60000-epoch/60);
@@ -5221,17 +5230,20 @@
             if(measured){
                 return {...row,value:measured.value,display:measured.range,bar:measured.value,kind:'metar',
                     source:'LHNY METAR · '+measured.cover,
-                    sourceNote:'Felhőalap: '+measured.baseKm.toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1})+' km · '+measured.oktas};
+                    sourceNote:'Felhőalap: '+measured.baseKm.toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1})+' km · '+measured.oktas+' · jelentés: '+(ob.obsTime||ob.reportTime||'időpont nélkül')};
             }
             const raw=model[row.key];
-            if(valid(raw)){
+            if(modelFresh&&valid(raw)){
                 const value=Math.max(0,Math.min(100,Number(raw)));
                 return {...row,value,display:Math.round(value)+'%',bar:value,kind:'model',
-                    source:'Open-Meteo · modellpótlás',
-                    sourceNote:metarFresh?'Ehhez a magassági sávhoz nincs külön jelentett LHNY-felhőcsoport.':'Nincs friss METAR-réteg; órás modellérték'};
+                    source:'Open-Meteo · órás modelladat',
+                    sourceNote:'Érvényesség: '+modelTimeLabel+' · '+modelAgeLabel+' · nem közvetlen műholdas mérés'};
             }
-            return {...row,value:null,display:'Nincs adat',bar:0,kind:'none',
-                source:'Nincs elérhető adat',sourceNote:'A hiányzó értéket nem tekintjük 0%-nak.'};
+            const staleNote=modelAgeMinutes!==null&&modelAgeMinutes>25
+                ?'A modellérték '+Math.round(modelAgeMinutes)+' perce nem frissült; a lejárt értéket nem mutatjuk 0%-ként.'
+                :'Ehhez a magassági sávhoz jelenleg nincs friss, használható modellérték vagy jelentett METAR-felhőcsoport.';
+            return {...row,value:null,display:'Nincs friss adat',bar:0,kind:'none',
+                source:metarFresh?'Nincs jelentett METAR-réteg':'Nincs elérhető adat',sourceNote:staleNote};
         });
     }
     function pwsTrackCloudLayerChanges(rows){
