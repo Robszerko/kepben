@@ -2039,7 +2039,6 @@
         const rawKind = sky?.kind || 'partly';
         const allowed = new Set(['clear','mostly_clear','partly','overcast','rain','rain_heavy','drizzle','snow','mix','fog','thunder']);
         const kind = allowed.has(rawKind) ? rawKind : 'partly';
-        const scene = `${isDay ? 'day' : 'night'}-${kind}`;
         const cloud = sky && sky.cloudCover !== null && sky.cloudCover !== undefined && sky.cloudCover !== '' && Number.isFinite(Number(sky.cloudCover))
             ? Math.max(0, Math.min(100, Number(sky.cloudCover))) : null;
         const layerNumber = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
@@ -2051,6 +2050,22 @@
         const layerCloud = layerObscuration.length ? Math.max(...layerObscuration) : null;
         const cover = cloud !== null ? Math.max(cloud,layerCloud===null?0:layerCloud)
             : (layerCloud !== null ? Math.min(100,layerCloud) : (['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind) ? 88 : 38));
+        // A fő százalék és a vizuális égkép ugyanazt a rétegekkel korrigált becslést használja.
+        // Ez nem új mérés: az elsődleges összfelhőzetet vetjük össze a külön rétegadatokkal.
+        const layerDominates = layerCloud !== null && (cloud === null || layerCloud > cloud + 12);
+        const sceneCoverLabel = cover >= 86 ? 'Borult égbolt'
+            : cover >= 66 ? 'Erősen felhős'
+            : cover >= 40 ? 'Változóan felhős'
+            : cover >= 18 ? 'Gyengén felhős' : 'Derült ég';
+        const specialWeather = ['rain','rain_heavy','drizzle','snow','mix','fog','thunder'].includes(kind);
+        const coverLabel = layerDominates && !specialWeather
+            ? sceneCoverLabel + ' · rétegadat alapján'
+            : (sky?.short || sceneCoverLabel);
+        const coverNote = layerCloud !== null
+            ? 'Becsült égborítottság: az elsődleges összfelhőzet és az alacsony/közép/magas felhőrétegek takaró hatásának összevetése. A rétegek külön is láthatók.'
+            : 'Az elsődleges időjárási forrás összfelhőzet-adata.';
+        const sceneKind = layerDominates && !specialWeather && cover >= 86 ? 'overcast' : kind;
+        const scene = `${isDay ? 'day' : 'night'}-${sceneKind}`;
         const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind);
         const cloudOpacity = Math.max(0.18, Math.min(0.94, 0.22 + cover / 100 * 0.68));
 
@@ -2138,14 +2153,15 @@
         else if (elevation < 1) palette = ['#273958','#5c5d78','#d18b70'];
         else if (elevation < 10) palette = ['#4d83aa','#a8a0a0','#f1c18e'];
         else palette = ['#4b9bd1','#8bc8e7','#dff0f2'];
-        if (kind === 'overcast' || kind === 'fog') palette = isDay ? ['#9aabb5','#7c909c','#c2ccd0'] : ['#34475b','#3b5062','#667985'];
+        if (kind === 'overcast' || kind === 'fog' || sceneKind === 'overcast') palette = isDay ? ['#9aabb5','#7c909c','#c2ccd0'] : ['#34475b','#3b5062','#667985'];
+        if (layerDominates && !specialWeather && cover >= 66 && cover < 86) palette = isDay ? ['#8498a5','#8296a2','#b4c1c7'] : ['#34475b','#3b5062','#667985'];
         if (['rain','rain_heavy','drizzle'].includes(kind)) palette = isDay ? ['#526c82','#40596d','#71808a'] : ['#1c2c42','#26394e','#405568'];
         if (kind === 'thunder') palette = isDay ? ['#334a62','#263a51','#5b6876'] : ['#101c31','#1a2b44','#34485d'];
         if (kind === 'snow') palette = isDay ? ['#a9cedf','#d1e4eb','#edf3f2'] : ['#293c53','#3e566b','#8294a2'];
         if (kind === 'mix') palette = isDay ? ['#71899a','#657c8d','#bdcbd0'] : ['#26384d','#33495f','#637583'];
         const shade = isDay ? .42 : .64;
         const style = `--pws-sky-background:linear-gradient(165deg,${palette[0]} 0%,${palette[1]} 53%,${palette[2]} 100%);--pws-sky-overlay:linear-gradient(180deg,rgba(5,18,34,.04) 0%,rgba(5,18,34,${(shade*.55).toFixed(2)}) 60%,rgba(5,18,34,${shade.toFixed(2)}) 100%)`;
-        return { scene, style, art: `<div class="pws-sky-art" aria-hidden="true">${starfield}${sunOrb}${moonOrb}${cloudMarkup}${precipMarkup}</div>` };
+        return { scene, style, cover, coverLabel, coverNote, art: `<div class="pws-sky-art" aria-hidden="true">${starfield}${sunOrb}${moonOrb}${cloudMarkup}${precipMarkup}</div>` };
     }
     function gwRenderAstronomy(today, moon) {
         const astro = getNyirAstronomyData();
@@ -5060,7 +5076,12 @@
             </div>`;
         }
 
-        const skyPctStr = (sky && sky.cloudCover !== null && sky.cloudCover !== undefined) ? `${Math.round(Number(sky.cloudCover))}%` : '—', skyTitleStr = sky ? sky.short : 'Adat betöltése…';
+        const skyVisualCover = skyVisual && skyVisual.cover !== null && skyVisual.cover !== undefined && Number.isFinite(Number(skyVisual.cover))
+            ? Math.max(0,Math.min(100,Number(skyVisual.cover)))
+            : (sky && sky.cloudCover !== null && sky.cloudCover !== undefined && Number.isFinite(Number(sky.cloudCover)) ? Number(sky.cloudCover) : null);
+        const skyPctStr = skyVisualCover !== null ? `${Math.round(skyVisualCover)}%` : '—';
+        const skyTitleStr = skyVisual?.coverLabel || (sky ? sky.short : 'Adat betöltése…');
+        const skyCoverNote = skyVisual?.coverNote || 'A becsült felhőborítottság jelenleg nem számítható.';
         const skyLayerRows = pwsTrackCloudLayerChanges(pwsGetSatelliteCloudLayerRows());
         const skyMetarObservation = pwsMetarState.data?.observation || null;
         const skyMetarEpoch = skyMetarObservation ? pwsMetarEpoch(skyMetarObservation) : null;
@@ -5142,7 +5163,7 @@
                         ${skyVisual.art}
                         <div class="pws-wg-card-head">${pwsSvgIcon('sky')} Égkép · Nyíregyháza</div>
                         <div class="pws-sky-art-wrap" aria-hidden="true"></div>
-                        <div class="pws-wg-val-row"><span class="pws-wg-unit">Felhő:</span><span class="pws-wg-val">${gwEsc(skyPctStr)}</span></div>
+                        <div class="pws-wg-val-row" title="${gwEsc(skyCoverNote)}"><span class="pws-wg-unit">Becsült felhő:</span><span class="pws-wg-val">${gwEsc(skyPctStr)}</span></div>
                         <div class="pws-wg-sub2">${gwEsc(skyTitleStr)}</div>
                         <div class="pws-wg-sky-layers-head"><span>FELHŐRÉTEGEK</span><small>${gwEsc(skyLayerRefreshLabel)} · 5/10 P</small></div><div class="pws-wg-sky-layers-mini">${skyLayerMiniHtml}</div><div class="pws-wg-sky-layers-foot">LHNY METAR · 5 perc &nbsp;|&nbsp; Open-Meteo · 10 perc</div>
                     </div>
