@@ -1175,7 +1175,7 @@
 .kb-space-foot{font-size:.64rem!important;line-height:1.55!important}
 .kb-space-loading,.kb-space-error{font-size:.72rem!important;line-height:1.55!important}
 .kb-space-flip-front{padding:48px 36px 10px 11px!important}
-.kb-space-flip .kb-space-flip-face>span:first-child{font-size:.72rem!important;line-height:1.35!important;color:#405b73!important}
+.kb-space-flip .kb-space-flip-front>span:not(.kb-space-mini-visual){font-size:.72rem!important;line-height:1.35!important;color:#405b73!important}
 .kb-space-flip .kb-space-flip-face>strong{font-size:1.12rem!important;line-height:1.18!important}
 .kb-space-flip .kb-space-flip-face>small{font-size:.64rem!important;line-height:1.4!important;color:#526b83!important}
 .kb-space-flip-back strong{font-size:.76rem!important}
@@ -1224,7 +1224,7 @@
  .kb-space-section-title{font-size:.84rem!important}
  .kb-space-section-tag{font-size:.58rem!important}
  .kb-space-flip-front{padding-top:47px!important}
- .kb-space-flip .kb-space-flip-face>span:first-child{font-size:.68rem!important}
+ .kb-space-flip .kb-space-flip-front>span:not(.kb-space-mini-visual){font-size:.68rem!important}
  .kb-space-flip .kb-space-flip-face>small{font-size:.62rem!important}
  .kb-space-flip-back span{font-size:.67rem!important}
  .kb-space-scene-values{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -5792,8 +5792,8 @@
         if(t.includes('napkitörés')||t.includes('röntgen'))kind='flare';
         else if(t.includes('proton')||t.includes('nagy energiájú részecske'))kind='particle';
         else if(t.includes('elektron'))kind='orbit';
-        else if(t.includes('rádió'))kind='radio';
         else if(t.includes('naprádió'))kind='sunradio';
+        else if(t.includes('rádió'))kind='radio';
         else if(t.includes('geomágneses')||t.includes('mágneses')||t.includes('kp'))kind='magnet';
         let art='';
         if(kind==='flare')art='<circle cx="30" cy="18" r="11" fill="#ffb84d"/><path d="M30 2V0M30 36v-3M14 18H9M51 18h-5M18 7l-4-4M46 31l-4-4M42 7l4-4M17 32l4-4" stroke="#e98b27" stroke-width="2.5" stroke-linecap="round"/><path d="M45 13l20-10-8 17 20 3-25 8 3-12z" fill="#ff9b43" opacity=".8"/><path d="M85 27h48M91 17h36M101 8h20" stroke="#e5a044" stroke-width="2.5" stroke-linecap="round"/>';
@@ -5811,9 +5811,11 @@
         return '<div class="kb-iss-orbit-scene"><svg viewBox="0 0 360 82" role="img" aria-label="A Nemzetközi Űrállomás Föld körüli pályájának stilizált ábrája"><defs><linearGradient id="kb-iss-earth-grad" x1="0" x2="1"><stop offset="0" stop-color="#0c5d91"/><stop offset="1" stop-color="#5ab7d7"/></linearGradient></defs><path d="M34 55Q175 -15 326 48" fill="none" stroke="#8b8acb" stroke-width="2.2" stroke-dasharray="5 5"/><path d="M34 61Q180 2 326 54" fill="none" stroke="#b4cbe0" stroke-width="1.2"/><circle cx="180" cy="65" r="25" fill="url(#kb-iss-earth-grad)"/><path d="M160 57l8-8 7 3 5 8-7 6-9-2zM186 43l9 5 2 8-7 5-6-7zM197 63l8-4 6 7-7 8-8-4z" fill="#74b98e"/><path d="M168 43Q180 35 193 42" fill="none" stroke="#e6f4ff" stroke-width="1.7"/><g transform="translate(282 31)" stroke="#294f75" stroke-width="1.5" stroke-linejoin="round"><path d="M-23 -7h14v14h-14zM9 -7h14v14H9z" fill="#64b1d6"/><path d="M-9 -4H9V4H-9z" fill="#d5eafa"/><path d="M0 -4V-13M-4 -13H4M0 4V12" fill="none"/></g><circle cx="282" cy="31" r="4" fill="#f0b64f"/></svg><div class="kb-iss-orbit-caption">ISS · FÖLD KÖRÜLI PÁLYA · SZEMLÉLTETŐ ÁBRA</div></div>';
     }
     function kbIssPassArc(maxElevation){
-        const el=Number.isFinite(Number(maxElevation))?Math.max(0,Math.min(90,Number(maxElevation))):0;
-        const peak=(48-el*.42).toFixed(1);
-        return '<svg class="kb-iss-pass-arc" viewBox="0 0 300 54" role="img" aria-label="A várható maximális magassági szög: '+Math.round(el)+' fok"><path d="M12 45Q150 '+peak+' 288 45" fill="none" stroke="#2386b8" stroke-width="3" stroke-linecap="round"/><path d="M12 45H288" stroke="#b9cad9" stroke-width="1.4"/><circle cx="150" cy="'+peak+'" r="4.5" fill="#f0a83c" stroke="#fff" stroke-width="1.6"/><text x="12" y="12">alacsonyabb</text><text x="288" y="12" text-anchor="end">magasabb átvonulás</text></svg>';
+        const raw=maxElevation===null||maxElevation===undefined||maxElevation===''?NaN:Number(maxElevation);
+        const el=Number.isFinite(raw)?Math.max(0,Math.min(90,raw)):null;
+        const peak=(48-(el===null?30:el)*.42).toFixed(1);
+        const label=el===null?'nincs adat':Math.round(el)+' fok';
+        return '<svg class="kb-iss-pass-arc" viewBox="0 0 300 54" role="img" aria-label="A várható maximális magassági szög: '+label+'"><path d="M12 45Q150 '+peak+' 288 45" fill="none" stroke="#2386b8" stroke-width="3" stroke-linecap="round"/><path d="M12 45H288" stroke="#b9cad9" stroke-width="1.4"/>'+(el===null?'':'<circle cx="150" cy="'+peak+'" r="4.5" fill="#f0a83c" stroke="#fff" stroke-width="1.6"/>')+'<text x="12" y="12">alacsonyabb</text><text x="288" y="12" text-anchor="end">magasabb átvonulás</text></svg>';
     }
     function kbSpaceWeatherGlyph(label){
         const t=String(label||'').toLowerCase();
