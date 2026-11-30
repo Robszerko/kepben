@@ -1136,20 +1136,26 @@
 @media(max-width:760px){.visitor-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.visitor-detail-grid{grid-template-columns:1fr 1fr;gap:6px}.visitor-detail-cell{padding:7px}.visitor-detail-cell strong{font-size:.64rem}.kb-space-flip-back{padding:10px!important}.kb-space-flip-back span{font-size:.64rem!important}}
 
-/* Sen SpaceTV-1: takarékosan betöltött, valódi ISS-állókép */
-.kb-iss-snapshot-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:150px;margin:0 0 8px;overflow:hidden;border:1px solid #cbd8e7;border-radius:13px;background:linear-gradient(145deg,#0c2946,#07182d 68%,#174967);isolation:isolate}
-.kb-iss-snapshot-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;background:#0b2037}
-.kb-iss-snapshot-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(145deg,#102d4a,#07182d 66%,#174967);color:#e8f3ff;text-align:center;font-size:.74rem;line-height:1.5}
-.kb-iss-snapshot-empty[hidden]{display:none!important}
-.kb-iss-snapshot-top{position:absolute;top:9px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
-.kb-iss-snapshot-brand{padding:5px 8px;border:1px solid rgba(255,255,255,.34);border-radius:7px;background:rgba(3,15,31,.62);color:#fff;font:800 .56rem/1.2 'Space Mono',monospace;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.kb-iss-snapshot-refresh{pointer-events:auto;padding:6px 9px;border:1px solid rgba(255,255,255,.6);border-radius:8px;background:rgba(4,14,27,.78);color:#fff;font:800 .59rem/1.2 'Inter',sans-serif;cursor:pointer;backdrop-filter:blur(5px)}
-.kb-iss-snapshot-refresh:hover{background:rgba(15,55,86,.94)}
-.kb-iss-snapshot-bottom{position:absolute;left:0;right:0;bottom:0;padding:17px 11px 8px;background:linear-gradient(0deg,rgba(3,12,26,.78),transparent);color:#fff;font:600 .56rem/1.35 'Inter',sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
-.kb-iss-snapshot-note{margin:0 1px 10px;color:#61758b;font-size:.59rem;line-height:1.45}.kb-iss-snapshot-actions{display:flex;align-items:center;gap:6px;pointer-events:auto}.kb-iss-snapshot-source{padding:6px 8px;border:1px solid rgba(255,255,255,.52);border-radius:8px;background:rgba(4,14,27,.72);color:#fff;text-decoration:none;font:750 .57rem/1.2 Inter,sans-serif;backdrop-filter:blur(5px)}.kb-iss-snapshot-source:hover{background:rgba(15,55,86,.94)}.kb-iss-snapshot-frame .kb-iss-snapshot-image[hidden]{display:none!important}
-@media(max-width:420px){.kb-iss-snapshot-frame{min-height:138px;border-radius:11px}.kb-iss-snapshot-brand{font-size:.51rem}.kb-iss-snapshot-refresh{font-size:.55rem;padding:5px 7px}}
-
-
+.kb-space-live-scene{margin:0 0 12px;padding:10px;border:1px solid #d4dfed;border-radius:14px;background:linear-gradient(145deg,#07172e 0%,#102b4b 52%,#15204a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden}
+.kb-space-scene-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c5defa;font:800 .53rem/1.3 'Space Mono',monospace;letter-spacing:.045em}
+.kb-space-scene-live{display:inline-flex;align-items:center;gap:5px;color:#9be7ce;white-space:nowrap;font-size:.5rem}
+.kb-space-scene-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.13)}
+.kb-space-scene-visual{margin:5px -5px 0;overflow:hidden}
+.kb-space-scene-svg{display:block;width:100%;height:auto;max-height:228px}
+.kb-space-scene-flow path{stroke-dasharray:8 12;animation:kbSpaceFlowDash var(--kb-space-flow-speed,5s) linear infinite}
+.kb-space-scene-particle{filter:drop-shadow(0 0 4px rgba(126,220,255,.9))}
+.kb-space-scene-label{font:800 12px 'Space Mono',monospace;letter-spacing:2px;fill:#d7eaff}
+.kb-space-scene-caption{font:600 9px Inter,sans-serif;fill:#9dbbe0}
+.kb-space-scene-magnetosphere.is-south path{stroke:#f6a0ad}
+.kb-space-scene-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:3px}
+.kb-space-scene-values>div{min-width:0;padding:7px 6px;border-radius:8px;border:1px solid rgba(164,198,242,.18);background:rgba(255,255,255,.055)}
+.kb-space-scene-values span{display:block;color:#a8c1df;font:650 .48rem/1.25 Inter,sans-serif}
+.kb-space-scene-values strong{display:block;margin-top:4px;color:#f2f8ff;font:800 .74rem/1.1 'Space Mono',monospace;overflow-wrap:anywhere}
+.kb-space-scene-values small{font-size:.46rem;color:#a9c5e5}
+.kb-space-scene-note{margin-top:8px;color:#9db5d4;font:550 .5rem/1.45 Inter,sans-serif}
+@keyframes kbSpaceFlowDash{to{stroke-dashoffset:-80}}
+@media(max-width:420px){.kb-space-live-scene{padding:8px;border-radius:11px}.kb-space-scene-top{font-size:.47rem}.kb-space-scene-values{grid-template-columns:repeat(2,minmax(0,1fr))}.kb-space-scene-values strong{font-size:.8rem}.kb-space-scene-svg{max-height:190px}}
+@media(prefers-reduced-motion:reduce){.kb-space-scene-flow path{animation:none!important}.kb-space-scene-particle{display:none!important}}
 </style>
 
 
@@ -5701,112 +5707,6 @@
         if(!button)return;const flipped=button.classList.toggle('is-flipped');button.setAttribute('aria-pressed',String(flipped));
     }
 
-    // Sen SpaceTV-1: a hivatalos galériából a legfrissebb letöltött ISS-állókép.
-    // Nem használ videót, YouTube-ot vagy új időzítőt. Csak akkor kér adatot, amikor a kártya láthatóvá válik.
-    let kbIssSnapshotData = null;
-    let kbIssSnapshotLastAttemptAt = 0;
-    let kbIssSnapshotLoadingPromise = null;
-    let kbIssSnapshotObserver = null;
-    let kbIssSnapshotError = '';
-    function kbIssSnapshotTime(){
-        return new Date().toLocaleTimeString('hu-HU',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit'});
-    }
-    function kbIssSnapshotAgeText(label){
-        const m=String(label||'').match(/^(\d+)\s+(seconds?|minutes?|hours?|days?|weeks?)\s+ago$/i);
-        if(!m)return '';
-        const n=Number(m[1]),u=m[2].toLowerCase();
-        if(u.startsWith('second'))return `kb. ${n} másodperce`;
-        if(u.startsWith('minute'))return `kb. ${n} perce`;
-        if(u.startsWith('hour'))return `kb. ${n} órája`;
-        if(u.startsWith('day'))return `kb. ${n} napja`;
-        return `kb. ${n} hete`;
-    }
-    function kbIssSnapshotMarkup(){
-        const data=kbIssSnapshotData;
-        const imageUrl=data&&data.imageUrl?String(data.imageUrl):'';
-        const title=data&&data.title?String(data.title):'';
-        const ageText=kbIssSnapshotAgeText(data?.publishedLabel);
-        const status=data?(ageText?`Sen-közzététel: ${ageText}`:'A Sen legfrissebb elérhető galériafelvétele'):(kbIssSnapshotLoadingPromise?'A Sen ISS-felvételének lekérése…':(kbIssSnapshotError||'A legfrissebb Sen-felvétel lekérése a kártya megjelenésekor indul.'));
-        return `<div class="kb-iss-snapshot-frame" data-gw-key="kb-iss-snapshot-frame">
-            <img id="kb-iss-snapshot-image" class="kb-iss-snapshot-image" ${imageUrl?`src="${gwEsc(imageUrl)}"`:''} alt="A Sen SpaceTV-1 által legutóbb közzétett ISS-felvétel" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${imageUrl?'':'hidden'} onload="kbIssSnapshotImageLoaded(this)" onerror="kbIssSnapshotImageError(this)">
-            <div id="kb-iss-snapshot-empty" class="kb-iss-snapshot-empty" ${imageUrl?'hidden':''}>${gwEsc(status)}</div>
-            <div class="kb-iss-snapshot-top"><span class="kb-iss-snapshot-brand">SEN · SPACETV-1</span><span class="kb-iss-snapshot-actions"><a class="kb-iss-snapshot-source" id="kb-iss-snapshot-source" href="${gwEsc(data?.sourceUrl||'https://www.sen.com/tag/still')}" target="_blank" rel="noopener noreferrer">Forrás ↗</a><button type="button" class="kb-iss-snapshot-refresh" id="kb-iss-snapshot-refresh" onclick="kbRefreshIssSnapshot(true)">↻ Kép frissítése</button></span></div>
-            <div class="kb-iss-snapshot-bottom" id="kb-iss-snapshot-status">${gwEsc(title?title.slice(0,150):status)}</div>
-        </div><div class="kb-iss-snapshot-note">Valódi, a Sen SpaceTV-1 ISS-kamerarendszeréből letöltött állókép. Nem élő videóképkocka: új kép akkor jelenik meg, amikor a Sen új felvételt tesz közzé. A képtár 5 percenként ellenőrizhető, a gombbal kézzel is frissíthető.</div>`;
-    }
-    function kbIssSnapshotImageLoaded(img){
-        if(!img)return;
-        img.hidden=false;img.style.display='block';
-        const empty=document.getElementById('kb-iss-snapshot-empty');if(empty)empty.hidden=true;
-        const status=document.getElementById('kb-iss-snapshot-status');
-        if(status&&kbIssSnapshotData){
-            const age=kbIssSnapshotAgeText(kbIssSnapshotData.publishedLabel);
-            status.textContent=(kbIssSnapshotData.title||'Sen SpaceTV-1 · ISS-felvétel').slice(0,150)+(age?' · '+age:'');
-        }
-    }
-    function kbIssSnapshotImageError(img){
-        if(!img)return;
-        img.hidden=true;img.style.display='none';
-        const empty=document.getElementById('kb-iss-snapshot-empty');
-        if(empty){empty.hidden=false;empty.textContent='A Sen képfájlja most nem tölthető be. A hivatalos galéria a Forrás hivatkozással megnyitható.';}
-        const status=document.getElementById('kb-iss-snapshot-status');if(status)status.textContent='A kép betöltése nem sikerült';
-    }
-    async function kbRefreshIssSnapshot(force=true){
-        if(kbIssSnapshotLoadingPromise)return kbIssSnapshotLoadingPromise;
-        const now=Date.now();
-        if(!force&&kbIssSnapshotData&&now-kbIssSnapshotLastAttemptAt<5*60000)return kbIssSnapshotData;
-        kbIssSnapshotLastAttemptAt=now;kbIssSnapshotError='';
-        const status=document.getElementById('kb-iss-snapshot-status');
-        const empty=document.getElementById('kb-iss-snapshot-empty');
-        const button=document.getElementById('kb-iss-snapshot-refresh');
-        if(status)status.textContent='A Sen legfrissebb felvételének keresése…';
-        if(button){button.disabled=true;button.textContent='Betöltés…';}
-        if(empty&&!kbIssSnapshotData){empty.hidden=false;empty.textContent='A Sen legfrissebb ISS-felvételének lekérése…';}
-        const endpoint=`${KEPBEN_WEATHER_PROXY_URL}/api/iss-sen-latest${force?'?refresh=1':''}`;
-        kbIssSnapshotLoadingPromise=(async()=>{
-            try{
-                const response=await fetch(endpoint,{cache:force?'no-store':'default'});
-                const data=await response.json();
-                if(!response.ok||!data?.success||!data.imageUrl)throw new Error(data?.error||`A Sen képtára nem adott képet (HTTP ${response.status}).`);
-                const imageUrl=String(data.imageUrl);
-                if(!/^https:\/\//i.test(imageUrl))throw new Error('A Sen képtára érvénytelen kép-URL-t adott.');
-                kbIssSnapshotData=data;kbIssSnapshotError='';
-                const img=document.getElementById('kb-iss-snapshot-image');
-                if(img){img.hidden=false;img.style.display='block';img.src=imageUrl;}
-                const source=document.getElementById('kb-iss-snapshot-source');if(source)source.href=data.sourceUrl||data.galleryUrl||'https://www.sen.com/tag/still';
-                if(status){const age=kbIssSnapshotAgeText(data.publishedLabel);status.textContent=(String(data.title||'Sen SpaceTV-1 · ISS-felvétel').slice(0,150))+(age?' · '+age:'');}
-                if(empty)empty.hidden=true;
-                return data;
-            }catch(error){
-                kbIssSnapshotError=error?.message||'A Sen legfrissebb ISS-felvétele most nem érhető el.';
-                if(!kbIssSnapshotData&&empty){empty.hidden=false;empty.textContent=kbIssSnapshotError;}
-                if(status)status.textContent=kbIssSnapshotData?'Az új kép most nem érhető el · az előző felvétel maradt':'A Sen képforrása jelenleg nem érhető el';
-                return null;
-            }finally{
-                if(button){button.disabled=false;button.textContent='↻ Kép frissítése';}
-                kbIssSnapshotLoadingPromise=null;
-            }
-        })();
-        return kbIssSnapshotLoadingPromise;
-    }
-    function kbInitIssSnapshot(){
-        const frame=document.querySelector('[data-gw-key="kb-iss-snapshot-frame"]');
-        if(!frame||kbIssSnapshotLoadingPromise)return;
-        if(kbIssSnapshotObserver){try{kbIssSnapshotObserver.disconnect();}catch(e){}kbIssSnapshotObserver=null;}
-        if(kbIssSnapshotLastAttemptAt&&Date.now()-kbIssSnapshotLastAttemptAt<5*60000)return;
-        if('IntersectionObserver' in window){
-            kbIssSnapshotObserver=new IntersectionObserver(entries=>{
-                if(entries.some(entry=>entry.isIntersecting)){
-                    try{kbIssSnapshotObserver?.disconnect();}catch(e){}kbIssSnapshotObserver=null;
-                    kbRefreshIssSnapshot(false);
-                }
-            },{root:null,rootMargin:'180px 0px',threshold:0.01});
-            kbIssSnapshotObserver.observe(frame);
-        }else{
-            kbRefreshIssSnapshot(false);
-        }
-    }
-
     function kbSpaceFlipCard(frontHtml,help,title){
         const label=String(title||'Űridőjárási adat').replace(/\s+/g,' ').trim();
         const helpText=String(help||'Az adat a legfrissebb elérhető mérésből származik.').replace(/\s+/g,' ').trim();
@@ -5832,6 +5732,86 @@
         if(key.includes('nyomása'))return 'A napszél Földre gyakorolt dinamikus nyomása. Gyakran 1–3 nPa. Hirtelen kiugrás összenyomhatja a Föld mágneses védőburkát.';
         return 'Ez egy élő űridőjárási mérés. A forrás időbélyegét is figyeld: a mérés frissessége legalább olyan fontos, mint maga a szám.';
     }
+    function kbSpaceLiveGraphic(solar) {
+        const wind = solar?.solarWind || {};
+        const num = value => value === null || value === undefined || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
+        const speed = num(wind.speed), density = num(wind.density), bz = num(wind.bz);
+        const pressure = num(wind.dynamicPressure), kp = num(solar?.kp?.value);
+        const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
+        const duration = speed === null ? 5.2 : clamp(6.6 - (speed - 300) / 260, 2.0, 7.2);
+        const compression = pressure === null ? .42 : clamp((pressure - .25) / 5.0, 0, 1);
+        const nose = (390 + compression * 35).toFixed(1);
+        const south = bz !== null && bz < -2;
+        const motionAllowed = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const age = pwsSpaceAge(wind.plasmaTime || wind.speedTime || solar?.fetchedAt);
+        const fmt = (value,digits=1) => value === null ? '—' : value.toLocaleString('hu-HU',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+        const particle = (path,delay,color,radius) => motionAllowed
+            ? `<circle r="${radius}" fill="${color}" class="kb-space-scene-particle"><animateMotion dur="${duration.toFixed(2)}s" begin="-${delay.toFixed(2)}s" repeatCount="indefinite"><mpath href="#${path}"/></animateMotion></circle>`
+            : '';
+        const bzText = bz === null ? 'Bz: nincs adat' : `Bz ${fmt(bz,1)} nT · ${south?'déli irány':'északias irány'}`;
+        const kpText = kp === null ? 'Kp —' : `Kp ${fmt(kp,1)} / 9`;
+        const svg = `
+          <svg class="kb-space-scene-svg" viewBox="0 0 640 252" role="img" aria-label="A Napból kiáramló, NOAA napszél-adatokkal vezérelt részecskeáramlás és a Föld mágneses védőburka">
+            <defs>
+              <radialGradient id="kb-space-sun-gradient"><stop offset="0" stop-color="#fff9c8"/><stop offset=".48" stop-color="#ffd45c"/><stop offset="1" stop-color="#ef781d"/></radialGradient>
+              <radialGradient id="kb-space-earth-gradient" cx="30%" cy="28%"><stop offset="0" stop-color="#83d8ff"/><stop offset=".52" stop-color="#2779b9"/><stop offset="1" stop-color="#102d61"/></radialGradient>
+              <linearGradient id="kb-space-flow-gradient" x1="0" x2="1"><stop offset="0" stop-color="#ffd36b" stop-opacity=".15"/><stop offset=".52" stop-color="#79dbff" stop-opacity=".95"/><stop offset="1" stop-color="#a8a2ff" stop-opacity=".22"/></linearGradient>
+              <filter id="kb-space-sun-glow"><feGaussianBlur stdDeviation="9"/></filter>
+              <filter id="kb-space-earth-glow"><feGaussianBlur stdDeviation="8"/></filter>
+              <clipPath id="kb-space-earth-clip"><circle cx="527" cy="126" r="27"/></clipPath>
+            </defs>
+            <g opacity=".42" fill="#d9eaff">
+              <circle cx="154" cy="31" r="1.1"/><circle cx="235" cy="207" r="1.3"/><circle cx="300" cy="42" r=".9"/><circle cx="345" cy="218" r="1"/><circle cx="575" cy="40" r="1.2"/><circle cx="605" cy="204" r=".9"/><circle cx="30" cy="203" r="1"/><circle cx="265" cy="119" r=".8"/>
+            </g>
+            <g class="kb-space-scene-sun">
+              <circle cx="70" cy="126" r="46" fill="#ffb83d" opacity=".22" filter="url(#kb-space-sun-glow)"/>
+              <g stroke="#ffc85b" stroke-width="2.4" stroke-linecap="round" opacity=".9">
+                <path d="M70 66V57M70 195V186M10 126H2M138 126H129M28 84L21 77M119 175L112 168M28 168L21 175M119 77L112 84"/>
+              </g>
+              <circle cx="70" cy="126" r="34" fill="url(#kb-space-sun-gradient)" stroke="#ffdf91" stroke-width="1.4"/>
+              <path d="M48 119c9-13 25-18 40-9M48 138c12 8 26 8 41-2" fill="none" stroke="#fff1a7" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            </g>
+            <g class="kb-space-scene-flow">
+              <path id="kb-space-flow-main" d="M112 109 C 206 86 284 92 ${nose} 126" fill="none" stroke="url(#kb-space-flow-gradient)" stroke-width="2.4" stroke-linecap="round"/>
+              <path id="kb-space-flow-upper" d="M112 91 C 210 45 310 65 ${Number(nose)+10} 104" fill="none" stroke="#71c8f5" stroke-opacity=".62" stroke-width="1.35" stroke-dasharray="7 9"/>
+              <path id="kb-space-flow-lower" d="M112 160 C 210 207 310 187 ${Number(nose)+10} 148" fill="none" stroke="#a9a0ff" stroke-opacity=".55" stroke-width="1.35" stroke-dasharray="7 9"/>
+              <path d="M112 109 C 206 86 284 92 ${nose} 126 M112 91 C 210 45 310 65 ${Number(nose)+10} 104 M112 160 C 210 207 310 187 ${Number(nose)+10} 148" fill="none" stroke-dasharray="9 13" stroke-width="2" stroke="#d7f3ff" opacity=".62"/>
+              ${particle('kb-space-flow-main',.3,'#fff0a5',3.2)}
+              ${particle('kb-space-flow-main',1.8,'#7ee4ff',2.4)}
+              ${particle('kb-space-flow-upper',.9,'#a4e7ff',2.1)}
+              ${particle('kb-space-flow-lower',2.5,'#c7baff',2.3)}
+            </g>
+            <g class="kb-space-scene-magnetosphere ${south?'is-south':'is-north'}">
+              <path d="M527 67 C 474 65 ${Number(nose)+35} 83 ${nose} 126 C ${Number(nose)+35} 169 474 187 527 185 C 590 184 621 154 630 126 C 621 98 590 68 527 67Z" fill="#43b9e8" fill-opacity=".08" stroke="#56c6f2" stroke-width="1.7" stroke-opacity=".8"/>
+              <path d="M527 79 C 481 80 ${Number(nose)+52} 97 ${Number(nose)+12} 126 C ${Number(nose)+52} 155 481 172 527 173" fill="none" stroke="#a5a2ff" stroke-width="1.5" stroke-opacity=".9"/>
+              <path d="M527 91 C 493 91 ${Number(nose)+68} 105 ${Number(nose)+34} 126 C ${Number(nose)+68} 147 493 161 527 161" fill="none" stroke="#86d8ff" stroke-width="1.2" stroke-opacity=".76"/>
+              <path d="M527 67 C 580 25 630 43 635 77 M527 185 C 580 227 630 209 635 175" fill="none" stroke="#8f8bff" stroke-width="1.3" stroke-opacity=".6"/>
+              <path d="M${nose} 126 L${Number(nose)-14} 126" stroke="#fff0a6" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <circle cx="527" cy="126" r="38" fill="#4a9dff" opacity=".17" filter="url(#kb-space-earth-glow)"/>
+            <g clip-path="url(#kb-space-earth-clip)">
+              <circle cx="527" cy="126" r="27" fill="url(#kb-space-earth-gradient)"/>
+              <path d="M506 105l7-8 9 2 3 8-7 6-7-3ZM535 112l8-6 10 5 1 11-8 5-6-5ZM511 135l10-7 9 4 2 11-8 8-10-4ZM540 143l8-8 9 4-2 12-10 5Z" fill="#64c68b" opacity=".87"/>
+              <path d="M500 126H554M527 99V153" stroke="#c0e8ff" stroke-opacity=".14"/>
+            </g>
+            <circle cx="527" cy="126" r="27" fill="none" stroke="#bce9ff" stroke-opacity=".92" stroke-width="1.2"/>
+            <text x="70" y="221" text-anchor="middle" class="kb-space-scene-label">NAP</text>
+            <text x="527" y="221" text-anchor="middle" class="kb-space-scene-label">FÖLD</text>
+            <text x="320" y="235" text-anchor="middle" class="kb-space-scene-caption">A napszél a Föld mágneses védőburkával találkozik</text>
+          </svg>`;
+        return `<div class="kb-space-live-scene">
+          <div class="kb-space-scene-top"><span>NAP → FÖLD · ÉLŐ ADATVEZÉRELT GRAFIKA</span><span class="kb-space-scene-live"><i></i> NOAA · ${gwEsc(age)}</span></div>
+          <div class="kb-space-scene-visual" style="--kb-space-flow-speed:${duration.toFixed(2)}s">${svg}</div>
+          <div class="kb-space-scene-values">
+            <div><span>Napszél</span><strong>${fmt(speed,0)} <small>km/s</small></strong></div>
+            <div><span>Sűrűség</span><strong>${fmt(density,1)} <small>/cm³</small></strong></div>
+            <div><span>Mágneses tér · Bz</span><strong>${bz===null?'—':fmt(bz,1)} <small>nT</small></strong></div>
+            <div><span>Geomágneses aktivitás</span><strong>${kp===null?'—':fmt(kp,1)} <small>/ 9</small></strong></div>
+          </div>
+          <div class="kb-space-scene-note">${gwEsc(bzText)} · ${gwEsc(kpText)} · A részecskeáramlás sebességét a NOAA napszélmérése, a burok alakját a dinamikus nyomás szemléltető modellje vezérli.</div>
+        </div>`;
+    }
+
     function kbSpaceScaleHelp(prefix){
         if(prefix==='G')return 'G1: enyhe, G2: közepes, G3: erős, G4: nagyon erős, G5: szélsőséges geomágneses vihar. A műholdakra, rádióra, navigációra és a sarki fényre is hatással lehet.';
         if(prefix==='R')return 'Az R-skála a napkitörések miatti rövidhullámú rádiózavart jelöli. R1: gyenge, R2: közepes, R3: erős, R4: nagyon erős, R5: szélsőséges rádiókimaradás a napos oldalon.';
@@ -5891,7 +5871,7 @@
         const auroraHtml=auroraValue===null?'':`<div class="kb-aurora-strip"><div><div class="kb-space-section-title">🌌 Sarki fény esélye Nyíregyháza környékén</div><div class="kb-space-subtitle">${gwEsc(aurora.forecastTime||'NOAA előrejelzés')}</div></div><strong>${Math.round(auroraValue)}%</strong></div>`;
         const alertRows=Array.isArray(solar?.alerts)?solar.alerts:null;
         const alertsHtml=alertRows===null?'':`<div class="kb-space-alert-section"><div class="kb-space-section-head"><span class="kb-space-section-title">⚠️ Legutóbbi naptevékenységi jelzések</span><span class="kb-space-section-tag">NOAA</span></div>${alertRows.length?`<div class="kb-space-alert-list">${alertRows.map(a=>`<div class="kb-space-alert"><div class="kb-space-alert-top"><strong>${gwEsc(a.title||a.category||'NOAA-jelzés')}</strong><span>${gwEsc(a.severity||'JELZÉS')}</span></div><p>${gwEsc(a.summary||'')}</p><small>${gwEsc(a.time?pwsSpaceDate(a.time):'Időpont nélkül')}${a.code?' · '+gwEsc(a.code):''}</small></div>`).join('')}</div>`:`<div class="kb-space-no-alert">Az elmúlt 24 órában nem érkezett új NOAA-figyelmeztetés.</div>`}</div>`;
-        const windHtml=windMetrics||activityTiles||sparkHtml?`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">☀️ A Napból érkező részecskék és mágneses tér</span><span class="kb-space-section-tag">NOAA · 1 PERCES MÉRÉSEK</span></div><div class="kb-space-metrics">${windMetrics}</div>${sparkHtml}<div class="kb-space-section-head" style="margin-top:13px"><span class="kb-space-section-title">A Nap aktivitása és földi hatásai</span></div><div class="kb-space-activity">${activityTiles}</div>${auroraHtml}<div class="kb-space-section-time">Napszél mérése: ${gwEsc(windTime?pwsSpaceDate(windTime):'—')} · ${gwEsc(windAge===null?'':windAge<1?'most':`${windAge} perce`)}${wind.magTime?` · Mágneses tér: ${gwEsc(pwsSpaceAge(wind.magTime))}`:''}</div>${alertsHtml}</div>`:`<div class="kb-space-loading">Űridőjárási mérések betöltése…</div>`;
+        const windHtml=windMetrics||activityTiles||sparkHtml?`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">☀️ A Napból érkező részecskék és mágneses tér</span><span class="kb-space-section-tag">NOAA · ÉLŐ ADATOK</span></div>${kbSpaceLiveGraphic(solar)}<div class="kb-space-metrics">${windMetrics}</div>${sparkHtml}<div class="kb-space-section-head" style="margin-top:13px"><span class="kb-space-section-title">A Nap aktivitása és földi hatásai</span></div><div class="kb-space-activity">${activityTiles}</div>${auroraHtml}<div class="kb-space-section-time">Napszél mérése: ${gwEsc(windTime?pwsSpaceDate(windTime):'—')} · ${gwEsc(windAge===null?'':windAge<1?'most':`${windAge} perce`)}${wind.magTime?` · Mágneses tér: ${gwEsc(pwsSpaceAge(wind.magTime))}`:''}</div>${alertsHtml}</div>`:`<div class="kb-space-loading">Űridőjárási mérések betöltése…</div>`;
         let issHtml='';
         if (iss) {
             const lat=asNum(iss.latitude), lon=asNum(iss.longitude), alt=asNum(iss.altitude), vel=asNum(iss.velocity), footprint=asNum(iss.footprint);
@@ -5931,14 +5911,13 @@
             const passesHtml=`<div class="kb-iss-passes"><div class="kb-iss-passes-head"><span class="kb-iss-passes-title">🌠 Mikor halad el Nyíregyháza felett?</span><span class="kb-space-section-tag">PÁLYAELŐREJELZÉS</span></div>${upcoming.length?upcoming.map(p=>{const maxEl=asNum(p.culminate?.degrees), width=maxEl!==null?Math.max(2,Math.min(100,maxEl/90*100)):0;const peakDir=p.culminate?.direction||'—';return `<div class="kb-iss-pass"><div class="kb-iss-pass-date">${gwEsc(pwsSpaceDateTime(p.culminate?.time))}</div><div class="kb-iss-pass-main"><strong>${maxEl!==null?fmt(maxEl,0)+'°':'—'} legmagasabb pont</strong><span>${gwEsc(peakDir)} · ${asNum(p.culminate?.azimuth)!==null?fmt(p.culminate.azimuth,0)+'°':''}</span></div><div class="kb-iss-pass-track"><i style="width:${width.toFixed(1)}%"></i></div><div class="kb-iss-pass-times"><span>Feltűnik: ${gwEsc(pwsSpaceDate(p.rise?.time))} · ${gwEsc(p.rise?.direction||'')}</span><span>Eltűnik: ${gwEsc(pwsSpaceDate(p.set?.time))} · ${gwEsc(p.set?.direction||'')}</span><span>${gwEsc(p.length_mins||'')}</span></div></div>`}).join(''):(spaceWeatherState.passesLoading?'<div class="kb-iss-pass-empty">A következő átvonulásokat számolom…</div>':`<div class="kb-iss-pass-empty">${gwEsc(spaceWeatherState.passesError||'Most nincs megjeleníthető előrejelzett átvonulás.')}</div>`)}<div class="kb-iss-subpoint-foot">Az időpontok előrejelzések a friss pályaelemek alapján; a tényleges láthatóságot felhőzet és a Nap állása is befolyásolja. Számítás frissítve: ${gwEsc(spaceWeatherState.passes?.computedAt?pwsSpaceDateTime(spaceWeatherState.passes.computedAt):'—')}.</div></div>`;
             const pointInfoHtml=`<div class="kb-iss-subpoint-place">${gwEsc(place)} · ${gwEsc(pointCoords)}</div><div class="kb-iss-subpoint-status">Az ISS pozíciójának időpontja szerinti ${gwEsc(pointTimeLabel)}: <strong>${gwEsc(pointLocalTime)}</strong>${mapPointUrl?` · <a href="${gwEsc(mapPointUrl)}" target="_blank" rel="noopener noreferrer">Pontos földpont megnyitása térképen ↗</a>`:''}${groundLoc?.locationAttribution?` · ${gwEsc(groundLoc.locationAttribution)}`:''}</div>`;
             const weatherHtml=surfaceItems?`<div class="kb-iss-subpoint"><div class="kb-iss-subpoint-title">🌍 IDŐJÁRÁS AZ ISS ALATTI FÖLDPONTON</div>${pointInfoHtml}${surface?.summary?`<div class="kb-space-subtitle">${gwEsc(surface.summary)}</div>`:''}<div class="kb-iss-subpoint-grid">${surfaceItems}</div><div class="kb-iss-subpoint-status">Felszíni modelladat időpontja · ${gwEsc(surface.time?pwsSpaceDateTime(surface.time):'friss adat')}</div><div class="kb-iss-subpoint-foot">A koordináta a tényleges földpont. A közelben jelölt település/terület a térképadatbázis legközelebbi megfelelő objektuma; a távolság légvonalban értendő. Az időjárás modelladat, nem helyszíni mérés.</div></div>`:`<div class="kb-iss-subpoint"><div class="kb-iss-subpoint-title">🌍 IDŐJÁRÁS AZ ISS ALATTI FÖLDPONTON</div>${pointInfoHtml}<div class="kb-iss-subpoint-foot">${gwEsc(spaceWeatherState.groundError || (spaceWeatherState.groundLoading?'A felszíni időjárás betöltése…':'Ehhez a ponthoz most nincs használható modelladat.'))}</div></div>`;
-            issHtml=`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">🛰️ Nemzetközi Űrállomás · ISS</span><span class="kb-space-section-tag">AKTUÁLIS POZÍCIÓ</span></div>${kbIssSnapshotMarkup()}<div class="kb-iss-grid"><div class="kb-iss-val"><span>Magasság a Föld felett</span><strong>${alt!==null?Math.round(alt)+' km':'—'}</strong></div><div class="kb-iss-val"><span>Haladási sebesség</span><strong>${vel!==null?Math.round(vel).toLocaleString('hu-HU')+' km/h':'—'}</strong></div><div class="kb-iss-val"><span>Nyíregyházától · felszíni távolság</span><strong>${Number.isFinite(dist)?Math.round(dist).toLocaleString('hu-HU')+' km':'—'}</strong></div><div class="kb-iss-val"><span>Földrajzi koordináta</span><strong>${lat!==null&&lon!==null?lat.toFixed(2)+'° · '+lon.toFixed(2)+'°':'—'}</strong></div>${footprint!==null?`<div class="kb-iss-val"><span>Az ISS rádióhorizontjának szélessége</span><strong>${Math.round(footprint).toLocaleString('hu-HU')} km</strong></div>`:''}<div class="kb-iss-val"><span>Megvilágítás</span><strong>${gwEsc(light||'—')}</strong></div></div>${weatherHtml}${passesHtml}<div class="kb-space-time">ISS-pozíció időpontja: ${gwEsc(issStamp?pwsSpaceDate(issStamp):'—')}</div></div>`;
+            issHtml=`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">🛰️ Nemzetközi Űrállomás · ISS</span><span class="kb-space-section-tag">AKTUÁLIS POZÍCIÓ</span></div><div class="kb-iss-grid"><div class="kb-iss-val"><span>Magasság a Föld felett</span><strong>${alt!==null?Math.round(alt)+' km':'—'}</strong></div><div class="kb-iss-val"><span>Haladási sebesség</span><strong>${vel!==null?Math.round(vel).toLocaleString('hu-HU')+' km/h':'—'}</strong></div><div class="kb-iss-val"><span>Nyíregyházától · felszíni távolság</span><strong>${Number.isFinite(dist)?Math.round(dist).toLocaleString('hu-HU')+' km':'—'}</strong></div><div class="kb-iss-val"><span>Földrajzi koordináta</span><strong>${lat!==null&&lon!==null?lat.toFixed(2)+'° · '+lon.toFixed(2)+'°':'—'}</strong></div>${footprint!==null?`<div class="kb-iss-val"><span>Az ISS rádióhorizontjának szélessége</span><strong>${Math.round(footprint).toLocaleString('hu-HU')} km</strong></div>`:''}<div class="kb-iss-val"><span>Megvilágítás</span><strong>${gwEsc(light||'—')}</strong></div></div>${weatherHtml}${passesHtml}<div class="kb-space-time">ISS-pozíció időpontja: ${gwEsc(issStamp?pwsSpaceDate(issStamp):'—')}</div></div>`;
         } else if (spaceWeatherState.issLoading) {
             issHtml=`<div class="kb-space-section"><div class="kb-space-section-head"><span class="kb-space-section-title">🛰️ Nemzetközi Űrállomás · ISS</span></div><div class="kb-space-loading">Az űrállomás aktuális helyzetének betöltése…</div></div>`;
         }
         const hasAny=!!(solar||iss), statusClass=hasAny&&!solarFresh?'kb-space-status is-stale':'kb-space-status';
         const statusText=solarFresh?'Friss nap- és űridőjárási mérések':(hasAny?'A legutóbbi mérések láthatók':'Adatok betöltése');
-        root.innerHTML=`<article class="kb-space-card"><div class="kb-space-hero"><div class="kb-space-kicker">KÉPBEN! · NAPRENDSZER ÉS FÖLD KÖRÜLI PÁLYA</div><div class="kb-space-heading">ŰRIDŐJÁRÁS + ISS</div><span class="${statusClass}">${statusText}</span></div>${windHtml}${issHtml}<div class="kb-space-foot"><a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA / SWPC ↗</a> · <a href="https://www.sen.com/tag/still" target="_blank" rel="noopener noreferrer">Sen · ISS-felvételek ↗</a> · <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">ISS pozíció ↗</a> · <a href="https://iss-in.space/" target="_blank" rel="noopener noreferrer">Átvonulások ↗</a></div></article>`;
-        kbInitIssSnapshot();
+        root.innerHTML=`<article class="kb-space-card"><div class="kb-space-hero"><div class="kb-space-kicker">KÉPBEN! · NAPRENDSZER ÉS FÖLD KÖRÜLI PÁLYA</div><div class="kb-space-heading">ŰRIDŐJÁRÁS + ISS</div><span class="${statusClass}">${statusText}</span></div>${windHtml}${issHtml}<div class="kb-space-foot"><a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA / SWPC · élő űridőjárási adatok ↗</a> · <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">ISS pozíció ↗</a> · <a href="https://iss-in.space/" target="_blank" rel="noopener noreferrer">Átvonulások ↗</a></div></article>`;
     }
     async function saveSpaceWeatherConfig() {
         const checkbox=document.getElementById('spacewx-enabled-checkbox');
