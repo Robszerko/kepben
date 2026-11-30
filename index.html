@@ -2061,9 +2061,10 @@
         const coverLabel = layerDominates && !specialWeather
             ? sceneCoverLabel + ' · rétegadat alapján'
             : (sky?.short || sceneCoverLabel);
-        const coverNote = layerCloud !== null
+        const coverBaseNote = layerCloud !== null
             ? 'Becsült égborítottság: az elsődleges összfelhőzet és az alacsony/közép/magas felhőrétegek takaró hatásának összevetése. A rétegek külön is láthatók.'
             : 'Az elsődleges időjárási forrás összfelhőzet-adata.';
+        const coverNote = coverBaseNote + (sky?.precipitationSource ? ' Csapadékjelzés: ' + sky.precipitationSource + (sky.precipitationCode ? ' (' + sky.precipitationCode + ')' : '') + '.' : '');
         const sceneKind = layerDominates && !specialWeather && cover >= 86 ? 'overcast' : kind;
         const scene = `${isDay ? 'day' : 'night'}-${sceneKind}`;
         const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind);
@@ -2409,6 +2410,105 @@
         return { elev, azimuth: Number(azimuth.toFixed(1)), tag };
     }
 
+    // LHNY METAR/SPECI aktuális időjárási jelenségeinek dekódolása.
+    // Pozitív jelenségkódot használunk; hiányzó kód nem jelent száraz időt.
+    function pwsMetarWeatherSummary(ob) {
+        if (!ob) return null;
+        const epoch = pwsMetarEpoch(ob);
+        if (epoch === null) return null;
+        const ageMinutes = Math.max(0, Date.now() / 60000 - epoch / 60);
+        // Csapadékjelenségnél szigorúbb frissességi ablakot alkalmazunk, mint a felhőrétegeknél.
+        if (ageMinutes > 60) return null;
+
+        const parsedGroups = new Map();
+        const parseToken = token => {
+            const value = String(token || '').toUpperCase().replace(/[^A-Z0-9+\\-]/g, '');
+            if (!value) return null;
+            let match = value.match(/^([+\\-]?)(VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|FG|BR|SA|DU|HZ|FU|VA|PY|PO|SQ|FC|SS|DS)+)$/);
+            if (match) {
+                const phenomena = [];
+                const rest = match[4];
+                for (let i = 0; i < rest.length;) {
+                    const code = ['DZ','RA','SN','SG','IC','PL','GR','GS','UP','FG','BR','SA','DU','HZ','FU','VA','PY','PO','SQ','FC','SS','DS']
+                        .find(item => rest.startsWith(item, i));
+                    if (!code) return null;
+                    phenomena.push(code);
+                    i += code.length;
+                }
+                return { intensity: match[1] || '', vicinity: !!match[2], descriptor: match[3] || '', phenomena };
+            }
+            // A VCSH/VCTS jelentés csapadék- vagy zivatarjelenséget jelez a repülőtér közelében.
+            match = value.match(/^([+\\-]?)(VC)?(TS|SH)$/);
+            if (match) return { intensity: match[1] || '', vicinity: !!match[2], descriptor: match[3], phenomena: [] };
+            return null;
+        };
+
+        const sources = [ob.wxString, ob.rawOb || ob.raw];
+        sources.forEach(source => {
+            String(source || '').toUpperCase().split(/[\\s,]+/).forEach(token => {
+                const parsed = parseToken(token);
+                if (parsed) parsedGroups.set(token, parsed);
+            });
+        });
+        if (!parsedGroups.size) return null;
+
+        const groups = [...parsedGroups.values()];
+        const descriptors = new Set(groups.map(group => group.descriptor).filter(Boolean));
+        const phenomena = new Set(groups.flatMap(group => group.phenomena));
+        const vicinity = groups.some(group => group.vicinity);
+        const intensity = groups.some(group => group.intensity === '+') ? '+'
+            : groups.some(group => group.intensity === '-') ? '-' : '';
+        const hasRain = phenomena.has('RA'), hasDrizzle = phenomena.has('DZ');
+        const hasSnow = ['SN','SG','IC','PL'].some(code => phenomena.has(code));
+        const hasHail = phenomena.has('GR') || phenomena.has('GS');
+        const hasFog = phenomena.has('FG'), hasMist = phenomena.has('BR');
+        const hasThunder = descriptors.has('TS');
+        const isShower = descriptors.has('SH');
+        const isFreezing = descriptors.has('FZ');
+        let kind = '', label = '';
+
+        if (hasThunder) {
+            kind = 'thunder';
+            label = hasSnow ? 'Zivatar havas csapadékkal' : hasRain ? 'Zivatar esővel' : 'Zivatar';
+        } else if ((hasRain || hasDrizzle) && (hasSnow || hasHail)) {
+            kind = 'mix'; label = 'Vegyes csapadék';
+        } else if (hasSnow) {
+            kind = 'snow'; label = isShower ? 'Hózápor' : 'Havazás';
+        } else if (hasHail) {
+            kind = 'mix'; label = 'Jégeső';
+        } else if (hasRain || hasDrizzle) {
+            if (isFreezing) {
+                kind = hasDrizzle && !hasRain ? 'drizzle' : 'rain';
+                label = hasDrizzle && !hasRain ? 'Ónos szitálás' : 'Ónos eső';
+            } else if (hasDrizzle && !hasRain) {
+                kind = 'drizzle'; label = 'Szitálás';
+            } else if (isShower) {
+                kind = intensity === '+' ? 'rain_heavy' : 'rain';
+                label = intensity === '-' ? 'Gyenge zápor' : intensity === '+' ? 'Erős zápor' : 'Zápor';
+            } else {
+                kind = intensity === '+' ? 'rain_heavy' : 'rain';
+                label = intensity === '-' ? 'Gyenge eső' : intensity === '+' ? 'Erős eső' : 'Eső';
+            }
+        } else if (isShower) {
+            kind = 'rain'; label = 'Zápor';
+        } else if (hasFog) {
+            kind = 'fog'; label = 'Köd';
+        } else if (hasMist) {
+            kind = 'fog'; label = 'Párásság, ködös levegő';
+        } else {
+            return null;
+        }
+
+        if (vicinity) label += ' a közelben';
+        const codeText = [...parsedGroups.keys()].join(' ');
+        return {
+            kind, label, vicinity, codeText,
+            display: label + ' · LHNY METAR/SPECI',
+            source: 'LHNY METAR/SPECI',
+            ageMinutes: Math.round(ageMinutes)
+        };
+    }
+
     /* NYÍREGYHÁZA: PWS-MÉRÉS, OPEN-METEO MODELL ÉS WORKER-ADAT KÜLÖN JELÖLVE */
     function resolveRealNyiregyhazaSky(obs, m) {
         const gwCur = googleWeatherFullData?.data?.current || null;
@@ -2444,9 +2544,41 @@
             };
         }
 
-        if (sky && pwsObsIsFresh(obs) && rate >= 0.2) {
+        const pwsHasPrecipitation = pwsObsIsFresh(obs) && rate >= 0.2;
+        const metarWeather = pwsMetarWeatherSummary(pwsMetarState.data?.observation || null);
+
+        // A METAR pozitív jelenségjelentése kiegészíti vagy felülírja a modell/Google állapotot.
+        // A METAR-ban nem jelentett csapadék nem számít száraz mérésnek, ezért nem olt ki más jelzést.
+        if (metarWeather && !pwsHasPrecipitation) {
+            if (!sky) {
+                sky = {
+                    isDay: !omIsSunDownAt(new Date()),
+                    cloudCover: omSky?.cloudCover ?? null,
+                    short: metarWeather.display,
+                    kind: metarWeather.kind,
+                    precipRate: null
+                };
+            } else {
+                sky.kind = metarWeather.kind;
+                sky.short = metarWeather.display;
+            }
+            sky.precipitationSource = metarWeather.source;
+            sky.precipitationCode = metarWeather.codeText;
+        }
+
+        // A tényleges, friss helyi PWS-csapadékmérés továbbra is elsőbbséget élvez.
+        if (pwsHasPrecipitation) {
+            if (!sky) {
+                sky = {
+                    isDay: !omIsSunDownAt(new Date()),
+                    cloudCover: omSky?.cloudCover ?? null,
+                    precipRate: rate
+                };
+            }
             sky.kind = rate >= 6 ? 'rain_heavy' : 'rain';
-            sky.short = rate >= 6 ? 'Erős eső' : (rate >= 1.5 ? 'Eső' : 'Gyenge eső');
+            sky.short = (rate >= 6 ? 'Erős eső' : (rate >= 1.5 ? 'Eső' : 'Gyenge eső')) + ' · PWS ' + (pwsInyreg42State.activeStationId || pwsInyreg42Config.stationId || 'INYREG42');
+            sky.precipitationSource = 'PWS ' + (pwsInyreg42State.activeStationId || pwsInyreg42Config.stationId || 'INYREG42');
+            sky.precipRate = rate;
         }
         return sky;
     }
