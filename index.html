@@ -4724,6 +4724,7 @@
     function pwsSetSatelliteZoom(mode){pwsSatelliteState.zoomMode=mode==='europe'?'europe':'hungary';const panel=document.querySelector('[data-gw-key="pws-pro-satellite"]');const wrap=panel?.querySelector('.pws-pro-sat-image-wrap');if(wrap)wrap.classList.toggle('is-hungary-zoom',pwsSatelliteState.zoomMode==='hungary');panel?.querySelectorAll('[data-sat-zoom]').forEach(b=>b.classList.toggle('active',b.dataset.satZoom===pwsSatelliteState.zoomMode));}
     function pwsSatelliteSliderPreview(value){
         const frames=pwsSatelliteState.data?.images||[];if(!frames.length)return;
+        if(pwsSatelliteState.playTimer){clearInterval(pwsSatelliteState.playTimer);pwsSatelliteState.playTimer=null;pwsSatelliteState.playing=false;const play=document.querySelector('#pws-pro-sat-play-btn');if(play)play.textContent='▶ Lejátszás';}
         const position=Math.max(0,Math.min(frames.length-1,Number(value)||0));
         pwsSatelliteState.previewPosition=position;
         if(pwsSatelliteState.previewRafId)return;
