@@ -1391,6 +1391,18 @@
 
 </style>
 
+<style id="kepben-snow-depth-inline-20261207">
+/* Hóvastagság: csak legalább 0,5 cm-es aktuális vagy 72 órán belül jelzett modellhórétegnél jelenik meg. */
+.pws-wg-temp-hero-card .pws-wg-temp-snow{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px 4px;max-width:100%;min-width:0;padding:4px 7px;border-radius:8px;background:rgba(224,242,254,.82);border:1px solid rgba(14,116,144,.2);color:#164e63;font-size:9px;font-weight:750;line-height:1.15;white-space:normal;overflow-wrap:anywhere;}
+.pws-wg-temp-hero-card .pws-wg-temp-snow .pws-wg-snow-icon{display:inline-flex;align-items:center;flex:0 0 auto;color:#0284c7;}
+.pws-wg-temp-hero-card .pws-wg-temp-snow strong{font-weight:900;color:#075985;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pws-wg-temp-hero-card .pws-wg-temp-snow small{flex:1 0 100%;display:block;color:#426b80;font-size:7.5px;font-weight:750;line-height:1.2;white-space:normal;}
+.pws-wg-temp-hero-card[data-sky-time="night"] .pws-wg-temp-snow{background:rgba(8,35,57,.58);border-color:rgba(125,211,252,.22);color:#e0f2fe;}
+.pws-wg-temp-hero-card[data-sky-time="night"] .pws-wg-temp-snow strong{color:#fff;}
+.pws-wg-temp-hero-card[data-sky-time="night"] .pws-wg-temp-snow small{color:#bfdbfe;}
+@media(max-width:420px){.pws-wg-temp-hero-card .pws-wg-temp-snow{padding:3px 5px;font-size:8.5px;}}
+</style>
+
 <style id="kepben-sky-card-clean-layout-20261204">
 /* Az égkép kártya átlátható, szélesebb elrendezése. Csak megjelenítés: az adatforrások és frissítési logika változatlan. */
 .pws-wg-grid > .pws-sky-scene-card{
@@ -2780,7 +2792,7 @@
         const qLon = Number.isFinite(Number(lon)) ? Number(lon).toFixed(4) : NYIREGYHAZA_LON;
 
         const doForecast = async () => {
-            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
+            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,snow_depth,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
             let isMulti = false;
             let res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}&models=best_match`, { cache: 'no-store' }).catch(() => null);
             if (!res || !res.ok) { isMulti = false; res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}`, { cache: 'no-store' }).catch(() => null); }
@@ -2841,7 +2853,7 @@
 
                 if (data.hourly && data.hourly.time) {
                     const hourlyList = [], times = data.hourly.time, nowEpoch = Date.now();
-                    const t1A = omPickArr(data.hourly,"temperature_2m",m1), t2A = omPickArr(data.hourly,"temperature_2m",m2), popA = omPickArr(data.hourly,"precipitation_probability",m1) || omPickArr(data.hourly,"precipitation_probability",m2), p1A = omPickArr(data.hourly,"precipitation",m1), p2A = omPickArr(data.hourly,"precipitation",m2), wc1A = omPickArr(data.hourly,"weather_code",m1), wc2A = omPickArr(data.hourly,"weather_code",m2), cc1A = omPickArr(data.hourly,"cloud_cover",m1), cc2A = omPickArr(data.hourly,"cloud_cover",m2), cL1A = omPickArr(data.hourly,"cloud_cover_low",m1), cL2A = omPickArr(data.hourly,"cloud_cover_low",m2), cM1A = omPickArr(data.hourly,"cloud_cover_mid",m1), cM2A = omPickArr(data.hourly,"cloud_cover_mid",m2), cH1A = omPickArr(data.hourly,"cloud_cover_high",m1), cH2A = omPickArr(data.hourly,"cloud_cover_high",m2), ws1A = omPickArr(data.hourly,"wind_speed_10m",m1), ws2A = omPickArr(data.hourly,"wind_speed_10m",m2), wdA = omPickArr(data.hourly,"wind_direction_10m",m1) || omPickArr(data.hourly,"wind_direction_10m",m2), isDA = omPickArr(data.hourly,"is_day",m1) || omPickArr(data.hourly,"is_day",m2), visA = omPickArr(data.hourly,"visibility",m1) || omPickArr(data.hourly,"visibility",m2), s0A = omPickArr(data.hourly,"soil_temperature_0cm",m1) || omPickArr(data.hourly,"soil_temperature_0cm",m2), s6A = omPickArr(data.hourly,"soil_temperature_6cm",m1) || omPickArr(data.hourly,"soil_temperature_6cm",m2), smA = omPickArr(data.hourly,"soil_moisture_0_to_1cm",m1) || omPickArr(data.hourly,"soil_moisture_0_to_1cm",m2), capeA = omPickArr(data.hourly,"cape",m1) || omPickArr(data.hourly,"cape",m2), frzA = omPickArr(data.hourly,"freezing_level_height",m1) || omPickArr(data.hourly,"freezing_level_height",m2);
+                    const t1A = omPickArr(data.hourly,"temperature_2m",m1), t2A = omPickArr(data.hourly,"temperature_2m",m2), popA = omPickArr(data.hourly,"precipitation_probability",m1) || omPickArr(data.hourly,"precipitation_probability",m2), p1A = omPickArr(data.hourly,"precipitation",m1), p2A = omPickArr(data.hourly,"precipitation",m2), snowDepthA = omPickArr(data.hourly,"snow_depth",m1) || omPickArr(data.hourly,"snow_depth",m2), wc1A = omPickArr(data.hourly,"weather_code",m1), wc2A = omPickArr(data.hourly,"weather_code",m2), cc1A = omPickArr(data.hourly,"cloud_cover",m1), cc2A = omPickArr(data.hourly,"cloud_cover",m2), cL1A = omPickArr(data.hourly,"cloud_cover_low",m1), cL2A = omPickArr(data.hourly,"cloud_cover_low",m2), cM1A = omPickArr(data.hourly,"cloud_cover_mid",m1), cM2A = omPickArr(data.hourly,"cloud_cover_mid",m2), cH1A = omPickArr(data.hourly,"cloud_cover_high",m1), cH2A = omPickArr(data.hourly,"cloud_cover_high",m2), ws1A = omPickArr(data.hourly,"wind_speed_10m",m1), ws2A = omPickArr(data.hourly,"wind_speed_10m",m2), wdA = omPickArr(data.hourly,"wind_direction_10m",m1) || omPickArr(data.hourly,"wind_direction_10m",m2), isDA = omPickArr(data.hourly,"is_day",m1) || omPickArr(data.hourly,"is_day",m2), visA = omPickArr(data.hourly,"visibility",m1) || omPickArr(data.hourly,"visibility",m2), s0A = omPickArr(data.hourly,"soil_temperature_0cm",m1) || omPickArr(data.hourly,"soil_temperature_0cm",m2), s6A = omPickArr(data.hourly,"soil_temperature_6cm",m1) || omPickArr(data.hourly,"soil_temperature_6cm",m2), smA = omPickArr(data.hourly,"soil_moisture_0_to_1cm",m1) || omPickArr(data.hourly,"soil_moisture_0_to_1cm",m2), capeA = omPickArr(data.hourly,"cape",m1) || omPickArr(data.hourly,"cape",m2), frzA = omPickArr(data.hourly,"freezing_level_height",m1) || omPickArr(data.hourly,"freezing_level_height",m2);
 
                     let curHourIdx = 0, bestDiff = Infinity;
                     for (let i = 0; i < times.length; i++) {
@@ -2853,7 +2865,7 @@
                         const bT = omBlendMetric(t1A ? t1A[i] : null, t2A ? t2A[i] : null, w1), bW = omBlendMetric(ws1A ? ws1A[i] : null, ws2A ? ws2A[i] : null, 0.5);
                         const con = omResolveConsistentWeather(p1A && p1A[i] !== undefined && p1A[i] !== null ? p1A[i] : null, null, wc1A && wc1A[i] !== undefined && wc1A[i] !== null ? wc1A[i] : null, null, cc1A ? cc1A[i] : null, null, popVal, w1);
                         const hInfo = con.code !== undefined && con.code !== null && Number.isFinite(Number(con.code)) ? omGetWmoWeatherInfo(con.code, isNightHour) : { phrase: 'Időjárási leírás nem érhető el', short: 'Nincs adat', kind: 'unknown' };
-                        hourlyList.push({ date: d, epoch: d.getTime(), rawTemp: bT, temp: bT, pop: popVal, qpf: con.qpf, phrase: hInfo.phrase, kind: hInfo.kind, windSpeed: bW, windCard: getShortCompass(wdA ? wdA[i] : null), isNight: isNightHour, cloudCover: con.cloudCover, modelSpreadNote: con.modelSpreadNote, visibility: visA ? visA[i] : null, soilTemp0: s0A ? s0A[i] : null, soilTemp6: s6A ? s6A[i] : null, soilMoist: smA ? smA[i] : null, cape: capeA ? capeA[i] : null, freezingHeight: frzA ? frzA[i] : null });
+                        hourlyList.push({ date: d, epoch: d.getTime(), rawTemp: bT, temp: bT, pop: popVal, qpf: con.qpf, phrase: hInfo.phrase, kind: hInfo.kind, windSpeed: bW, windCard: getShortCompass(wdA ? wdA[i] : null), isNight: isNightHour, cloudCover: con.cloudCover, modelSpreadNote: con.modelSpreadNote, visibility: visA ? visA[i] : null, soilTemp0: s0A ? s0A[i] : null, soilTemp6: s6A ? s6A[i] : null, soilMoist: smA ? smA[i] : null, cape: capeA ? capeA[i] : null, freezingHeight: frzA ? frzA[i] : null, snowDepthM: snowDepthA && snowDepthA[i] !== undefined && snowDepthA[i] !== null && Number.isFinite(Number(snowDepthA[i])) ? Number(snowDepthA[i]) : null });
                     }
                     nyirOmState.hourlyList = hourlyList;
                     nyirOmState.currentLayers = {
@@ -5207,6 +5219,59 @@
         return `<section class="pws-pro-panel pws-pro-sat-panel" data-gw-key="pws-pro-satellite">${head}<div class="pws-pro-controls pws-pro-sat-tabs">${tabs}</div>${zoomButtons}${image}${pwsRenderSatelliteInfraredGuide()}${pwsRenderSatelliteCloudLayerCard()}${transport}${exitRow}</section>`;
     }
 
+    // Nyíregyháza hóvastagság-becslés a már lekért Open-Meteo órás adatsorból.
+    // A snow_depth mértékegysége méter; a megjelenítés cm-re vált. Nem PWS- vagy helyszíni mérés.
+    function pwsWgBuildSnowDepthPresentation(hourlyList, pwsTemp) {
+        if (!Array.isArray(hourlyList) || !hourlyList.length) return null;
+        const now = Date.now(), horizon = now + 72 * 3600000;
+        const valid = hourlyList.filter(item => item && Number.isFinite(Number(item.epoch)) && item.snowDepthM !== null && item.snowDepthM !== undefined && Number.isFinite(Number(item.snowDepthM)) && Number(item.snowDepthM) >= 0)
+            .map(item => ({...item, depthCm:Math.max(0,Number(item.snowDepthM) * 100)}))
+            .filter(item => item.epoch >= now - 4 * 3600000 && item.epoch <= horizon);
+        if (!valid.length) return null;
+        let current = null, currentDiff = Infinity;
+        for (const item of valid) {
+            const diff = Math.abs(item.epoch - now);
+            if (diff < currentDiff) { current = item; currentDiff = diff; }
+        }
+        if (!current || currentDiff > 2 * 3600000) current = null;
+        const inWindow = valid.filter(item => item.epoch >= now - 30 * 60000 && item.epoch <= horizon);
+        if (current && !inWindow.some(item => item.epoch === current.epoch)) inWindow.unshift(current);
+        if (!inWindow.length) return null;
+        const maxForecast = inWindow.reduce((best,item) => !best || item.depthCm > best.depthCm ? item : best, null);
+        const currentCm = current ? current.depthCm : null;
+        const signalCm = Math.max(currentCm === null ? 0 : currentCm, maxForecast ? maxForecast.depthCm : 0);
+        // 0,5 cm alatt nem rajzolunk hóvastagság-csempét, hogy a modell apró numerikus zaját ne jelezzük hórétegként.
+        if (signalCm < 0.5) return null;
+        const atHours = hours => {
+            const target = now + hours * 3600000;
+            let best = null, diff = Infinity;
+            for (const item of inWindow) { const d = Math.abs(item.epoch - target); if (d < diff) { diff = d; best = item; } }
+            return diff <= 2 * 3600000 ? best : null;
+        };
+        const past3 = (() => { const target = now - 3 * 3600000; let best=null,diff=Infinity; for (const item of valid) { if (item.epoch > now) continue; const d=Math.abs(item.epoch-target); if(d<diff){diff=d;best=item;} } return diff<=2*3600000?best:null; })();
+        const next6 = atHours(6), next12 = atHours(12), next24 = atHours(24);
+        const comparison = next12 || next6 || next24;
+        const asFiniteTemp = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
+        const currentTemp = asFiniteTemp(pwsTemp) ?? asFiniteTemp(current?.rawTemp);
+        const comparisonTemp = asFiniteTemp(comparison?.rawTemp);
+        const pastTemp = asFiniteTemp(past3?.rawTemp);
+        const thawLikely = [currentTemp, comparisonTemp, pastTemp].some(value => value !== null && value >= 0.5);
+        let trend = 'A modell szerint érdemi változás nem várható';
+        if (current && past3 && past3.depthCm - current.depthCm >= 0.3) trend = thawLikely ? 'Csökkenő hóréteg · olvadás valószínű' : 'Csökkenő hóvastagság a modell szerint';
+        else if (current && comparison && current.depthCm >= 0.5 && comparison.depthCm <= current.depthCm - 0.3) trend = thawLikely ? 'Olvadás várható' : 'A hóréteg csökkenhet';
+        else if (current && comparison && comparison.depthCm >= current.depthCm + 0.3) trend = 'A hóréteg gyarapodhat';
+        else if ((!current || current.depthCm < 0.5) && maxForecast && maxForecast.depthCm >= 0.5) trend = 'Hóréteg kialakulása várható';
+        else if (current && current.depthCm >= 0.5 && next24 && next24.depthCm <= current.depthCm - 0.3) trend = thawLikely ? 'A hóréteg olvadhat a következő 24 órában' : 'A hóréteg 24 órán belül csökkenhet';
+        const fmt = value => Number(value).toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1});
+        const modelTime = current ? current.date.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}) : '—';
+        let futureNote = '';
+        if (maxForecast && maxForecast.depthCm >= 0.5 && maxForecast.epoch > now + 60 * 60000 && maxForecast.depthCm >= (currentCm === null ? 0 : currentCm) + 0.3) {
+            const when = maxForecast.date.toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+            futureNote = ` · előrejelzett csúcs: ${fmt(maxForecast.depthCm)} cm (${when})`;
+        }
+        return { currentText:currentCm === null ? '—' : `${fmt(currentCm)} cm`, modelTime, trend, futureNote, currentCm, forecastMaxCm:maxForecast ? maxForecast.depthCm : null };
+    }
+
     function renderPwsInyreg42Widget() {
         const root = document.getElementById('pws-inyreg42-widget-root'); if (!root) return;
         const bodyEl = root.closest('.channel-column-body'), savedScrollTop = bodyEl ? bodyEl.scrollTop : null;
@@ -5248,6 +5313,8 @@
         const tempDaySeries = pwsWgDayTemperatureSeries(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr);
         const sparklineHtml = pwsWgRenderSparklineSvg(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr);
         const tempExtremesHtml = tempDaySeries ? `<div class="pws-wg-temp-extremes" aria-label="A mai nap eddig mért legalacsonyabb és legmagasabb hőmérséklete"><div class="pws-wg-temp-extreme is-min"><span>MA EDDIGI MINIMUM</span><strong>${gwEsc(tempDaySeries.minP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.minP.ts || '—')}</small></div><div class="pws-wg-temp-extreme is-max"><span>MA EDDIGI MAXIMUM</span><strong>${gwEsc(tempDaySeries.maxP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.maxP.ts || '—')}</small></div></div>` : '';
+        const snowDepthInfo = pwsWgBuildSnowDepthPresentation(nyirOmState.hourlyList, Number.isFinite(temp) ? temp : null);
+        const snowDepthHtml = snowDepthInfo ? `<span class="pws-wg-temp-snow" aria-label="Hóvastagság jelenleg: ${gwEsc(snowDepthInfo.currentText)}. Modellbecslés, nem helyszíni hóvastagságmérés."><span class="pws-wg-snow-icon">${pwsSvgIcon('snow')}</span><span>Hóvastagság jelenleg:</span><strong>${gwEsc(snowDepthInfo.currentText)}</strong><small>${gwEsc(snowDepthInfo.trend)} · Open-Meteo modellbecslés · modellóra ${gwEsc(snowDepthInfo.modelTime)}${gwEsc(snowDepthInfo.futureNote)}</small></span>` : '';
         const nowcastRes = pwsWgRenderHourlyNowcastBlock(temp), nextItem = nowcastRes.nextItem;
         const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
         const sunArcHtml = pwsWgRenderSunArcSvg(nyirOmState.dailySun && nyirOmState.dailySun[todayKey]);
@@ -5421,6 +5488,7 @@
                         <div class="pws-wg-temp-hero-meta">
                             <span class="pws-wg-temp-feels" title="${gwEsc(feelsTypeLabel)}">Hőérzet <strong>${gwEsc(pwsWgNum(feelsLike, 1))}°C</strong></span>
                             <span class="pws-wg-temp-avg">${stats.tempAvg !== null ? `Napi átlag <strong>${gwEsc(pwsWgNum(stats.tempAvg, 1))}°C</strong>` : 'PWS élő mérés'}</span>
+                            ${snowDepthHtml}
                         </div>
                     </div>
                     <div class="pws-wg-temp-hero-gauge" aria-hidden="true">${pwsWgSvgTemp(temp, stats.tempAvg, themes.tTheme.accent)}</div>
