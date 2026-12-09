@@ -1569,6 +1569,61 @@
   .pws-sky-scene-card .pws-wg-sky-layer-meta>span{font-size:10px!important}
 }
 </style>
+
+<style id="kepben-wind-lightning-toggle-20261209">
+.pws-wg-wind-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:34px minmax(0,1fr)!important;gap:7px!important;min-height:320px!important;height:100%;align-self:stretch;min-width:0;}
+.pws-wg-mode-switch{grid-row:1;grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0;padding:3px;border:1px solid #c9dbea;border-radius:11px;background:linear-gradient(135deg,#f7fbff,#eaf3fa);box-shadow:inset 0 1px 0 #fff;}
+.pws-wg-mode-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:5px 7px;border:1px solid transparent;border-radius:8px;background:transparent;color:#43617c;font:800 10px/1.1 'Inter',sans-serif;cursor:pointer;transition:background .22s ease,color .22s ease,box-shadow .22s ease;}
+.pws-wg-mode-btn svg{width:15px;height:15px;flex:0 0 15px;}
+.pws-wg-mode-btn.is-active{color:#fff;background:linear-gradient(135deg,#164d82,#087db7);border-color:#12679d;box-shadow:0 2px 7px rgba(2,92,150,.22);}
+.pws-wg-wind-stack>[data-gw-key="pws-wind-hero"],.pws-wg-wind-stack>[data-gw-key="pws-lightning-tile"]{grid-row:2;grid-column:1;min-height:0!important;height:100%!important;width:100%;margin:0!important;}
+.pws-wg-wind-stack [hidden]{display:none!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile{padding:10px 8px!important;gap:4px!important;justify-content:space-evenly!important;border-radius:14px!important;background:linear-gradient(150deg,#f8fcff 0%,#e7f2fc 56%,#dcebf9 100%)!important;border:1px solid #a9c7e2!important;box-shadow:inset 0 1px 0 #fff,0 5px 15px rgba(25,65,100,.10)!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-tile-head{flex-direction:row;justify-content:space-between;align-items:center;gap:6px;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:13px!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-live-tag{font-size:9px!important;padding:3px 7px!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:clamp(112px,27cqw,138px)!important;height:clamp(112px,27cqw,138px)!important;flex-basis:clamp(112px,27cqw,138px)!important;filter:drop-shadow(0 5px 10px rgba(17,63,102,.14));}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(30px,7cqw,38px)!important;font-weight:900!important;color:#123b5c!important;letter-spacing:-1.3px;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed small{font-size:13px!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:13px!important;font-weight:850!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-bf-badge{font-size:10px!important;padding:4px 8px!important;margin:2px 0 0!important;}
+.pws-wg-wind-flow{pointer-events:none;}
+.pws-wg-wind-flow path{fill:none;stroke:#1d9ccc;stroke-width:2.35;stroke-linecap:round;stroke-dasharray:5 10;animation:pwsWindFlowDash var(--pws-wind-flow-duration,1.8s) linear infinite;}
+.pws-wg-wind-flow path:nth-child(2){animation-delay:-.42s;opacity:.72;}
+.pws-wg-wind-flow path:nth-child(3){animation-delay:-.84s;opacity:.55;}
+@keyframes pwsWindFlowDash{from{stroke-dashoffset:0}to{stroke-dashoffset:-30}}
+.pws-wg-lightning-tile{padding:10px 10px!important;gap:6px!important;align-items:stretch!important;justify-content:space-between!important;border-radius:14px!important;}
+.pws-wg-lightning-body{display:grid;grid-template-columns:minmax(88px,.82fr) minmax(0,1.18fr);gap:9px;align-items:center;min-height:0;flex:1 1 auto;}
+.pws-wg-lightning-mapbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:4px 2px;border-radius:12px;background:rgba(4,23,42,.35);border:1px solid rgba(147,197,253,.20);}
+.pws-wg-lightning-map{width:min(100%,126px);height:auto;display:block;}
+.pws-wg-lightning-mapbox>span{margin-top:-1px;color:#b9ddf3;font:800 8px/1.2 'Space Mono',monospace;}
+.pws-wg-lightning-map-legend{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;color:#d9effc;font:700 7px/1.2 'Inter',sans-serif;white-space:nowrap;}
+.pws-wg-lightning-map-legend i{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.pws-wg-lightning-map-legend i.is-ground{background:#fb923c;}
+.pws-wg-lightning-map-legend i.is-cloud{background:#38bdf8;margin-left:3px;}
+.pws-wg-lightning-details{display:flex;flex-direction:column;gap:7px;min-width:0;}
+.pws-wg-lightning-count strong{font-size:clamp(28px,6.6cqw,39px)!important;}
+.pws-wg-lightning-count span{font-size:9px!important;}
+.pws-wg-lightning-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.pws-wg-lightning-stats>div{padding:6px;border-radius:8px;background:rgba(255,255,255,.09);border:1px solid rgba(186,230,253,.15);}
+.pws-wg-lightning-stats strong{display:block;color:#fff;font:900 18px/1 'Space Mono',monospace;font-variant-numeric:tabular-nums;}
+.pws-wg-lightning-stats span{display:block;color:#cde9f8;font:750 8px/1.2 'Inter',sans-serif;margin-top:3px;}
+.pws-wg-lightning-latest{font-size:9px!important;min-height:0!important;line-height:1.35!important;}
+.pws-wg-lightning-strongest{color:#d8f1ff;font:750 8px/1.35 'Inter',sans-serif;overflow-wrap:anywhere;}
+.pws-wg-lightning-error{padding:5px 6px;border-radius:7px;background:rgba(120,53,15,.35);border:1px solid rgba(253,230,138,.25);font-size:8px!important;line-height:1.35;}
+.pws-wg-lightning-foot{font-size:8px!important;}
+.pws-wg-lightning-foot small{font-size:7.5px!important;}
+.pws-wg-lightning-source{font-size:8px!important;}
+@media(max-width:420px){
+ .pws-wg-wind-stack{min-height:300px!important;grid-template-rows:32px minmax(0,1fr)!important;}
+ .pws-wg-mode-btn{font-size:9px;}
+ .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:116px!important;height:116px!important;flex-basis:116px!important;}
+ .pws-wg-lightning-body{grid-template-columns:minmax(78px,.78fr) minmax(0,1.22fr);gap:6px;}
+ .pws-wg-lightning-map{width:100%;max-width:108px;}
+ .pws-wg-lightning-details{gap:5px;}
+}
+@media(prefers-reduced-motion:reduce){.pws-wg-wind-flow path{animation:none!important;}}
+</style>
 </head>
 <body>
 
@@ -3108,6 +3163,8 @@
     function pwsWgSvgWindHero(smoothAngle, accent, windSpeed, hasDirection = true) {
         const angle = Number.isFinite(Number(smoothAngle)) ? ((Number(smoothAngle) % 360) + 360) % 360 : 0;
         const pointerColor = hasDirection ? (accent || '#38bdf8') : '#94a3b8';
+        const speed = Number.isFinite(Number(windSpeed)) ? Math.max(0,Number(windSpeed)) : 0;
+        const flowDuration = Math.max(.62,2.8-speed*.065),flowOpacity = hasDirection && speed>.3 ? Math.min(.95,.28+speed/24) : .08,flowAngle=(angle+180)%360;
         const ticks = Array.from({length:36}, (_,i) => {
             const major = i % 9 === 0, medium = i % 3 === 0;
             return `<line x1="60" y1="9" x2="60" y2="${major?17:(medium?14:12)}" transform="rotate(${i*10} 60 60)" stroke="${major?'#d7e8f8':'#8aa9c7'}" stroke-width="${major?1.8:(medium?1.2:.8)}" stroke-linecap="round" opacity="${major?'.95':'.58'}"/>`;
@@ -3126,6 +3183,7 @@
           <text x="94" y="63.5" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">K</text>
           <text x="60" y="103" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">D</text>
           <text x="26" y="63.5" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">Ny</text>
+          <g class="pws-wg-wind-flow" style="transform:rotate(${flowAngle.toFixed(1)}deg);transform-origin:60px 60px;opacity:${flowOpacity.toFixed(2)};--pws-wind-flow-duration:${flowDuration.toFixed(2)}s"><path d="M20 42 C35 34 47 34 61 42 S83 50 100 41"/><path d="M18 60 C36 54 46 54 60 60 S82 66 102 59"/><path d="M20 78 C35 70 48 70 62 78 S84 85 100 77"/></g>
           <g id="pws-hero-wind-vane" style="transform:rotate(${angle.toFixed(1)}deg);transform-origin:60px 60px;transform-box:view-box;transition:transform 1.05s cubic-bezier(.2,.82,.25,1)">
             <path d="M60 20L68 62L60 55L52 62Z" fill="${pointerColor}" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
             <path d="M60 100L53 61L60 67L67 61Z" fill="#6785a2" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/>
@@ -5803,7 +5861,11 @@
 
                 <div class="pws-wg-grid" data-gw-key="pws-wg-grid">
                     <div class="pws-wg-wind-stack" data-gw-key="pws-wind-stack">
-                        <div class="pws-wg-card pws-wg-wind-hero pws-wg-wind-tile" data-gw-key="pws-wind-hero" style="--pws-wind-hero-bg:${themes.wTheme.bg};--pws-wind-hero-border:${themes.wTheme.border};--pws-card-bg:${themes.wTheme.bg};--pws-card-border:${themes.wTheme.border};--pws-val-color:${themes.wTheme.val}">
+                        <div class="pws-wg-mode-switch" role="tablist" aria-label="Szél- és villámfigyelő nézet">
+<button type="button" class="pws-wg-mode-btn ${pwsLightningState.mode==='wind'?'is-active':''}" data-wind-mode="wind" aria-pressed="${pwsLightningState.mode==='wind'?'true':'false'}" onclick="pwsSetWindLightningMode('wind')">${pwsSvgIcon('wind')} Szél</button>
+<button type="button" class="pws-wg-mode-btn ${pwsLightningState.mode==='lightning'?'is-active':''}" data-wind-mode="lightning" aria-pressed="${pwsLightningState.mode==='lightning'?'true':'false'}" onclick="pwsSetWindLightningMode('lightning')">${pwsSvgIcon('bolt')} Villám</button>
+</div>
+<div class="pws-wg-card pws-wg-wind-hero pws-wg-wind-tile" data-gw-key="pws-wind-hero" ${pwsLightningState.mode==='wind'?'':'hidden'} style="--pws-wind-hero-bg:${themes.wTheme.bg};--pws-wind-hero-border:${themes.wTheme.border};--pws-card-bg:${themes.wTheme.bg};--pws-card-border:${themes.wTheme.border};--pws-val-color:${themes.wTheme.val}">
                             <div class="pws-wg-wind-tile-head">
                                 <span class="pws-wg-card-head">${pwsSvgIcon('wind')} Szél</span>
                                 <span id="pws-hero-wind-live-tag" class="pws-wg-wind-live-tag ${windState.sourceIsOm ? 'is-om' : ''}">${gwEsc(windState.sourceTag)}</span>
