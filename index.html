@@ -5021,7 +5021,11 @@
             let response;
             try{response=await fetch(url,{cache:'no-store',mode:'cors',credentials:'omit',signal:controller.signal,headers:{'Accept':'application/zip,application/octet-stream'}});}
             finally{clearTimeout(timeout);}
-            if(!response?.ok)throw new Error('HungaroMet LINET HTTP '+(response?.status||'hálózati hiba'));
+            if(!response?.ok){
+                let detail='LINET-adatforrás HTTP '+(response?.status||'hálózati hiba');
+                try{const problem=await response.clone().json();if(problem?.error)detail=String(problem.error);}catch(_){}
+                throw new Error(detail);
+            }
             const zip=await response.arrayBuffer();
             if(!zip.byteLength)throw new Error('A HungaroMet LINET adatfájl üres.');
             const txt=await pwsLightningUnzipText(zip);
