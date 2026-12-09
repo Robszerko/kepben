@@ -5584,14 +5584,20 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const visual=pwsMetarSkyIllustration(cloud);
         const coverage=cloud?.range||'nem számszerűsíthető';
         const layerChips=(cloud?.layers||[]).map(x=>`<span><b>${gwEsc(x.cover)}${pwsMetarOktasText(x.cover)?' · '+gwEsc(pwsMetarOktasText(x.cover)):''}</b>${x.base!==null?' · '+gwEsc(pwsMetarHeightText(x.base)):''}${x.type?' · '+gwEsc(x.type):''}</span>`).join('');
+        const hasOktasAmount = (cloud?.layers||[]).length > 0 || cloud?.cover === 'SKC';
         const cloudAmountText = (cloud?.layers||[]).length
             ? cloud.layers.map(x=>String(x.cover)+(pwsMetarOktasText(x.cover)?' '+pwsMetarOktasText(x.cover):'')).join(' · ')
             : (cloud?.cover==='SKC'?'SKC · 0/8':(cloud?.cover||'—'));
-        const percent=`<div class="pws-pro-metar-cover"><div><span>Jelentett felhőmennyiség · oktás</span><strong>${gwEsc(cloudAmountText)}</strong></div><small>${gwEsc(cloud?.plain||'A jelentés nem közöl számszerű felhőmennyiséget.')}</small></div>`;
+        const percent=`<div class="pws-pro-metar-cover"><div><span>${hasOktasAmount?'Jelentett felhőmennyiség · oktás':'Felhőadat-kód · METAR'}</span><strong>${gwEsc(cloudAmountText)}</strong></div><small>${gwEsc(cloud?.plain||'A jelentés nem közöl számszerű felhőmennyiséget.')}</small></div>`;
         const metarNum = value => value!==null && value!==undefined && value!=='' && Number.isFinite(Number(value));
         const visRaw = ob.visib!==undefined && ob.visib!==null ? String(ob.visib).trim() : '';
         const visParsed = parseFloat(visRaw.replace(/[^0-9.]/g,''));
-        const visText = Number.isFinite(visParsed) ? `${(visParsed*1.609344).toFixed(1)} km${/[+>]$/.test(visRaw)?' vagy több':''}` : null;
+        const rawMetarText = String(ob.rawOb||ob.raw||'').toUpperCase();
+        const rawMetricVis = rawMetarText.match(/(?:^|\\s)(9999|[0-9]{4})(?=\\s|$)/);
+        let visText = null;
+        if (/\\bCAVOK\\b/.test(rawMetarText)) visText = '≥10 km · CAVOK';
+        else if (rawMetricVis) visText = rawMetricVis[1] === '9999' ? '≥10 km' : Number(rawMetricVis[1]).toLocaleString('hu-HU') + ' m';
+        else if (Number.isFinite(visParsed)) visText = `${/[+>]$/.test(visRaw)?'≥':''}${(visParsed*1.609344).toFixed(1)} km`;
         const windKm = metarNum(ob.wspd) ? Number(ob.wspd)*1.852 : null;
         const gustKm = metarNum(ob.wgst) ? Number(ob.wgst)*1.852 : null;
         const wxRaw = String(ob.wxString||'').toUpperCase();
