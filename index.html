@@ -1526,6 +1526,7 @@
 .pws-wg-sky-phenomenon{display:flex;flex-direction:column;gap:2px;margin-top:3px;padding:5px 7px;border:1px solid rgba(255,230,180,.26);border-radius:7px;background:rgba(95,65,35,.22);color:#fff3d6}
 .pws-wg-sky-phenomenon>b{font-size:8px;line-height:1.2;letter-spacing:.07em;color:#ffe0a6}
 .pws-wg-sky-phenomenon>span{font-size:11px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.pws-wg-sky-interpretation{margin-top:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(7,25,45,.34);color:rgba(239,247,255,.9);font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
 .pws-sky-scene-card .pws-wg-sky-layers-heading{margin:8px 0 7px!important}
 .pws-sky-scene-card .pws-wg-sky-layers-heading b{font-size:10.5px!important;line-height:1.3!important}
 .pws-sky-scene-card .pws-wg-sky-layers-heading span{font-size:10px!important;line-height:1.3!important}
@@ -5638,7 +5639,7 @@
         const skyModelEpoch = pwsSkyModelEpoch(), skyMetarEpoch = pwsMetarEpoch(pwsMetarState?.data?.observation || null);
         const skyUpdatedAt = [
             skyMetarEpoch !== null ? 'METAR ' + pwsSkyClock(skyMetarEpoch) : '',
-            skyModelEpoch !== null && skyLayers?.sources && Object.values(skyLayers.sources).includes('Open-Meteo') ? 'MODELL ' + pwsSkyClock(skyModelEpoch) : ''
+            skyModelEpoch !== null && (sky?.cloudCoverSource === 'Open-Meteo modell' || (skyLayers?.sources && Object.values(skyLayers.sources).includes('Open-Meteo'))) ? 'MODELL ' + pwsSkyClock(skyModelEpoch) : ''
         ].filter(Boolean).join(' · ') || 'Forrásidő nem érhető el';
         const skyPhenomenonHtml = sky?.phenomenonLabel
             ? '<div class="pws-wg-sky-phenomenon"><b>FELSZÍN KÖZELI JELENSÉG</b><span>' + gwEsc(sky.phenomenonLabel) + '</span></div>'
@@ -5646,6 +5647,9 @@
         const skyPctLabel = sky?.cloudCoverSource === 'Open-Meteo modell'
             ? 'MODELL · TELJES FELHŐBORÍTÁS'
             : (sky?.cloudCoverSource === 'LHNY METAR/SPECI' ? 'METAR · FELHŐBORÍTÁS' : 'FELHŐBORÍTÁS');
+        const skyInterpretationNoteHtml = sky?.metarCover === 'NCD'
+            ? '<div class="pws-wg-sky-interpretation">NCD = az LHNY automata érzékelője a saját mérési pontján nem észlelt felhőt. A közép- és magas szint külön modellbecslés; a szenzortól távolabb lévő felhő eltérhet.</div>'
+            : '';
         const skySourceFooter = 'METAR: a jelentés saját időpontja · MODELL: kb. 10 perces frissítés';
 
         // Kiegészítő, valóban helyi reptéri megfigyelések. Nem használunk elavult METAR-t élő értékként.
@@ -5741,6 +5745,7 @@
                         <div class="pws-sky-art-wrap" aria-hidden="true"></div>
                         <div class="pws-wg-sky-layers-heading"><b>FELHŐRÉTEGEK · ALACSONY / KÖZÉP / MAGAS</b><span>${gwEsc(skyUpdatedAt)}</span></div>
                         <div class="pws-wg-sky-layer-list">${skyLayerRowsHtml}</div>
+                        ${skyInterpretationNoteHtml}
                         <div class="pws-wg-sky-source">${gwEsc(skySourceFooter)}</div>
                     </div>
 
