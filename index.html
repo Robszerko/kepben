@@ -306,7 +306,7 @@
         border: 1px solid var(--pws-wind-hero-border, #c3d6eb);
         border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 8px rgba(15, 23, 42, 0.04);
     }
-    .pws-wg-wind-hero-compass { width: clamp(82px, 21cqw, 108px); height: clamp(82px, 21cqw, 108px); flex-shrink: 0; }
+    .pws-wg-wind-hero-gauge { width: clamp(82px, 21cqw, 108px); height: clamp(82px, 21cqw, 108px); flex-shrink: 0; }
     .pws-wg-wind-hero-svg { width: 100%; height: 100%; display: block; overflow: visible; }
     #pws-hero-wind-vane { transform-box:view-box; transform-origin:60px 60px; transition:transform 1.05s cubic-bezier(.2,.82,.25,1); }
     @media (prefers-reduced-motion: reduce) { #pws-hero-wind-vane { transition:none !important; } }
@@ -519,10 +519,10 @@
     .pws-wg-err { color: #991b1b; border-color: #eab3b3; background: #fae8e8; }
 
     /* KÉPBEN! METEOROLÓGIAI MEGFIGYELŐKÖZPONT — új adatvizualizációk */
-    .pws-wg-wind-hero-compass { width: clamp(110px, 25cqw, 132px); height: clamp(110px, 25cqw, 132px); }
+    .pws-wg-wind-hero-gauge { width: clamp(110px, 25cqw, 132px); height: clamp(110px, 25cqw, 132px); }
     .pws-wg-wind-hero { position:relative; overflow:hidden; transition:box-shadow .35s ease,border-color .35s ease; }
     .pws-wg-wind-hero.is-new-reading { animation:pwsWindFlash 1.35s ease-out; }
-    .pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-compass { animation:none; }
+    .pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-gauge { animation:none; }
     @keyframes pwsWindFlash { 0% { box-shadow:0 0 0 0 rgba(14,165,233,.48), inset 0 0 0 1px rgba(255,255,255,.9); border-color:#38bdf8; } 100% { box-shadow:0 0 0 14px rgba(14,165,233,0), inset 0 0 0 1px rgba(255,255,255,.9); } }
     @keyframes pwsWindInstrumentPulse { 0% { filter:drop-shadow(0 0 0 rgba(56,189,248,0)); } 35% { filter:drop-shadow(0 0 8px rgba(56,189,248,.75)); } 100% { filter:drop-shadow(0 0 0 rgba(56,189,248,0)); } }
     .pws-pro-panel { margin-top:10px; padding:12px; border:1px solid #cbdbea; border-radius:15px; background:linear-gradient(155deg,#fff 0%,#f7fbff 100%); box-shadow:0 4px 13px rgba(20,43,76,.045),inset 0 1px 0 #fff; min-width:0; }
@@ -610,11 +610,11 @@
       .pws-pro-rose-aside { display:grid; grid-template-columns:1fr 1fr; }
       .pws-pro-legend { grid-column:1/-1; grid-template-columns:repeat(5,1fr); }
       .pws-wg-wind-hero { grid-template-columns:auto minmax(0,1fr); gap:8px; }
-      .pws-wg-wind-hero-compass { width:106px; height:106px; }
+      .pws-wg-wind-hero-gauge { width:106px; height:106px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .pws-pro-sat-image-wrap img { transition:none!important; }
-      .pws-wg-wind-hero.is-new-reading,.pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-compass { animation:none!important; }
+      .pws-wg-wind-hero.is-new-reading,.pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-gauge { animation:none!important; }
       #pws-hero-wind-needle { transition:none!important; }
     }
 
@@ -1400,7 +1400,7 @@
 .pws-wg-card.pws-wg-wind-tile .pws-wg-wind-tile-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;}
 .pws-wg-card.pws-wg-wind-tile .pws-wg-card-head{justify-content:center;margin:0;font-size:11.5px;line-height:1.15;}
 .pws-wg-wind-tile .pws-wg-wind-live-tag{display:block;max-width:100%;padding:1px 5px;font-size:8px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pws-wg-wind-tile .pws-wg-wind-hero-compass{width:62px!important;height:62px!important;flex:0 0 62px;margin:0 auto;}
+.pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:62px!important;height:62px!important;flex:0 0 62px;margin:0 auto;}
 .pws-wg-wind-tile .pws-wg-wind-hero-svg{width:100%;height:100%;}
 .pws-wg-wind-tile .pws-wg-wind-tile-reading{display:flex;align-items:baseline;justify-content:center;min-width:0;margin-top:-1px;}
 .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(18px,4.2cqw,23px);line-height:1;font-weight:850;white-space:nowrap;color:#173b5b;}
@@ -1408,7 +1408,7 @@
 .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:9.5px;line-height:1.1;font-weight:750;max-width:100%;overflow-wrap:anywhere;color:#284863;}
 .pws-wg-wind-tile .pws-wg-bf-badge{display:inline-block;max-width:100%;margin:1px 0 0;padding:2px 5px;font-size:8.5px;line-height:1.15;white-space:normal;border-radius:6px;}
 .pws-wg-wind-tile.is-new-reading{animation:pwsWindFlash 1.35s ease-out;}
-.pws-wg-wind-tile.is-new-reading .pws-wg-wind-hero-compass{animation:none;}
+.pws-wg-wind-tile.is-new-reading .pws-wg-wind-hero-gauge{animation:none;}
 @media(max-width:420px){
   .pws-wg-temp-hero-card{grid-template-columns:minmax(0,1fr) 78px;gap:3px 5px!important;padding:9px 9px!important;min-height:120px;}
   .pws-wg-temp-hero-gauge{height:68px;}
@@ -1416,7 +1416,7 @@
   .pws-wg-temp-hero-card .pws-wg-card-head{font-size:11px;}
   .pws-wg-temp-hero-card .pws-wg-temp-feels,.pws-wg-temp-hero-card .pws-wg-temp-avg{padding:3px 5px;font-size:9px;}
   .pws-wg-card.pws-wg-wind-tile{min-height:138px;padding:7px 5px!important;}
-  .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:58px!important;height:58px!important;flex-basis:58px;}
+  .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:58px!important;height:58px!important;flex-basis:58px;}
 }
 @media(prefers-reduced-motion:reduce){.pws-wg-wind-tile.is-new-reading{animation:none!important;}}
 
@@ -1427,7 +1427,7 @@
 /* A szélcsempe kapja a függőleges hely nagyobb részét; a villámfigyelő külön marad alatta. */
 .pws-wg-wind-stack{display:grid;grid-template-rows:minmax(0,1.22fr) minmax(0,.82fr);gap:7px;min-width:0;min-height:250px;height:100%;align-self:stretch;}
 .pws-wg-wind-stack .pws-wg-card.pws-wg-wind-tile{min-height:0!important;height:100%;margin:0!important;padding:7px 6px!important;gap:2px!important;justify-content:space-around!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:68px!important;height:68px!important;flex-basis:68px;margin:0 auto;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:68px!important;height:68px!important;flex-basis:68px;margin:0 auto;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:11.5px!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-live-tag{font-size:8.5px!important;padding:2px 6px!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:23px!important;}
@@ -1449,7 +1449,7 @@
 .pws-wg-lightning-foot small{flex:0 0 auto;font:700 7px/1.15 'Inter',sans-serif;color:#c4e3f3;}
 .pws-wg-lightning-source{align-self:flex-start;color:#bae6fd!important;font:750 7px/1.1 'Inter',sans-serif;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
 .pws-wg-lightning-error{color:#fde68a;font:700 7px/1.1 'Inter',sans-serif;}
-@media(max-width:420px){.pws-wg-wind-stack{min-height:240px;gap:6px;}.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:62px!important;height:62px!important;flex-basis:62px;}.pws-wg-wind-stack .pws-wg-lightning-tile{padding:6px 7px!important;}.pws-wg-lightning-count strong{font-size:24px;}}
+@media(max-width:420px){.pws-wg-wind-stack{min-height:240px;gap:6px;}.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:62px!important;height:62px!important;flex-basis:62px;}.pws-wg-wind-stack .pws-wg-lightning-tile{padding:6px 7px!important;}.pws-wg-lightning-count strong{font-size:24px;}}
 @media(prefers-reduced-motion:reduce){.pws-wg-lightning-tile{transition:none!important;}}
 
 </style>
@@ -1582,8 +1582,8 @@
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-tile-head{flex-direction:row;justify-content:space-between;align-items:center;gap:6px;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:13px!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-live-tag{font-size:9px!important;padding:3px 7px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:clamp(112px,27cqw,138px)!important;height:clamp(112px,27cqw,138px)!important;flex-basis:clamp(112px,27cqw,138px)!important;filter:drop-shadow(0 5px 10px rgba(17,63,102,.14));}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(30px,7cqw,38px)!important;font-weight:900!important;color:#123b5c!important;letter-spacing:-1.3px;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:clamp(112px,27cqw,138px)!important;height:clamp(112px,27cqw,138px)!important;flex-basis:clamp(112px,27cqw,138px)!important;filter:drop-shadow(0 5px 10px rgba(17,63,102,.14));}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(30px,7cqw,38px)!important;font-weight:900!important;letter-spacing:-1.3px;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed small{font-size:13px!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:13px!important;font-weight:850!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-bf-badge{font-size:10px!important;padding:4px 8px!important;margin:2px 0 0!important;}
@@ -1617,7 +1617,7 @@
 @media(max-width:420px){
  .pws-wg-wind-stack{min-height:300px!important;grid-template-rows:32px minmax(0,1fr)!important;}
  .pws-wg-mode-btn{font-size:9px;}
- .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:116px!important;height:116px!important;flex-basis:116px!important;}
+ .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:116px!important;height:116px!important;flex-basis:116px!important;}
  .pws-wg-lightning-body{grid-template-columns:minmax(78px,.78fr) minmax(0,1.22fr);gap:6px;}
  .pws-wg-lightning-map{width:100%;max-width:108px;}
  .pws-wg-lightning-details{gap:5px;}
@@ -3160,38 +3160,49 @@
         return res;
     }
 
+    let pwsWindMotionVisibilityBound = false;
     function pwsWgSvgWindHero(smoothAngle, accent, windSpeed, hasDirection = true) {
         const angle = Number.isFinite(Number(smoothAngle)) ? ((Number(smoothAngle) % 360) + 360) % 360 : 0;
-        const pointerColor = hasDirection ? (accent || '#38bdf8') : '#94a3b8';
-        const speed = Number.isFinite(Number(windSpeed)) ? Math.max(0,Number(windSpeed)) : 0;
-        const flowDuration = Math.max(.62,2.8-speed*.065),flowOpacity = hasDirection && speed>.3 ? Math.min(.95,.28+speed/24) : .08,flowAngle=(angle+180)%360;
+        const speedKnown = windSpeed !== null && windSpeed !== undefined && windSpeed !== '' && Number.isFinite(Number(windSpeed));
+        const speed = speedKnown ? Math.max(0, Number(windSpeed)) : 0;
+        const speedColor = speedKnown ? getWindSpeedColor(speed) : '#94a3b8';
+        if (!pwsWindMotionVisibilityBound) {
+            const syncVisibility = () => document.documentElement.classList.toggle('pws-page-hidden', document.visibilityState !== 'visible');
+            syncVisibility();
+            document.addEventListener('visibilitychange', syncVisibility, { passive: true });
+            pwsWindMotionVisibilityBound = true;
+        }
+        let remainingKnots = Math.max(0, Math.round((speed / 1.852) / 5) * 5);
+        let barbY = 23, barbMarkup = '';
+        while (remainingKnots >= 50 && barbY <= 39) {
+            barbMarkup += '<path d="M60 ' + barbY + ' L73 ' + (barbY+5) + ' L60 ' + (barbY+10) + ' Z" fill="' + speedColor + '" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>';
+            remainingKnots -= 50; barbY += 11;
+        }
+        while (remainingKnots >= 10 && barbY <= 53) {
+            barbMarkup += '<path d="M60 ' + barbY + ' L70 ' + (barbY-5) + '" fill="none" stroke="' + speedColor + '" stroke-width="3" stroke-linecap="round"/>';
+            remainingKnots -= 10; barbY += 6.5;
+        }
+        if (remainingKnots >= 5 && barbY <= 56) {
+            barbMarkup += '<path d="M60 ' + barbY + ' L65 ' + (barbY-2.5) + '" fill="none" stroke="' + speedColor + '" stroke-width="2.5" stroke-linecap="round"/>';
+        }
         const ticks = Array.from({length:36}, (_,i) => {
             const major = i % 9 === 0, medium = i % 3 === 0;
-            return `<line x1="60" y1="9" x2="60" y2="${major?17:(medium?14:12)}" transform="rotate(${i*10} 60 60)" stroke="${major?'#d7e8f8':'#8aa9c7'}" stroke-width="${major?1.8:(medium?1.2:.8)}" stroke-linecap="round" opacity="${major?'.95':'.58'}"/>`;
+            return '<line x1="60" y1="8" x2="' + '60' + '" y2="' + (major?17:(medium?14:11.5)) + '" transform="rotate(' + (i*10) + ' 60 60)" stroke="' + (major?'#6e8da9':'#a6bfd3') + '" stroke-width="' + (major?1.8:(medium?1.2:.8)) + '" stroke-linecap="round" opacity="' + (major?'.95':'.62') + '"/>';
         }).join('');
-        return `<svg class="pws-wg-wind-hero-svg pws-wg-wind-premium-svg" viewBox="0 0 120 120" role="img" aria-label="Szélirány-iránytű. A nyíl a szél érkezési irányára mutat, a fokérték a PWS méréséből származik.">
-          <defs>
-            <radialGradient id="pwsWindCompassFace" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#edf5fd"/><stop offset="1" stop-color="#dce9f6"/></radialGradient>
-            <linearGradient id="pwsWindNeedle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".48" stop-color="${pointerColor}"/><stop offset="1" stop-color="#24527c"/></linearGradient>
-          </defs>
-          <circle cx="60" cy="60" r="56" fill="#173b5c" opacity=".10"/>
-          <circle cx="60" cy="60" r="53" fill="url(#pwsWindCompassFace)" stroke="#8faecb" stroke-width="1.6"/>
-          <circle cx="60" cy="60" r="44" fill="none" stroke="#c6d8e9" stroke-width="1"/>
-          ${ticks}
-          <path d="M60 21V99M21 60H99" stroke="#b7cadd" stroke-width=".8" opacity=".55"/>
-          <text x="60" y="27" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="900">É</text>
-          <text x="94" y="63.5" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">K</text>
-          <text x="60" y="103" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">D</text>
-          <text x="26" y="63.5" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">Ny</text>
-          <g class="pws-wg-wind-flow" style="transform:rotate(${flowAngle.toFixed(1)}deg);transform-origin:60px 60px;opacity:${flowOpacity.toFixed(2)};--pws-wind-flow-duration:${flowDuration.toFixed(2)}s"><path d="M20 42 C35 34 47 34 61 42 S83 50 100 41"/><path d="M18 60 C36 54 46 54 60 60 S82 66 102 59"/><path d="M20 78 C35 70 48 70 62 78 S84 85 100 77"/></g>
-          <g id="pws-hero-wind-vane" style="transform:rotate(${angle.toFixed(1)}deg);transform-origin:60px 60px;transform-box:view-box;transition:transform 1.05s cubic-bezier(.2,.82,.25,1)">
-            <path d="M60 20L68 62L60 55L52 62Z" fill="${pointerColor}" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M60 100L53 61L60 67L67 61Z" fill="#6785a2" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/>
-            <path d="M60 29V51" stroke="#ffffff" stroke-width="1" opacity=".55" stroke-linecap="round"/>
-          </g>
-          <circle cx="60" cy="60" r="5.8" fill="#183b5b" stroke="#ffffff" stroke-width="1.8"/>
-          <circle cx="60" cy="60" r="2" fill="${pointerColor}"/>
-        </svg>`;
+        const flowDuration = Math.max(1.7, 4.1 - speed * .045);
+        const flowAngle = (angle + 180) % 360;
+        const flow = hasDirection && speed > .3
+            ? '<g class="pws-wg-wind-flow" style="transform:rotate(' + flowAngle.toFixed(1) + 'deg);transform-origin:60px 60px;opacity:.82;--pws-wind-flow-duration:' + flowDuration.toFixed(2) + 's"><g class="pws-wg-wind-particle"><path d="M60 43 L60 49" stroke="' + speedColor + '" stroke-width="2.2" stroke-linecap="round" opacity=".58"/><circle cx="60" cy="41" r="2.6" fill="' + speedColor + '" stroke="#ffffff" stroke-width="1"/></g></g>'
+            : '';
+        const barb = hasDirection
+            ? '<path d="M60 60 L60 18" fill="none" stroke="' + speedColor + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="60" cy="18" r="2.2" fill="' + speedColor + '"/>' + barbMarkup
+            : '<path d="M60 60 L60 27" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 4"/><text x="60" y="22" text-anchor="middle" fill="#64748b" font-size="8" font-weight="800">?</text>';
+        return '<svg class="pws-wg-wind-hero-svg pws-wg-wind-premium-svg" viewBox="0 0 120 120" role="img" aria-label="Meteorológiai szélzászló. A rúd a szél érkezési irányát, a tollak a sebességét mutatják.">' +
+          '<defs><radialGradient id="pwsWindBarbFace" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#edf5fd"/><stop offset="1" stop-color="#dce9f6"/></radialGradient></defs>' +
+          '<circle cx="60" cy="60" r="56" fill="#173b5c" opacity=".08"/><circle cx="60" cy="60" r="53" fill="url(#pwsWindBarbFace)" stroke="#8faecb" stroke-width="1.6"/><circle cx="60" cy="60" r="44" fill="none" stroke="#c6d8e9" stroke-width="1"/>' +
+          ticks + '<circle cx="60" cy="60" r="32" fill="none" stroke="#d4e2ed" stroke-width=".8" stroke-dasharray="1.5 4" opacity=".8"/>' + flow +
+          '<g id="pws-hero-wind-vane" style="transform:rotate(' + angle.toFixed(1) + 'deg);transform-origin:60px 60px;transform-box:view-box;transition:transform 1.05s cubic-bezier(.2,.82,.25,1)">' + barb + '</g>' +
+          '<circle cx="60" cy="60" r="7" fill="#173b5c" stroke="#ffffff" stroke-width="2"/><circle cx="60" cy="60" r="2.8" fill="' + speedColor + '"/></svg>';
     }
     function pwsWgSvgTemp(temp, avgTemp, accent) {
         const angleFor = t => -125 + Math.max(0, Math.min(1, (t + 20) / 65)) * 250, curA = Number.isFinite(Number(temp)) ? angleFor(Number(temp)) : 0, avgA = Number.isFinite(Number(avgTemp)) ? angleFor(Number(avgTemp)) : null;
@@ -5898,7 +5909,7 @@
                                 <span class="pws-wg-card-head">${pwsSvgIcon('wind')} Szél</span>
                                 <span id="pws-hero-wind-live-tag" class="pws-wg-wind-live-tag ${windState.sourceIsOm ? 'is-om' : ''}">${gwEsc(windState.sourceTag)}</span>
                             </div>
-                            <div class="pws-wg-wind-hero-compass">${pwsWgSvgWindHero(smoothAng, themes.wTheme.accent, windState.speed, windState.dirDeg !== null)}</div>
+                            <div class="pws-wg-wind-hero-gauge">${pwsWgSvgWindHero(smoothAng, themes.wTheme.accent, windState.speed, windState.dirDeg !== null)}</div>
                             <div class="pws-wg-wind-tile-reading"><span id="pws-hero-wind-speed" class="pws-wg-wind-hero-speed" style="color:${windState.speed !== null && Number.isFinite(windState.speed) ? getWindSpeedColor(windState.speed) : '#1e293b'}">${gwEsc(pwsWgNum(windState.speed, 1))}<small>km/h</small></span></div>
                             <span id="pws-hero-wind-dir-text" class="pws-wg-wind-hero-dir">${gwEsc(windState.dirText)}</span>
                             <span id="pws-hero-wind-bf-badge" class="pws-wg-bf-badge" style="color:${gwEsc(windState.beaufort.color)};background:${gwEsc(windState.beaufort.bg)};border:1px solid ${gwEsc(windState.beaufort.border)}">${gwEsc(windState.beaufort.label)}</span>
