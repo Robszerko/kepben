@@ -5904,6 +5904,9 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             ? (observedCloud.layers?.length ? observedCloud.layers.length + ' jelentett réteg' : (observedCloud.cover || '—'))
             : '—';
         const skyPctLabel = 'METAR · JELENTÉS';
+        const skyPhenomenonHtml = sky?.phenomenonLabel
+            ? '<div class="pws-wg-sky-phenomenon"><b>FELSZÍN KÖZELI JELENSÉG</b><span>' + gwEsc(sky.phenomenonLabel) + '</span></div>'
+            : '';
         const observedMetarStamp = observedMetarEpoch !== null
             ? 'LHNY · ' + pwsSkyClock(observedMetarEpoch) + ' · ' + pwsMetarAgeLabel(observedMetar)
             : 'Megfigyelési idő nem érhető el';
