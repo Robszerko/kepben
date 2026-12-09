@@ -5593,9 +5593,9 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const visRaw = ob.visib!==undefined && ob.visib!==null ? String(ob.visib).trim() : '';
         const visParsed = parseFloat(visRaw.replace(/[^0-9.]/g,''));
         const rawMetarText = String(ob.rawOb||ob.raw||'').toUpperCase();
-        const rawMetricVis = rawMetarText.match(/(?:^|\\s)(9999|[0-9]{4})(?=\\s|$)/);
+        const rawMetricVis = rawMetarText.match(/(?:^|\s)(9999|[0-9]{4})(?=\s|$)/);
         let visText = null;
-        if (/\\bCAVOK\\b/.test(rawMetarText)) visText = '≥10 km · CAVOK';
+        if (/\bCAVOK\b/.test(rawMetarText)) visText = '≥10 km · CAVOK';
         else if (rawMetricVis) visText = rawMetricVis[1] === '9999' ? '≥10 km' : Number(rawMetricVis[1]).toLocaleString('hu-HU') + ' m';
         else if (Number.isFinite(visParsed)) visText = `${/[+>]$/.test(visRaw)?'≥':''}${(visParsed*1.609344).toFixed(1)} km`;
         const windKm = metarNum(ob.wspd) ? Number(ob.wspd)*1.852 : null;
