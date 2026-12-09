@@ -1422,6 +1422,33 @@
 
 </style>
 
+
+/* A szél és a friss, helyi LINET villámfigyelő együtt tölti ki az égkép melletti oszlopot. */
+.pws-wg-wind-stack{display:grid;grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr);gap:7px;min-width:0;min-height:222px;height:100%;align-self:stretch;}
+.pws-wg-wind-stack .pws-wg-card.pws-wg-wind-tile{min-height:0!important;height:100%;margin:0!important;padding:5px 5px!important;gap:1px!important;justify-content:space-around!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:48px!important;height:48px!important;flex-basis:48px;margin:0 auto;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:10.5px!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:20px!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:9px!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-bf-badge{font-size:8px!important;margin:0!important;padding:1px 5px!important;}
+.pws-wg-lightning-tile{min-height:0!important;height:100%;width:100%;padding:7px 8px!important;gap:3px!important;align-items:stretch!important;justify-content:space-between!important;text-align:left!important;overflow:hidden;background:linear-gradient(145deg,#102a49 0%,#174b70 58%,#0b6575 100%)!important;border:1px solid #2c6685!important;color:#f0f9ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 7px rgba(15,23,42,.08)!important;}
+.pws-wg-lightning-head{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;}
+.pws-wg-lightning-tile .pws-wg-card-head{margin:0!important;color:#f0f9ff!important;font-size:10px!important;gap:4px!important;white-space:nowrap;}
+.pws-wg-lightning-status{flex:0 0 auto;max-width:76px;padding:2px 4px;border:1px solid rgba(186,230,253,.28);border-radius:99px;background:rgba(255,255,255,.1);color:#e0f2fe;font:800 7px/1.1 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pws-wg-lightning-status.is-fresh{background:rgba(34,197,94,.18);border-color:rgba(134,239,172,.38);color:#bbf7d0;}
+.pws-wg-lightning-status.is-stale{background:rgba(245,158,11,.17);border-color:rgba(253,230,138,.34);color:#fde68a;}
+.pws-wg-lightning-count{display:flex;align-items:baseline;gap:5px;line-height:1;min-width:0;}
+.pws-wg-lightning-count strong{font:900 27px/1 'Space Mono',monospace;letter-spacing:-1px;color:#fff;font-variant-numeric:tabular-nums;}
+.pws-wg-lightning-count span{font:750 8px/1.2 'Inter',sans-serif;color:#d9effc;}
+.pws-wg-lightning-latest{font:750 8px/1.25 'Inter',sans-serif;color:#f0f9ff;overflow-wrap:anywhere;min-height:19px;}
+.pws-wg-lightning-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;color:#c4e3f3;font:700 7px/1.15 'Inter',sans-serif;}
+.pws-wg-lightning-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pws-wg-lightning-foot small{flex:0 0 auto;font:700 7px/1.15 'Inter',sans-serif;color:#c4e3f3;}
+.pws-wg-lightning-source{align-self:flex-start;color:#bae6fd!important;font:750 7px/1.1 'Inter',sans-serif;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
+.pws-wg-lightning-error{color:#fde68a;font:700 7px/1.1 'Inter',sans-serif;}
+@media(max-width:420px){.pws-wg-wind-stack{min-height:222px;gap:6px;}.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:45px!important;height:45px!important;flex-basis:45px;}.pws-wg-lightning-count strong{font-size:24px;}}
+@media(prefers-reduced-motion:reduce){.pws-wg-lightning-tile{transition:none!important;}}
+
 </style>
 
 <style id="kepben-sky-card-clean-layout-20261204">
@@ -1835,6 +1862,9 @@
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
     let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null };
+    const PWS_LIGHTNING_RADIUS_KM = 30;
+    const PWS_LIGHTNING_REFRESH_MS = 2 * 60 * 1000;
+    let pwsLightningState = { localEvents: [], loading:false, error:'', lastAttemptAt:0, lastSuccessAt:0, timerId:null };
     const PWS_HUNGARY_BOUNDARY_URL = 'https://maps.pispace.eu/data-download/?file=hungary-boundary.geojson&set=hungary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
     // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
@@ -1901,11 +1931,12 @@
             if (document.hidden) markVisitorInactive();
             else { updateVisitorHeartbeat(); updateRealtimeOnlineCount(); if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); }
         }
-        if (document.hidden) { stopSpaceWeatherEngine(); pwsStopRadarPlayback(); pwsRadarStopRefreshSchedule(); pwsCountyMeteoStopSchedule(); }
+        if (document.hidden) { stopSpaceWeatherEngine(); pwsStopRadarPlayback(); pwsRadarStopRefreshSchedule(); pwsCountyMeteoStopSchedule(); pwsStopLightningEngine(); }
         if (!document.hidden) {
             if (spaceWeatherConfig && spaceWeatherConfig.enabled) startSpaceWeatherEngine();
             if (nyirWeatherConfig && nyirWeatherConfig.enabled) loadWeather();
             if (pwsInyreg42Config && pwsInyreg42Config.enabled) {
+                pwsStartLightningEngine();
                 const slotNow = Math.floor(Date.now() / OM_SYNC_SLOT_MS);
                 if (Date.now() - pwsInyreg42State.lastCurrentFetch >= 28000 || nyirOmState.lastForecastSlot !== slotNow || googleWeatherLastClientSlot !== slotNow) fetchPwsInyreg42Data(false);
                 refreshPwsMapsIfDue(true);
@@ -4851,6 +4882,131 @@
         }
     }
 
+
+    // HungaroMet ODP · OMSZ/LINET villámadatok: az aktuális napi ZIP folyamatosan bővül, 2 percenként frissül.
+    // A helyi panel a Nyíregyháza középpontjától számított 30 km-en belüli, elmúlt 60 perces észleléseket mutatja.
+    function pwsLightningDateKeyUtc(date = new Date()) {
+        return String(date.getUTCFullYear()) + String(date.getUTCMonth()+1).padStart(2,'0') + String(date.getUTCDate()).padStart(2,'0');
+    }
+    function pwsLightningDistanceKm(lat1,lon1,lat2,lon2) {
+        const rad=value=>Number(value)*Math.PI/180, dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+        const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+        return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)));
+    }
+    async function pwsLightningUnzipText(buffer) {
+        const view=new DataView(buffer),bytes=new Uint8Array(buffer);
+        let eocd=-1;
+        for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+            if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+        }
+        if(eocd<0)throw new Error('A LINET ZIP-állomány vége nem olvasható.');
+        const entryCount=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);
+        let cursor=centralOffset,chosen=null;
+        for(let i=0;i<entryCount&&cursor+46<=bytes.length;i++){
+            if(view.getUint32(cursor,true)!==0x02014b50)break;
+            const method=view.getUint16(cursor+10,true),compressedSize=view.getUint32(cursor+20,true),uncompressedSize=view.getUint32(cursor+24,true);
+            const nameLen=view.getUint16(cursor+28,true),extraLen=view.getUint16(cursor+30,true),commentLen=view.getUint16(cursor+32,true),localOffset=view.getUint32(cursor+42,true);
+            const name=new TextDecoder().decode(bytes.subarray(cursor+46,cursor+46+nameLen));
+            if(!chosen&&/\.txt$/i.test(name))chosen={method,compressedSize,uncompressedSize,localOffset,name};
+            cursor+=46+nameLen+extraLen+commentLen;
+        }
+        if(!chosen)throw new Error('A LINET ZIP-ben nem található TXT adatfájl.');
+        const local=chosen.localOffset;
+        if(local+30>bytes.length||view.getUint32(local,true)!==0x04034b50)throw new Error('A LINET ZIP helyi fejléce hibás.');
+        const localNameLen=view.getUint16(local+26,true),localExtraLen=view.getUint16(local+28,true);
+        const start=local+30+localNameLen+localExtraLen,end=start+chosen.compressedSize;
+        if(end>bytes.length)throw new Error('A LINET ZIP adattartalma csonka.');
+        const compressed=bytes.slice(start,end);
+        let output;
+        if(chosen.method===0)output=compressed;
+        else if(chosen.method===8){
+            if(typeof DecompressionStream==='undefined')throw new Error('A böngésző nem támogatja a LINET ZIP kitömörítését.');
+            const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            output=new Uint8Array(await new Response(stream).arrayBuffer());
+        } else throw new Error('Nem támogatott LINET ZIP tömörítési mód: '+chosen.method);
+        if(chosen.uncompressedSize&&output.length!==chosen.uncompressedSize)throw new Error('A LINET TXT mérete eltér a ZIP fejlécétől.');
+        return new TextDecoder('utf-8').decode(output);
+    }
+    function pwsLightningParseLocalEvents(text,now=Date.now()) {
+        const minEpoch=now-60*60000,maxEpoch=now+3*60000,events=[];
+        const lat0=Number(NYIREGYHAZA_LAT),lon0=Number(NYIREGYHAZA_LON);
+        for(const line of String(text||'').split(/\r?\n/)){
+            const fields=line.trim().split(/\s+/);
+            if(fields.length<6||! /^\d{8}$/.test(fields[0])||! /^\d{2}:\d{2}:\d{2}/.test(fields[1]))continue;
+            const lat=Number(fields[2]),lon=Number(fields[3]),type=Number(fields[5]);
+            if(!Number.isFinite(lat)||!Number.isFinite(lon)||![1,2].includes(type))continue;
+            const day=fields[0],parts=fields[1].split(':'),secParts=parts[2].split('.');
+            const year=Number(day.slice(0,4)),month=Number(day.slice(4,6))-1,date=Number(day.slice(6,8));
+            const wholeSeconds=Number(secParts[0]),fraction=secParts[1]?Number('0.'+secParts[1]):0;
+            if(!Number.isFinite(wholeSeconds)||!Number.isFinite(fraction))continue;
+            const epoch=Date.UTC(year,month,date,Number(parts[0]),Number(parts[1]),wholeSeconds,Math.round(fraction*1000));
+            if(!Number.isFinite(epoch)||epoch<minEpoch||epoch>maxEpoch)continue;
+            const distanceKm=pwsLightningDistanceKm(lat0,lon0,lat,lon);
+            if(distanceKm>PWS_LIGHTNING_RADIUS_KM)continue;
+            events.push({epoch,distanceKm,type,lat,lon});
+        }
+        events.sort((a,b)=>a.epoch-b.epoch);
+        return events;
+    }
+    async function pwsFetchLightning(force=false) {
+        const state=pwsLightningState,now=Date.now();
+        if(!pwsInyreg42Config?.enabled||document.visibilityState!=='visible'||state.loading)return false;
+        if(!force&&state.lastAttemptAt&&now-state.lastAttemptAt<PWS_LIGHTNING_REFRESH_MS-10000)return false;
+        state.loading=true;state.lastAttemptAt=now;
+        try{
+            const day=pwsLightningDateKeyUtc(new Date());
+            const url='https://odp.met.hu/weather/lightning/alha/alha'+day+'_0000.txt.zip?v='+now;
+            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+            let response;
+            try{response=await fetch(url,{cache:'no-store',mode:'cors',credentials:'omit',signal:controller.signal,headers:{'Accept':'application/zip,application/octet-stream'}});}
+            finally{clearTimeout(timeout);}
+            if(!response?.ok)throw new Error('HungaroMet LINET HTTP '+(response?.status||'hálózati hiba'));
+            const zip=await response.arrayBuffer();
+            if(!zip.byteLength)throw new Error('A HungaroMet LINET adatfájl üres.');
+            const txt=await pwsLightningUnzipText(zip);
+            state.localEvents=pwsLightningParseLocalEvents(txt,Date.now());
+            state.lastSuccessAt=Date.now();state.error='';
+            return true;
+        }catch(error){
+            state.error=error?.name==='AbortError'?'A LINET adatforrás 15 másodpercen belül nem válaszolt.':(error?.message||String(error));
+            return false;
+        }finally{
+            state.loading=false;
+            const tile=document.querySelector('[data-gw-key="pws-lightning-tile"]');
+            if(tile)tile.outerHTML=pwsRenderLightningMiniTile();
+        }
+    }
+    function pwsRenderLightningMiniTile() {
+        const state=pwsLightningState,now=Date.now(),hasData=state.lastSuccessAt>0;
+        const ageMin=hasData?Math.max(0,(now-state.lastSuccessAt)/60000):Infinity;
+        const stale=ageMin>8,status=state.loading&&!hasData?'BETÖLTÉS':!hasData?(state.error?'NEM ELÉRHETŐ':'ADATRA VÁR'):(stale?'KÉSLELTETETT':'LINET · FRISS');
+        const statusClass=hasData&&!stale?'is-fresh':state.error||stale?'is-stale':'';
+        const count=hasData?state.localEvents.length:'—';
+        const latest=hasData?state.localEvents[state.localEvents.length-1]||null:null;
+        const time=latest?new Intl.DateTimeFormat('hu-HU',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Budapest'}).format(new Date(latest.epoch)):'';
+        const latestText=latest?('Legutóbbi: '+time+' · '+latest.distanceKm.toFixed(1).replace('.',',')+' km'):
+            (hasData?'Nincs helyi villámészlelés az elmúlt órában':(state.error?'A LINET-adat most nem olvasható be':'LINET-adat betöltése…'));
+        const latestType=latest?(latest.type===1?'Lecsapó villám':'Felhővillám'):'Nyíregyháza · 30 km-es körzet';
+        const updated=hasData?'Frissítve '+new Intl.DateTimeFormat('hu-HU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'}).format(new Date(state.lastSuccessAt)):'';
+        return '<div class="pws-wg-card pws-wg-lightning-tile" data-gw-key="pws-lightning-tile">'+
+            '<div class="pws-wg-lightning-head"><span class="pws-wg-card-head">'+pwsSvgIcon('bolt')+' Villámfigyelő</span><span class="pws-wg-lightning-status '+statusClass+'">'+status+'</span></div>'+
+            '<div class="pws-wg-lightning-count"><strong>'+count+'</strong><span>észlelés · 60 perc</span></div>'+
+            '<div class="pws-wg-lightning-latest">'+gwEsc(latestText)+'</div>'+
+            '<div class="pws-wg-lightning-foot"><span>'+gwEsc(latestType)+'</span><small>'+gwEsc(updated||'HungaroMet LINET · ODP')+'</small></div>'+
+            (state.error&&hasData?'<div class="pws-wg-lightning-error" title="'+gwEsc(state.error)+'">Az utolsó frissítés nem sikerült</div>':'')+
+            '<a class="pws-wg-lightning-source" href="https://odp.met.hu/weather/lightning/" target="_blank" rel="noopener noreferrer">HungaroMet villámadatok ↗</a>'+
+            '</div>';
+    }
+    function pwsStopLightningEngine() {
+        if(pwsLightningState.timerId){clearInterval(pwsLightningState.timerId);pwsLightningState.timerId=null;}
+    }
+    function pwsStartLightningEngine() {
+        if(!pwsInyreg42Config?.enabled||document.visibilityState!=='visible'){pwsStopLightningEngine();return;}
+        if(pwsLightningState.timerId)return;
+        if(!pwsLightningState.lastAttemptAt||Date.now()-pwsLightningState.lastAttemptAt>=PWS_LIGHTNING_REFRESH_MS)pwsFetchLightning(false);
+        pwsLightningState.timerId=setInterval(()=>pwsFetchLightning(false),PWS_LIGHTNING_REFRESH_MS);
+    }
+
     const PWS_RADAR_COUNTY_MASK_CACHE = new Map();
     function pwsRadarPointInPolygon(x,y,poly) {
         let inside=false;
@@ -5643,15 +5799,18 @@
                 </div>
 
                 <div class="pws-wg-grid" data-gw-key="pws-wg-grid">
-                    <div class="pws-wg-card pws-wg-wind-hero pws-wg-wind-tile" data-gw-key="pws-wind-hero" style="--pws-wind-hero-bg:${themes.wTheme.bg};--pws-wind-hero-border:${themes.wTheme.border};--pws-card-bg:${themes.wTheme.bg};--pws-card-border:${themes.wTheme.border};--pws-val-color:${themes.wTheme.val}">
-                        <div class="pws-wg-wind-tile-head">
-                            <span class="pws-wg-card-head">${pwsSvgIcon('wind')} Szél</span>
-                            <span id="pws-hero-wind-live-tag" class="pws-wg-wind-live-tag ${windState.sourceIsOm ? 'is-om' : ''}">${gwEsc(windState.sourceTag)}</span>
+                    <div class="pws-wg-wind-stack" data-gw-key="pws-wind-stack">
+                        <div class="pws-wg-card pws-wg-wind-hero pws-wg-wind-tile" data-gw-key="pws-wind-hero" style="--pws-wind-hero-bg:${themes.wTheme.bg};--pws-wind-hero-border:${themes.wTheme.border};--pws-card-bg:${themes.wTheme.bg};--pws-card-border:${themes.wTheme.border};--pws-val-color:${themes.wTheme.val}">
+                            <div class="pws-wg-wind-tile-head">
+                                <span class="pws-wg-card-head">${pwsSvgIcon('wind')} Szél</span>
+                                <span id="pws-hero-wind-live-tag" class="pws-wg-wind-live-tag ${windState.sourceIsOm ? 'is-om' : ''}">${gwEsc(windState.sourceTag)}</span>
+                            </div>
+                            <div class="pws-wg-wind-hero-compass">${pwsWgSvgWindHero(smoothAng, themes.wTheme.accent, windState.speed, windState.dirDeg !== null)}</div>
+                            <div class="pws-wg-wind-tile-reading"><span id="pws-hero-wind-speed" class="pws-wg-wind-hero-speed" style="color:${windState.speed !== null && Number.isFinite(windState.speed) ? getWindSpeedColor(windState.speed) : '#1e293b'}">${gwEsc(pwsWgNum(windState.speed, 1))}<small>km/h</small></span></div>
+                            <span id="pws-hero-wind-dir-text" class="pws-wg-wind-hero-dir">${gwEsc(windState.dirText)}</span>
+                            <span id="pws-hero-wind-bf-badge" class="pws-wg-bf-badge" style="color:${gwEsc(windState.beaufort.color)};background:${gwEsc(windState.beaufort.bg)};border:1px solid ${gwEsc(windState.beaufort.border)}">${gwEsc(windState.beaufort.label)}</span>
                         </div>
-                        <div class="pws-wg-wind-hero-compass">${pwsWgSvgWindHero(smoothAng, themes.wTheme.accent, windState.speed, windState.dirDeg !== null)}</div>
-                        <div class="pws-wg-wind-tile-reading"><span id="pws-hero-wind-speed" class="pws-wg-wind-hero-speed" style="color:${windState.speed !== null && Number.isFinite(windState.speed) ? getWindSpeedColor(windState.speed) : '#1e293b'}">${gwEsc(pwsWgNum(windState.speed, 1))}<small>km/h</small></span></div>
-                        <span id="pws-hero-wind-dir-text" class="pws-wg-wind-hero-dir">${gwEsc(windState.dirText)}</span>
-                        <span id="pws-hero-wind-bf-badge" class="pws-wg-bf-badge" style="color:${gwEsc(windState.beaufort.color)};background:${gwEsc(windState.beaufort.bg)};border:1px solid ${gwEsc(windState.beaufort.border)}">${gwEsc(windState.beaufort.label)}</span>
+                        ${pwsRenderLightningMiniTile()}
                     </div>
 
                     <div class="pws-wg-card pws-sky-scene-card" data-gw-key="pws-card-sky" data-sky-scene="${skyVisual.scene}" style="${gwEsc(skyVisual.style || '')}">
@@ -5854,8 +6013,10 @@
         if (pwsInyreg42State.auxTimerId) { clearInterval(pwsInyreg42State.auxTimerId); pwsInyreg42State.auxTimerId = null; }
         if (pwsInyreg42State.mapTimerId) { clearInterval(pwsInyreg42State.mapTimerId); pwsInyreg42State.mapTimerId = null; }
         pwsCountyMeteoStopSchedule();
+        pwsStopLightningEngine();
         if (nyirOmState.syncTimerId) { clearTimeout(nyirOmState.syncTimerId); nyirOmState.syncTimerId = null; }
         if (!pwsInyreg42Config || !pwsInyreg42Config.enabled) return;
+        pwsStartLightningEngine();
         renderPwsInyreg42Widget();
         fetchPwsInyreg42Data(false);
         pwsFetchCountyMeteo(false);
