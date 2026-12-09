@@ -965,7 +965,7 @@
     .pws-wg-sky-layer-track{height:3px;width:100%;overflow:hidden;border-radius:99px;background:rgba(223,237,251,.19);}
     .pws-wg-sky-layer-track i{display:block;height:100%;border-radius:99px;background:var(--sky-layer-accent,#7dd3fc);box-shadow:0 0 4px rgba(125,211,252,.18);}
     .pws-wg-sky-layer-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;line-height:1;}
-    .pws-wg-sky-layer-meta>span{min-width:0;color:rgba(232,243,255,.78);font-size:6.2px;font-weight:700;white-space:nowrap;}
+    .pws-wg-sky-layer-meta>span{min-width:0;color:rgba(232,243,255,.78);font-size:6.2px;line-height:1.2;font-weight:700;white-space:normal;overflow-wrap:anywhere;}
     .pws-wg-sky-layer-meta>b{flex:0 0 auto;padding:1px 3px;border-radius:4px;font-size:5.7px;line-height:1.1;font-weight:900;letter-spacing:.01em;}
     .pws-wg-sky-layer-meta>b.is-changed{color:#fff0bd;background:rgba(180,112,20,.32);}
     .pws-wg-sky-layer-meta>b.is-fresh{color:#c8ffe0;background:rgba(22,140,83,.28);}
@@ -1564,6 +1564,10 @@
 .pws-wg-sky-phenomenon>b{font-size:8px;line-height:1.2;letter-spacing:.07em;color:#ffe0a6}
 .pws-wg-sky-phenomenon>span{font-size:11px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
 .pws-wg-sky-interpretation{margin-top:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(7,25,45,.34);color:rgba(239,247,255,.9);font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+    .pws-wg-sky-layer-interpretation{display:flex;flex-direction:column;gap:3px;}
+    .pws-wg-sky-layer-interpretation strong{font-size:8px;letter-spacing:.06em;color:#d9f6ff;}
+    .pws-wg-sky-layer-interpretation span{font-size:10px;line-height:1.3;font-weight:800;color:#fff;}
+    .pws-wg-sky-layer-interpretation small{font-size:8px;line-height:1.25;font-weight:600;color:rgba(232,243,255,.78);}
 .pws-sky-scene-card .pws-wg-sky-layers-heading{margin:8px 0 7px!important}
 .pws-sky-scene-card .pws-wg-sky-layers-heading b{font-size:10.5px!important;line-height:1.3!important}
 .pws-sky-scene-card .pws-wg-sky-layers-heading span{font-size:10px!important;line-height:1.3!important}
@@ -5900,15 +5904,33 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const skySourceStr = sky ? (String(sky.source || '').includes('METAR') && String(sky.source || '').includes('Open-Meteo') ? 'LHNY METAR + Open-Meteo modell' : (String(sky.source || '').includes('METAR') ? 'LHNY METAR/SPECI' : (String(sky.source || '').includes('Open-Meteo') ? 'Open-Meteo modell' : sky.source || 'Helyi megfigyelés'))) : 'Megfigyelésre vár';
         const skyTitleDisplay = String(skyTitleStr || '').replace(/\s*[·|]\s*(?:LHNY\s+METAR\/SPECI|Open-Meteo\s+modell)\s*$/i, '').trim();
         const skySourceBadge = skySourceStr.includes('METAR') && skySourceStr.includes('Open-Meteo') ? 'LHNY + MODELL' : (skySourceStr.includes('METAR') ? 'LHNY' : (skySourceStr.includes('Open-Meteo') ? 'MODELL' : (skySourceStr.includes('PWS') ? 'PWS' : 'TARTALÉK')));
+        const skyLayerDescription = (band, levelLabel) => {
+            const raw = skyLayers?.[band];
+            if (raw === null || raw === undefined || raw === '' || !Number.isFinite(Number(raw))) return levelLabel + ' nincs adat';
+            const pct = Math.max(0, Math.min(100, Number(raw)));
+            const state = pct <= 10 ? 'derült' : (pct <= 30 ? 'kevés felhő' : (pct <= 60 ? 'részben felhős' : (pct <= 85 ? 'erősen felhős' : 'borult')));
+            return levelLabel + ' ' + state;
+        };
+        const skyLayerInterpretation = ['low','mid','high'].map((band, index) => skyLayerDescription(band, ['Alacsonyan','Középszinten','Magasan'][index]));
+        const skyLayerInterpretationHtml = sky
+            ? '<div class="pws-wg-sky-interpretation pws-wg-sky-layer-interpretation"><strong>RÉTEGENKÉNTI ÉGKÉP</strong><span>' + gwEsc(skyLayerInterpretation.join(' · ')) + '</span><small>Az egyes szintek külön becslések; a százalékok nem összeadandók. A hiányzó réteget nem következtetjük ki.</small></div>'
+            : '';
         const layerPct = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? `${Math.round(Number(value))}%` : '—';
         const layerSrc = band => skyLayers?.sources?.[band] === 'METAR' ? 'LHNY' : (skyLayers?.sources?.[band] === 'Open-Meteo' ? 'MODELL' : '—');
         const layerStamp = band => pwsSkyLayerSourceStamp(skyLayers?.sources?.[band]);
+        const layerDisplayStamp = band => {
+            const source = skyLayers?.sources?.[band], validStamp = layerStamp(band);
+            if (source !== 'Open-Meteo') return validStamp;
+            const fetchedAt = Number(nyirOmState?.lastForecastFetchAt);
+            const fetchedStamp = Number.isFinite(fetchedAt) && fetchedAt > 0 ? pwsSkyClock(fetchedAt / 1000) : '—';
+            return 'érvényes ' + validStamp + ' · lekérve ' + fetchedStamp;
+        };
         const layerStatus = band => pwsSkyLayerStatus(band, skyLayers?.[band], skyLayers?.sources?.[band], layerStamp(band));
         const renderSkyLayerRow = (band, label, accent) => {
             const rawValue = skyLayers?.[band];
             const validValue = rawValue !== null && rawValue !== undefined && rawValue !== '' && Number.isFinite(Number(rawValue));
             const value = validValue ? Math.max(0, Math.min(100, Number(rawValue))) : null;
-            const source = layerSrc(band), stamp = layerStamp(band), status = layerStatus(band);
+            const source = layerSrc(band), stamp = layerDisplayStamp(band), status = layerStatus(band);
             const statusClass = status === 'VÁLTOZOTT' ? 'is-changed' : (status === 'FRISS' ? 'is-fresh' : (status === 'STABIL' ? 'is-stable' : 'is-empty'));
             return `<div class="pws-wg-sky-layer-row" style="--sky-layer-accent:${accent}" aria-label="${label}: ${value === null ? 'nincs adat' : Math.round(value)+' százalék'}, forrás: ${source}, időpont: ${stamp}, állapot: ${status}">
                 <div class="pws-wg-sky-layer-top"><span>${label}</span><strong>${value === null ? '—' : Math.round(value)+'%'}</strong></div>
@@ -5918,9 +5940,13 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         };
         const skyLayerRowsHtml = renderSkyLayerRow('low', 'ALACSONY', '#67c8ff') + renderSkyLayerRow('mid', 'KÖZÉP', '#42d4d0') + renderSkyLayerRow('high', 'MAGAS', '#c4b5fd');
         const skyModelEpoch = pwsSkyModelEpoch(), skyMetarEpoch = pwsMetarEpoch(pwsMetarState?.data?.observation || null);
+        const skyModelUsed = !!(skyLayers?.sources && Object.values(skyLayers.sources).includes('Open-Meteo'));
+        const skyModelFetchEpoch = Number(nyirOmState?.lastForecastFetchAt) > 0 ? Number(nyirOmState.lastForecastFetchAt) / 1000 : null;
         const skyUpdatedAt = [
             skyMetarEpoch !== null ? 'METAR ' + pwsSkyClock(skyMetarEpoch) : '',
-            skyModelEpoch !== null && (sky?.cloudCoverSource === 'Open-Meteo modell' || (skyLayers?.sources && Object.values(skyLayers.sources).includes('Open-Meteo'))) ? 'MODELL ' + pwsSkyClock(skyModelEpoch) : ''
+            skyModelEpoch !== null && (sky?.cloudCoverSource === 'Open-Meteo modell' || skyModelUsed)
+                ? 'MODELL érv. ' + pwsSkyClock(skyModelEpoch) + (skyModelFetchEpoch !== null ? ' · lekérve ' + pwsSkyClock(skyModelFetchEpoch) : '')
+                : ''
         ].filter(Boolean).join(' · ') || 'Forrásidő nem érhető el';
         const skyPhenomenonHtml = sky?.phenomenonLabel
             ? '<div class="pws-wg-sky-phenomenon"><b>FELSZÍN KÖZELI JELENSÉG</b><span>' + gwEsc(sky.phenomenonLabel) + '</span></div>'
@@ -5931,7 +5957,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const skyInterpretationNoteHtml = sky?.metarCover === 'NCD'
             ? '<div class="pws-wg-sky-interpretation">NCD = az LHNY automata érzékelője a saját mérési pontján nem észlelt felhőt. A közép- és magas szint külön modellbecslés; a szenzortól távolabb lévő felhő eltérhet.</div>'
             : '';
-        const skySourceFooter = 'METAR: a jelentés saját időpontja · MODELL: kb. 10 perces frissítés';
+        const skySourceFooter = 'METAR: tényleges megfigyelési idő · MODELL: érvényességi idő és lekérés külön jelölve';
 
         // Kiegészítő, valóban helyi reptéri megfigyelések. Nem használunk elavult METAR-t élő értékként.
         const metarTileOb = pwsMetarState?.data?.observation || null;
@@ -6032,6 +6058,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                         <div class="pws-sky-art-wrap" aria-hidden="true"></div>
                         <div class="pws-wg-sky-layers-heading"><b>FELHŐRÉTEGEK · ALACSONY / KÖZÉP / MAGAS</b><span>${gwEsc(skyUpdatedAt)}</span></div>
                         <div class="pws-wg-sky-layer-list">${skyLayerRowsHtml}</div>
+                        ${skyLayerInterpretationHtml}
                         ${skyInterpretationNoteHtml}
                         <div class="pws-wg-sky-source">${gwEsc(skySourceFooter)}</div>
                     </div>
