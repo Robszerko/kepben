@@ -2924,13 +2924,21 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
 
             const isSurfaceObscuration = ['mist','fog','haze'].includes(metarWx?.phenomenonType);
             let kind = metarWx?.kind || metarKind;
+            const ncdAuto = cover === 'NCD';
+            const codeSummary = ({
+                CAVOK:'CAVOK · legalább 10 km látás, jelentős felhő és jelentős időjárási jelenség nélkül az előírt jelentési térben',
+                NSC:'NSC · nincs jelentős felhő a jelentési határig; ez nem teljes égboltfelmérés',
+                NCD:'NCD · az automata érzékelő nem észlelt felhőt; ez nem 0%-os égbolt-mérés',
+                SKC:'SKC · felhőtlen égbolt jelentve (0/8)',
+                CLR:'CLR · 12 000 ft alatt nem jelentett felhő'
+            })[cover];
             let short = ncdAuto
-                ? 'A repülőtéri automata érzékelő nem észlelt felhőt'
-                : (isSurfaceObscuration ? metarCloud.label : (metarWx?.label || ({
+                ? 'NCD · az automata érzékelő nem észlelt felhőt (nem 0%-os égbolt-mérés)'
+                : (codeSummary || (isSurfaceObscuration ? metarCloud.label : (metarWx?.label || ({
                     FEW: 'Alig felhős', SCT: 'Változóan felhős', BKN: 'Erősen felhős', OVC: 'Borult', VV: 'Ködös / az égbolt nem látható',
                     CAVOK: 'Jó látás · nincs jelentős alacsony felhő', NSC: 'Nincs jelentős alacsony felhő',
                     NCD: 'A mérőrendszer nem észlelt felhőt', SKC: 'Derült égbolt jelentve', CLR: '12 000 ft alatt nem jelentett felhő'
-                })[cover] || metarCloud.label));
+                })[cover] || metarCloud.label)));
             let source = 'LHNY METAR/SPECI';
 
             if (!metarWx && pwsWet) {
@@ -3609,11 +3617,11 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const names={FEW:'Kevés felhő',SCT:'Szórványos felhő',BKN:'Szakadozott, nagy kiterjedésű felhőzet',OVC:'Teljesen borult',VV:'Függőleges látás korlátozott'};
         const rank={FEW:1,SCT:2,BKN:3,OVC:4,VV:5};
         const coverInfo={
-            FEW:{oktas:'1–2/8',range:'kb. 13–25%',percent:19,plain:'Kevés felhő: az ég nagy része szabadon látszik.'},
-            SCT:{oktas:'3–4/8',range:'kb. 38–50%',percent:44,plain:'Szórványos felhőzet: az ég egy része felhős, nagyobb nyitott területekkel.'},
-            BKN:{oktas:'5–7/8',range:'kb. 63–88%',percent:75,plain:'Szakadozott, de meghatározó felhőzet: az ég nagyobb részét felhők fedik.'},
-            OVC:{oktas:'8/8',range:'100%',percent:100,plain:'Teljes felhőborítás: a megfigyelt égboltot összefüggő felhőtakaró fedi.'},
-            VV:{oktas:'—',range:'nem százalékos adat',percent:100,plain:'A felhőzet vagy más jelenség miatt a függőleges látás is korlátozott.'}
+            FEW:{oktas:'1–2/8',range:'1–2/8 oktás',percent:19,plain:'Kevés felhő: a jelentett felhőmennyiség 1–2 oktás a nyolcad égboltból.'},
+            SCT:{oktas:'3–4/8',range:'3–4/8 oktás',percent:44,plain:'Szórványos felhőzet: a jelentett felhőmennyiség 3–4 oktás a nyolcad égboltból.'},
+            BKN:{oktas:'5–7/8',range:'5–7/8 oktás',percent:75,plain:'Szakadozott felhőzet: a jelentett felhőmennyiség 5–7 oktás a nyolcad égboltból.'},
+            OVC:{oktas:'8/8',range:'8/8 oktás',percent:100,plain:'Borult égbolt: a jelentett felhőmennyiség 8/8 oktás.'},
+            VV:{oktas:'—',range:'függőleges látás',percent:100,plain:'A függőleges látás korlátozott; ez nem oktásban megadott felhőfedettség.'}
         };
         let items=clouds.filter(c=>c && names[c.cover]);
         if(!items.length){
@@ -3629,23 +3637,29 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             const ceiling=ceilingLayers[0]||vvLayer||null;
             const info=coverInfo[dominant.cover]||{};
             const layerText=layers.map(x=>`${x.cover}${x.base!==null?' '+Math.round(x.base).toLocaleString('hu-HU')+' ft':''}${x.type?' '+x.type:''}`).join(' · ');
+            const layerAmounts = layers.map(x => x.cover + ' ' + (coverInfo[x.cover]?.oktas || ''));
+            const layerPlain = layers.length > 1
+                ? 'A METAR ' + layers.length + ' felhőcsoportot jelent: ' + layers.map(x => x.cover + (coverInfo[x.cover]?.oktas ? ' ' + coverInfo[x.cover].oktas : '') + (x.base !== null ? ', felhőalap ' + Math.round(x.base).toLocaleString('hu-HU') + ' ft AGL' : ', alapmagasság nincs megadva') + (x.type ? ', ' + x.type : '')).join('; ') + '. A csoportok külön rétegek, nem összeadandó százalékok.'
+                : (info.plain||'A felhőzetet a repülőtéri jelentés kódja írja le.');
             return {
-                label:names[dominant.cover]||dominant.cover,cover:dominant.cover,
+                label:layers.length > 1 ? layers.length + ' jelentett felhőréteg' : (names[dominant.cover]||dominant.cover),cover:dominant.cover,
                 oktas:info.oktas||'—',range:info.range||'—',percent:info.percent??null,
-                plain:info.plain||'A felhőzetet a repülőtéri jelentés kódja írja le.',
-                base:ceiling?ceiling.base:layers.filter(x=>x.base!==null).sort((a,b)=>a.base-b.base)[0]?.base??null,
-                ceilingType:ceiling?.cover||null,layers,detail:layerText,raw
+                plain:layerPlain,base:ceiling?ceiling.base:layers.filter(x=>x.base!==null).sort((a,b)=>a.base-b.base)[0]?.base??null,
+                ceilingType:ceiling?.cover||null,layers,detail:layerText,layerAmounts,raw
             };
         }
-        if(/\bCAVOK\b/.test(raw))return {label:'Jó repülési látási viszonyok',cover:'CAVOK',oktas:'CAVOK',range:'nincs számszerű felhőfedettség',percent:null,plain:'Legalább 10 km-es látás; 5 000 ft vagy a legmagasabb szektormagasság alatt nincs jelentős felhő, és nincs jelentős időjárási jelenség.',base:null,ceilingType:null,layers:[],detail:'CAVOK',raw};
+        if(/\bCAVOK\b/.test(raw))return {label:'CAVOK · jó látási és felhőzeti feltételek',cover:'CAVOK',oktas:'nem oktásadat',range:'nincs számszerű felhőmennyiség',percent:null,plain:'CAVOK esetén a látástávolság legalább 10 km; nincs jelentős időjárási jelenség, és 5 000 ft vagy a legmagasabb minimum szektormagasság alatt nincs operatív szempontból jelentős felhő. Ez nem jelenti azt, hogy minden magasságban teljesen felhőtlen az ég.',base:null,ceilingType:null,layers:[],detail:'CAVOK',raw};
         if(/\b(NSC|NCD|SKC|CLR)\b/.test(raw)){
             const code=(raw.match(/\b(NSC|NCD|SKC|CLR)\b/)||[])[0];
-            const nsc=code==='NSC';
-            const labels={NSC:'Nincs jelentős alacsony felhő',NCD:'Az automata mérés nem észlelt felhőt',SKC:'Felhőtlen égbolt jelentve',CLR:'12 000 ft alatt nem jelentett felhő'};
-            const plainByCode={NSC:'5 000 ft alatt (vagy a szektormagasságig) nem jelentettek jelentős felhőzetet. Ez nem feltétlenül jelent teljesen felhőtlen eget.',NCD:'Az automata megfigyelőrendszer a méréskor nem észlelt felhőt.',SKC:'A megfigyelés felhőtlen égboltot jelent.',CLR:'Az automata állomás 12 000 ft alatt nem jelentett felhőt; magasabban ettől még lehet felhő.'};
-            return {label:labels[code]||'Felhő nem jelentett',cover:code,oktas:'nem oktásban megadott adat',range:'nem számszerűsíthető',percent:null,plain:plainByCode[code]||'A jelentés nem jelez felhőt az adott megfigyelési szabály szerint.',base:null,ceilingType:null,layers:[],detail:code,raw};
+            const labels={NSC:'Nincs jelentős felhő a jelentési határig',NCD:'Az automata érzékelő nem észlelt felhőt',SKC:'Felhőtlen égbolt jelentve',CLR:'12 000 ft alatt nem jelentett felhő'};
+            const plainByCode={NSC:'NSC: nincs operatív szempontból jelentős felhő a jelentési határig; a jelentés nem ad hozzá oktásértéket, és nem állít teljes magassági felhőmentességet.',NCD:'NCD: az automata felhőérzékelő a mérési pontján nem észlelt felhőt. Ez nem 0%-os teljes égbolt-mérés, és nem zárja ki a távolabbi vagy a szenzor által nem látott felhőket.',SKC:'SKC: a megfigyelés felhőtlen égboltot jelent; a felhőmennyiség 0/8.',CLR:'CLR: az automata állomás 12 000 ft alatt nem jelentett felhőt; magasabb réteg ettől még lehet.'};
+            const oktas=code==='SKC'?'0/8':'nem oktásadat';
+            return {label:labels[code]||'Felhő nem jelentett',cover:code,oktas,range:code==='SKC'?'0/8 oktás':'nem számszerűsíthető',percent:code==='SKC'?0:null,plain:plainByCode[code]||'A jelentés nem jelez felhőt az adott megfigyelési szabály szerint.',base:null,ceilingType:null,layers:[],detail:code,raw};
         }
         return {label:'A felhőzet nem dekódolható',cover:'—',oktas:'—',range:'—',percent:null,plain:'A jelentés felhőmezője üres vagy nem értelmezhető.',base:null,ceilingType:null,layers:[],detail:'A felhőadat nem áll rendelkezésre.',raw};
+    }
+    function pwsMetarOktasText(cover) {
+        return ({FEW:'1–2/8',SCT:'3–4/8',BKN:'5–7/8',OVC:'8/8',SKC:'0/8',VV:'függőleges látás'})[String(cover||'').toUpperCase()] || '';
     }
     function pwsMetarSkyIllustration(cloud){
         const cover=cloud?.cover||'—';
@@ -5569,8 +5583,11 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const ceilingLabel=cloud?.ceilingType?'Repülési felhőplafon':'Legalacsonyabb jelentett felhőalap';
         const visual=pwsMetarSkyIllustration(cloud);
         const coverage=cloud?.range||'nem számszerűsíthető';
-        const layerChips=(cloud?.layers||[]).map(x=>`<span>${gwEsc(x.cover)}${x.base!==null?' · '+gwEsc(pwsMetarHeightText(x.base)):''}${x.type?' · '+gwEsc(x.type):''}</span>`).join('');
-        const percent=cloud?.percent!==null&&cloud?.percent!==undefined?`<div class="pws-pro-metar-cover"><div><span>A kiemelt felhőréteg fedettsége</span><strong>${gwEsc(coverage)}</strong></div><div class="pws-pro-metar-cover-track"><i style="width:${Math.max(0,Math.min(100,cloud.percent))}%"></i></div><small>${gwEsc(cloud.oktas||'')}</small></div>`:'';
+        const layerChips=(cloud?.layers||[]).map(x=>`<span><b>${gwEsc(x.cover)}${pwsMetarOktasText(x.cover)?' · '+gwEsc(pwsMetarOktasText(x.cover)):''}</b>${x.base!==null?' · '+gwEsc(pwsMetarHeightText(x.base)):''}${x.type?' · '+gwEsc(x.type):''}</span>`).join('');
+        const cloudAmountText = (cloud?.layers||[]).length
+            ? cloud.layers.map(x=>String(x.cover)+(pwsMetarOktasText(x.cover)?' '+pwsMetarOktasText(x.cover):'')).join(' · ')
+            : (cloud?.cover==='SKC'?'SKC · 0/8':(cloud?.cover||'—'));
+        const percent=`<div class="pws-pro-metar-cover"><div><span>Jelentett felhőmennyiség · oktás</span><strong>${gwEsc(cloudAmountText)}</strong></div><small>${gwEsc(cloud?.plain||'A jelentés nem közöl számszerű felhőmennyiséget.')}</small></div>`;
         const metarNum = value => value!==null && value!==undefined && value!=='' && Number.isFinite(Number(value));
         const visRaw = ob.visib!==undefined && ob.visib!==null ? String(ob.visib).trim() : '';
         const visParsed = parseFloat(visRaw.replace(/[^0-9.]/g,''));
@@ -5909,14 +5926,18 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const observedCloud = observedMetarFresh ? pwsMetarCloudSummary(observedMetar) : null;
         // A felső égkép és a METAR-rétegek csak valós, friss LHNY-jelentést használnak.
         const skyLayers = observedCloud ? pwsMetarLayerProfile(observedCloud) : null;
-        const skyTitleStr = observedMetarFresh ? (sky?.short || observedCloud?.label || 'LHNY megfigyelés') : 'Nincs friss LHNY felhőmegfigyelés';
+        const skyTitleStr = observedMetarFresh
+            ? (observedCloud?.layers?.length > 1 ? observedCloud.layers.length + ' jelentett felhőréteg' : (sky?.short || observedCloud?.label || 'LHNY megfigyelés'))
+            : 'Nincs friss LHNY felhőmegfigyelés';
         const skySourceStr = observedMetarFresh ? 'LHNY METAR/SPECI · VALÓS MEGFIGYELÉS' : 'Nincs friss helyi felhőmegfigyelés';
         const skyTitleDisplay = String(skyTitleStr || '').trim();
         const skySourceBadge = observedMetarFresh ? 'VALÓS · LHNY' : 'NINCS FRISS MÉRÉS';
         const skyPctStr = observedMetarFresh
-            ? (observedCloud.layers?.length ? observedCloud.layers.length + ' jelentett réteg' : (observedCloud.cover || '—'))
+            ? (observedCloud?.layers?.length
+                ? observedCloud.layers.map(layer => String(layer.cover) + (pwsMetarOktasText(layer.cover) ? ' ' + pwsMetarOktasText(layer.cover) : '')).join(' · ')
+                : (observedCloud?.cover === 'SKC' ? '0/8 · SKC' : (['CAVOK','NSC','NCD','CLR'].includes(String(observedCloud?.cover||'')) ? String(observedCloud.cover) + ' · nem százalékos adat' : (observedCloud?.cover || '—'))))
             : '—';
-        const skyPctLabel = 'METAR · JELENTÉS';
+        const skyPctLabel = 'FELHŐMENNYISÉG · METAR';
         const skyPhenomenonHtml = sky?.phenomenonLabel
             ? '<div class="pws-wg-sky-phenomenon"><b>FELSZÍN KÖZELI JELENSÉG</b><span>' + gwEsc(sky.phenomenonLabel) + '</span></div>'
             : '';
@@ -5937,8 +5958,17 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const observedOktas = { FEW: '1–2/8', SCT: '3–4/8', BKN: '5–7/8', OVC: '8/8', VV: 'függőleges látás' };
         const describeObservedLayers = (band) => {
             const items = observedBands[band] || [];
-            if (observedCloud?.cover === 'SKC') return 'SKC · felhőtlen égbolt jelentve';
-            if (!items.length) return 'Nincs külön rétegkód jelentve';
+            if (observedCloud?.cover === 'SKC') return 'SKC · 0/8 · felhőtlen égbolt jelentve';
+            if (!items.length) {
+                const code = String(observedCloud?.cover || '');
+                const emptyMeaning = {
+                    CAVOK:'CAVOK · legalább 10 km látás; nincs jelentős felhő 5 000 ft vagy a legmagasabb minimum szektormagasság alatt, és nincs jelentős időjárási jelenség.',
+                    NSC:'NSC · nincs operatív szempontból jelentős felhő a jelentési határig; oktásértéket nem tartalmaz.',
+                    NCD:'NCD · az automata érzékelő nem észlelt felhőt; nem jelent 0%-os teljes égboltfedettséget.',
+                    CLR:'CLR · 12 000 ft alatt nem jelentett felhő; magasabb felhő ettől még lehet.'
+                };
+                return emptyMeaning[code] || 'A METAR ebben a magassági sávban nem közöl külön felhőcsoportot.';
+            }
             return items.map(layer => {
                 const amount = observedOktas[layer.cover] ? ' · ' + observedOktas[layer.cover] : '';
                 const base = layer.base !== null && layer.base !== undefined && Number.isFinite(Number(layer.base))
@@ -5951,7 +5981,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const renderObservedBand = (band, label, accent) => {
             const text = describeObservedLayers(band);
             const count = (observedBands[band] || []).length;
-            const right = observedCloud?.cover === 'SKC' ? 'SKC' : (count ? count + ' csoport' : '—');
+            const right = observedCloud?.cover === 'SKC' ? '0/8' : (count ? count + ' csoport' : (['CAVOK','NSC','NCD','CLR'].includes(String(observedCloud?.cover||'')) ? String(observedCloud.cover) : '—'));
             return '<div class="pws-wg-sky-layer-row pws-wg-sky-observed-row" style="--sky-layer-accent:' + accent + '">' +
                 '<div class="pws-wg-sky-layer-top"><span>' + label + '</span><strong>' + right + '</strong></div>' +
                 '<div class="pws-wg-sky-layer-meta"><span>' + gwEsc(text) + '</span><b class="is-fresh">JELENTVE</b></div></div>';
