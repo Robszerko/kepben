@@ -1564,6 +1564,20 @@
 .pws-wg-sky-phenomenon>b{font-size:8px;line-height:1.2;letter-spacing:.07em;color:#ffe0a6}
 .pws-wg-sky-phenomenon>span{font-size:11px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
 .pws-wg-sky-interpretation{margin-top:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(7,25,45,.34);color:rgba(239,247,255,.9);font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+    .pws-wg-sky-observed-section,.pws-wg-sky-model-section{margin-top:7px;padding:8px 9px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(5,22,40,.28);min-width:0;}
+    .pws-wg-sky-model-section{background:rgba(5,22,40,.18);border-style:dashed;}
+    .pws-wg-sky-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#fff;line-height:1.25;}
+    .pws-wg-sky-section-head strong{font-size:8px;letter-spacing:.045em;font-weight:900;color:#d9f6ff;}
+    .pws-wg-sky-section-head span{font-size:8px;font-weight:700;color:rgba(232,243,255,.8);text-align:right;}
+    .pws-wg-sky-observed-rows,.pws-wg-sky-model-rows{display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px;min-width:0;}
+    .pws-wg-sky-observed-row,.pws-wg-sky-model-row{min-height:0!important;padding:6px 7px!important;gap:4px!important;background:rgba(255,255,255,.055)!important;border-color:rgba(255,255,255,.12)!important;}
+    .pws-wg-sky-observed-row .pws-wg-sky-layer-top strong{font-size:8px!important;max-width:38%;text-align:right;white-space:normal;}
+    .pws-wg-sky-observed-row .pws-wg-sky-layer-meta>span,.pws-wg-sky-model-row .pws-wg-sky-layer-meta>span{white-space:normal;overflow-wrap:anywhere;line-height:1.25;}
+    .pws-wg-sky-model-time{margin-top:3px;color:rgba(232,243,255,.8);font-size:8px;font-weight:700;}
+    .pws-wg-sky-model-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.07);color:#eaf6ff;font-size:9px;font-weight:750;}
+    .pws-wg-sky-model-total strong{font-size:15px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;}
+    .pws-sky-observation-missing{position:absolute;left:8px;right:8px;bottom:8px;padding:4px 6px;border-radius:6px;background:rgba(5,22,40,.58);color:#fff;font-size:8px;font-weight:900;text-align:center;letter-spacing:.04em;}
+
     .pws-wg-sky-layer-interpretation{display:flex;flex-direction:column;gap:3px;}
     .pws-wg-sky-layer-interpretation strong{font-size:8px;letter-spacing:.06em;color:#d9f6ff;}
     .pws-wg-sky-layer-interpretation span{font-size:10px;line-height:1.3;font-weight:800;color:#fff;}
@@ -2557,7 +2571,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             : (allowed.has(rawKind) ? rawKind : 'partly'));
         const scene = `${isDay ? 'day' : 'night'}-${kind}`;
         // A köd/párásság a felszín közeli látást rontja; önmagában nem jelent felhőtakarót.
-        const cover = Math.max(cloud ?? (obscuration ? 0 : 38), layerCloud ?? 0);
+        const cover = sky?.observationUnavailable ? 0 : Math.max(cloud ?? (obscuration ? 0 : (sky?.source === 'LHNY METAR/SPECI' ? 0 : 38)), layerCloud ?? 0);
         const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','snow','mix'].includes(kind);
         const cloudOpacity = Math.max(0.18, Math.min(0.94, 0.22 + cover / 100 * 0.68));
         const moon = pwsWgCalcMoonPosition(now), phase = omCalcMoonPhase(now);
@@ -2600,7 +2614,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const cloudDefs = [
             {x:8,y:41,scale:1.10}, {x:36,y:53,scale:.82}, {x:62,y:35,scale:1.22}, {x:78,y:58,scale:.76}, {x:20,y:67,scale:.68}
         ];
-        let cloudCount = cover < 14 ? 0 : cover < 34 ? 1 : cover < 55 ? 2 : cover < 76 ? 3 : 5;
+        let cloudCount = sky?.observationUnavailable ? 0 : (cover < 14 ? 0 : cover < 34 ? 1 : cover < 55 ? 2 : cover < 76 ? 3 : 5);
         if (['overcast','rain','rain_heavy','drizzle','thunder','snow','mix'].includes(kind)) cloudCount = Math.max(cloudCount, 4);
         if (layerCloud !== null && layerCloud > 20) cloudCount = Math.max(cloudCount, layerCloud > 70 ? 4 : 2);
         const cloudMarkup = cloudDefs.slice(0,cloudCount).map((c,i)=>{
@@ -2631,7 +2645,8 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         if (kind === 'mix') palette = isDay ? ['#71899a','#657c8d','#bdcbd0'] : ['#26384d','#33495f','#637583'];
         const shade = isDay ? .42 : .64;
         const style = `--pws-sky-background:linear-gradient(165deg,${palette[0]} 0%,${palette[1]} 53%,${palette[2]} 100%);--pws-sky-overlay:linear-gradient(180deg,rgba(5,18,34,.04) 0%,rgba(5,18,34,${(shade*.55).toFixed(2)}) 60%,rgba(5,18,34,${shade.toFixed(2)}) 100%)`;
-        return { scene, style, art: `<div class="pws-sky-art" aria-hidden="true">${starfield}${sunOrb}${moonOrb}${cloudMarkup}${precipMarkup}</div>` };
+        const observationMissingMarkup = sky?.observationUnavailable ? '<span class="pws-sky-observation-missing">NINCS FRISS LHNY-MEGFIGYELÉS</span>' : '';
+        return { scene, style, art: `<div class="pws-sky-art" aria-hidden="true">${starfield}${sunOrb}${moonOrb}${cloudMarkup}${observationMissingMarkup}${precipMarkup}</div>` };
     }
     function gwRenderAstronomy(today, moon) {
         const astro = getNyirAstronomyData();
@@ -2901,23 +2916,11 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                 FEW: 'mostly_clear', SCT: 'partly', BKN: 'overcast', OVC: 'overcast', VV: 'fog',
                 CAVOK: 'mostly_clear', NSC: 'mostly_clear', NCD: 'clear', SKC: 'clear', CLR: 'mostly_clear'
             })[cover] || 'partly';
-            const modelLayerProfile = nyirOmState && nyirOmState.currentLayers ? nyirOmState.currentLayers : null;
-            let layerProfile = modelLayerProfile;
-            try { layerProfile = pwsMergeSkyLayerProfiles(pwsMetarLayerProfile(metarCloud), modelLayerProfile); }
-            catch (layerError) {
-                console.warn('[KÉPBEN] A felhőrétegek összevonása nem sikerült; a használható modellrétegek maradnak.', layerError);
-            }
-
-            const modelCloud = omSkyValue(nyirOmState?.currentSky?.cloudCover);
-            const ncdAuto = cover === 'NCD';
-            // NCD esetén a 0% nem teljes égboltfelmérés: a teljes felhőborítási mezőt
-            // a modell adja, a METAR pedig külön jelzi a helyi szenzor eredményét.
-            const cloudCover = ncdAuto
-                ? modelCloud
-                : (metarCloud.percent !== null && metarCloud.percent !== undefined ? metarCloud.percent : modelCloud);
-            const cloudCoverSource = ncdAuto
-                ? (modelCloud !== null ? 'Open-Meteo modell' : 'NCD · helyi érzékelő')
-                : (metarCloud.percent !== null && metarCloud.percent !== undefined ? 'LHNY METAR/SPECI' : 'Open-Meteo modell');
+            // A valós megfigyelési profil kizárólag az LHNY METAR/SPECI-ben ténylegesen
+            // jelentett felhőcsoportokat tartalmazza. Modellértékeket itt nem keverünk hozzá.
+            const layerProfile = pwsMetarLayerProfile(metarCloud);
+            const cloudCover = metarCloud.percent !== null && metarCloud.percent !== undefined ? metarCloud.percent : null;
+            const cloudCoverSource = cloudCover !== null ? 'LHNY METAR/SPECI' : 'LHNY METAR/SPECI · nincs számszerű fedettségi adat';
 
             const isSurfaceObscuration = ['mist','fog','haze'].includes(metarWx?.phenomenonType);
             let kind = metarWx?.kind || metarKind;
@@ -2928,9 +2931,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                     CAVOK: 'Jó látás · nincs jelentős alacsony felhő', NSC: 'Nincs jelentős alacsony felhő',
                     NCD: 'A mérőrendszer nem észlelt felhőt', SKC: 'Derült égbolt jelentve', CLR: '12 000 ft alatt nem jelentett felhő'
                 })[cover] || metarCloud.label));
-            let source = ncdAuto && modelCloud !== null
-                ? 'LHNY METAR/SPECI + Open-Meteo modell'
-                : 'LHNY METAR/SPECI';
+            let source = 'LHNY METAR/SPECI';
 
             if (!metarWx && pwsWet) {
                 kind = rate >= 6 ? 'rain_heavy' : 'rain';
@@ -3125,6 +3126,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                         low: omBlendMetric(cL1A ? cL1A[curHourIdx] : null, cL2A ? cL2A[curHourIdx] : null, 0.55),
                         mid: omBlendMetric(cM1A ? cM1A[curHourIdx] : null, cM2A ? cM2A[curHourIdx] : null, 0.55),
                         high: omBlendMetric(cH1A ? cH1A[curHourIdx] : null, cH2A ? cH2A[curHourIdx] : null, 0.55),
+                        cloudCover: omBlendMetric(cc1A ? cc1A[curHourIdx] : null, cc2A ? cc2A[curHourIdx] : null, 0.55),
                         time: times[curHourIdx] || null
                     };
                 }
@@ -3641,7 +3643,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             const nsc=code==='NSC';
             const labels={NSC:'Nincs jelentős alacsony felhő',NCD:'Az automata mérés nem észlelt felhőt',SKC:'Felhőtlen égbolt jelentve',CLR:'12 000 ft alatt nem jelentett felhő'};
             const plainByCode={NSC:'5 000 ft alatt (vagy a szektormagasságig) nem jelentettek jelentős felhőzetet. Ez nem feltétlenül jelent teljesen felhőtlen eget.',NCD:'Az automata megfigyelőrendszer a méréskor nem észlelt felhőt.',SKC:'A megfigyelés felhőtlen égboltot jelent.',CLR:'Az automata állomás 12 000 ft alatt nem jelentett felhőt; magasabban ettől még lehet felhő.'};
-            return {label:labels[code]||'Felhő nem jelentett',cover:code,oktas:'nem oktásban megadott adat',range:'nem számszerűsíthető',percent:nsc?null:0,plain:plainByCode[code]||'A jelentés nem jelez felhőt az adott megfigyelési szabály szerint.',base:null,ceilingType:null,layers:[],detail:code,raw};
+            return {label:labels[code]||'Felhő nem jelentett',cover:code,oktas:'nem oktásban megadott adat',range:'nem számszerűsíthető',percent:null,plain:plainByCode[code]||'A jelentés nem jelez felhőt az adott megfigyelési szabály szerint.',base:null,ceilingType:null,layers:[],detail:code,raw};
         }
         return {label:'A felhőzet nem dekódolható',cover:'—',oktas:'—',range:'—',percent:null,plain:'A jelentés felhőmezője üres vagy nem értelmezhető.',base:null,ceilingType:null,layers:[],detail:'A felhőadat nem áll rendelkezésre.',raw};
     }
@@ -3710,23 +3712,13 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             return profile;
         }
 
-        // NCD: az automata érzékelő nem észlelt felhőt a saját mérési pontján.
-        // Az LHNY magyar AIP szerint a ceilométer pontszerű; a szenzortól távolabb
-        // elhelyezkedő vagy magasabb felhők kimaradhatnak. Ezért csak az alsó,
-        // közvetlenül érzékelt réteget jelöljük 0%-nak; a közép/magas szintet
-        // a külön jelölt Open-Meteo modell egészítheti ki.
-        if (cover === 'NCD') {
-            profile.low = 0;
-            profile.sources.low = 'METAR';
-            return profile;
-        }
+        // NCD: az automata érzékelő a saját mérési pontján nem észlelt felhőt.
+        // Ez nem teljes égboltfelmérés, ezért egyik magassági sávot sem állítjuk 0%-ra.
+        if (cover === 'NCD') return profile;
 
-        // NSC/CAVOK/CLR: a jelentés alsó, jelentős felhőzet nélküli tartományát rögzítjük;
-        // a magasabb rétegekhez külön modelladatot használunk, ha elérhető.
-        if (cover === 'NSC' || cover === 'CAVOK' || cover === 'CLR') {
-            profile.low = 0;
-            profile.sources.low = 'METAR';
-        }
+        // NSC/CAVOK/CLR csak meghatározott jelentési határig zár ki jelentős felhőzetet;
+        // nem azonos a 0–3 km-es teljes alacsony réteg százalékos mérésével.
+        // Ezeknél csak a ténylegesen jelentett felhőcsoportokat jelenítjük meg.
 
         const rank = { FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 5 };
         const pct = { FEW: 19, SCT: 44, BKN: 75, OVC: 100, VV: 100 };
@@ -5897,67 +5889,111 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             </div>`;
         }
 
-        const skyLayers = sky?.layerProfile || layers;
-        const skyPctStr = (sky && sky.cloudCover !== null && sky.cloudCover !== undefined)
-            ? `${Math.round(Number(sky.cloudCover))}%` : '—';
-        const skyTitleStr = sky ? sky.short : 'Helyi égkép-adat betöltése…';
-        const skySourceStr = sky ? (String(sky.source || '').includes('METAR') && String(sky.source || '').includes('Open-Meteo') ? 'LHNY METAR + Open-Meteo modell' : (String(sky.source || '').includes('METAR') ? 'LHNY METAR/SPECI' : (String(sky.source || '').includes('Open-Meteo') ? 'Open-Meteo modell' : sky.source || 'Helyi megfigyelés'))) : 'Megfigyelésre vár';
-        const skyTitleDisplay = String(skyTitleStr || '').replace(/\s*[·|]\s*(?:LHNY\s+METAR\/SPECI|Open-Meteo\s+modell)\s*$/i, '').trim();
-        const skySourceBadge = skySourceStr.includes('METAR') && skySourceStr.includes('Open-Meteo') ? 'LHNY + MODELL' : (skySourceStr.includes('METAR') ? 'LHNY' : (skySourceStr.includes('Open-Meteo') ? 'MODELL' : (skySourceStr.includes('PWS') ? 'PWS' : 'TARTALÉK')));
-        const skyLayerDescription = (band, levelLabel) => {
-            const raw = skyLayers?.[band];
-            if (raw === null || raw === undefined || raw === '' || !Number.isFinite(Number(raw))) return levelLabel + ' nincs adat';
-            const pct = Math.max(0, Math.min(100, Number(raw)));
-            const state = pct <= 10 ? 'derült' : (pct <= 30 ? 'kevés felhő' : (pct <= 60 ? 'részben felhős' : (pct <= 85 ? 'erősen felhős' : 'borult')));
-            return levelLabel + ' ' + state;
+        const observedMetar = pwsMetarState?.data?.observation || null;
+        const observedMetarEpoch = observedMetar ? pwsMetarEpoch(observedMetar) : null;
+        const observedMetarAgeSec = observedMetarEpoch !== null ? (Date.now() / 1000 - observedMetarEpoch) : Infinity;
+        const observedMetarFresh = !!observedMetar && Number.isFinite(observedMetarAgeSec) && observedMetarAgeSec >= -300 && observedMetarAgeSec <= 90 * 60;
+        const observedCloud = observedMetarFresh ? pwsMetarCloudSummary(observedMetar) : null;
+        // A felső égkép és a METAR-rétegek csak valós, friss LHNY-jelentést használnak.
+        const skyLayers = observedCloud ? pwsMetarLayerProfile(observedCloud) : null;
+        const skyTitleStr = observedMetarFresh ? (sky?.short || observedCloud?.label || 'LHNY megfigyelés') : 'Nincs friss LHNY felhőmegfigyelés';
+        const skySourceStr = observedMetarFresh ? 'LHNY METAR/SPECI · VALÓS MEGFIGYELÉS' : 'Nincs friss helyi felhőmegfigyelés';
+        const skyTitleDisplay = String(skyTitleStr || '').trim();
+        const skySourceBadge = observedMetarFresh ? 'VALÓS · LHNY' : 'NINCS FRISS MÉRÉS';
+        const skyPctStr = observedMetarFresh
+            ? (observedCloud.layers?.length ? observedCloud.layers.length + ' jelentett réteg' : (observedCloud.cover || '—'))
+            : '—';
+        const skyPctLabel = 'METAR · JELENTÉS';
+        const observedMetarStamp = observedMetarEpoch !== null
+            ? 'LHNY · ' + pwsSkyClock(observedMetarEpoch) + ' · ' + pwsMetarAgeLabel(observedMetar)
+            : 'Megfigyelési idő nem érhető el';
+
+        const observedBands = { low: [], mid: [], high: [], unknown: [] };
+        (observedCloud?.layers || []).forEach(layer => {
+            if (layer.base === null || layer.base === undefined || !Number.isFinite(Number(layer.base))) {
+                observedBands.unknown.push(layer);
+                return;
+            }
+            const heightM = Number(layer.base) * 0.3048;
+            const band = heightM < 3000 ? 'low' : (heightM < 8000 ? 'mid' : 'high');
+            observedBands[band].push(layer);
+        });
+        const observedOktas = { FEW: '1–2/8', SCT: '3–4/8', BKN: '5–7/8', OVC: '8/8', VV: 'függőleges látás' };
+        const describeObservedLayers = (band) => {
+            const items = observedBands[band] || [];
+            if (observedCloud?.cover === 'SKC') return 'SKC · felhőtlen égbolt jelentve';
+            if (!items.length) return 'Nincs külön rétegkód jelentve';
+            return items.map(layer => {
+                const amount = observedOktas[layer.cover] ? ' · ' + observedOktas[layer.cover] : '';
+                const base = layer.base !== null && layer.base !== undefined && Number.isFinite(Number(layer.base))
+                    ? ' · ' + pwsMetarHeightText(layer.base)
+                    : ' · alapmagasság nincs megadva';
+                const type = layer.type ? ' · ' + String(layer.type) : '';
+                return String(layer.cover) + amount + base + type;
+            }).join(' / ');
         };
-        const skyLayerInterpretation = ['low','mid','high'].map((band, index) => skyLayerDescription(band, ['Alacsonyan','Középszinten','Magasan'][index]));
-        const skyLayerInterpretationHtml = sky
-            ? '<div class="pws-wg-sky-interpretation pws-wg-sky-layer-interpretation"><strong>RÉTEGENKÉNTI ÉGKÉP</strong><span>' + gwEsc(skyLayerInterpretation.join(' · ')) + '</span><small>Az egyes szintek külön becslések; a százalékok nem összeadandók. A hiányzó réteget nem következtetjük ki.</small></div>'
+        const renderObservedBand = (band, label, accent) => {
+            const text = describeObservedLayers(band);
+            const count = (observedBands[band] || []).length;
+            const right = observedCloud?.cover === 'SKC' ? 'SKC' : (count ? count + ' csoport' : '—');
+            return '<div class="pws-wg-sky-layer-row pws-wg-sky-observed-row" style="--sky-layer-accent:' + accent + '">' +
+                '<div class="pws-wg-sky-layer-top"><span>' + label + '</span><strong>' + right + '</strong></div>' +
+                '<div class="pws-wg-sky-layer-meta"><span>' + gwEsc(text) + '</span><b class="is-fresh">JELENTVE</b></div></div>';
+        };
+        const observedLayerRowsHtml = observedMetarFresh
+            ? renderObservedBand('low', 'ALACSONY · 0–3 km', '#67c8ff') +
+              renderObservedBand('mid', 'KÖZÉP · 3–8 km', '#42d4d0') +
+              renderObservedBand('high', 'MAGAS · 8 km FELETT', '#c4b5fd')
+            : '<div class="pws-wg-sky-interpretation">Nincs friss LHNY METAR/SPECI-megfigyelés. A modellbecslés ettől külön, alább látható.</div>';
+
+        const observedCodeNote = !observedMetarFresh ? ''
+            : observedCloud?.cover === 'CAVOK'
+                ? 'CAVOK: legalább 10 km látás, nincs jelentős időjárási jelenség, és 5 000 ft vagy a legmagasabb szektormagasság alatt nincs jelentős felhő. Ez nem teljes, minden magasságra kiterjedő felhőmentességi mérés.'
+                : observedCloud?.cover === 'NSC'
+                    ? 'NSC: nincs jelentős felhő az előírt alacsony jelentési határ alatt. Ez nem jelenti azt, hogy minden magasságban 0% a felhőzet.'
+                    : observedCloud?.cover === 'NCD'
+                        ? 'NCD: az automata érzékelő a saját mérési pontján nem észlelt felhőt. A távolabbi vagy a szenzor által nem látott magasabb felhőzet ettől még jelen lehet.'
+                        : observedCloud?.cover === 'CLR'
+                            ? 'CLR: az automata állomás 12 000 ft alatt nem jelentett felhőt; ez nem teljes magassági égboltfelmérés.'
+                            : observedCloud?.cover === 'SKC'
+                                ? 'SKC: a repülőtéri megfigyelés felhőtlen égboltot jelent.'
+                                : observedCloud?.layers?.length
+                                    ? 'A METAR a felhőcsoportokat kódokkal és felhőalappal jelenti. FEW/SCT/BKN/OVC: oktás szerinti fedettségi kategória, nem mesterségesen pontos százalék.'
+                                    : (observedCloud?.plain || 'A jelentés nem tartalmaz számszerűsíthető felhőréteg-adatot.');
+        const observedMeaningHtml = observedMetarFresh
+            ? '<div class="pws-wg-sky-interpretation">' + gwEsc(observedCodeNote) + '</div>'
             : '';
-        const layerPct = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? `${Math.round(Number(value))}%` : '—';
-        const layerSrc = band => skyLayers?.sources?.[band] === 'METAR' ? 'LHNY' : (skyLayers?.sources?.[band] === 'Open-Meteo' ? 'MODELL' : '—');
-        const layerStamp = band => pwsSkyLayerSourceStamp(skyLayers?.sources?.[band]);
-        const layerDisplayStamp = band => {
-            const source = skyLayers?.sources?.[band], validStamp = layerStamp(band);
-            if (source !== 'Open-Meteo') return validStamp;
-            const fetchedAt = Number(nyirOmState?.lastForecastFetchAt);
-            const fetchedStamp = Number.isFinite(fetchedAt) && fetchedAt > 0 ? pwsSkyClock(fetchedAt / 1000) : '—';
-            return 'érvényes ' + validStamp + ' · lekérve ' + fetchedStamp;
-        };
-        const layerStatus = band => pwsSkyLayerStatus(band, skyLayers?.[band], skyLayers?.sources?.[band], layerStamp(band));
-        const renderSkyLayerRow = (band, label, accent) => {
-            const rawValue = skyLayers?.[band];
-            const validValue = rawValue !== null && rawValue !== undefined && rawValue !== '' && Number.isFinite(Number(rawValue));
-            const value = validValue ? Math.max(0, Math.min(100, Number(rawValue))) : null;
-            const source = layerSrc(band), stamp = layerDisplayStamp(band), status = layerStatus(band);
+
+        const modelLayersRaw = nyirOmState?.currentLayers || null;
+        const modelValue = band => omSkyValue(modelLayersRaw?.[band]);
+        const modelTotalCloud = omSkyValue(modelLayersRaw?.cloudCover);
+        const modelValidEpoch = pwsSkyModelEpoch();
+        const modelFetchEpoch = Number(nyirOmState?.lastForecastFetchAt) > 0 ? Number(nyirOmState.lastForecastFetchAt) / 1000 : null;
+        const modelTimeText = modelValidEpoch !== null ? pwsSkyClock(modelValidEpoch) : '—';
+        const modelFetchText = modelFetchEpoch !== null ? pwsSkyClock(modelFetchEpoch) : '—';
+        const modelHeaderStamp = 'Érvényes: ' + modelTimeText + ' · lekérve: ' + modelFetchText;
+        const renderModelBand = (band, label, accent) => {
+            const rawValue = modelValue(band);
+            const value = rawValue !== null && rawValue !== undefined && rawValue !== '' && Number.isFinite(Number(rawValue))
+                ? Math.max(0, Math.min(100, Number(rawValue))) : null;
+            const status = pwsSkyLayerStatus('model-' + band, value, 'Open-Meteo', modelValidEpoch !== null ? pwsSkyClock(modelValidEpoch) : '');
             const statusClass = status === 'VÁLTOZOTT' ? 'is-changed' : (status === 'FRISS' ? 'is-fresh' : (status === 'STABIL' ? 'is-stable' : 'is-empty'));
-            return `<div class="pws-wg-sky-layer-row" style="--sky-layer-accent:${accent}" aria-label="${label}: ${value === null ? 'nincs adat' : Math.round(value)+' százalék'}, forrás: ${source}, időpont: ${stamp}, állapot: ${status}">
-                <div class="pws-wg-sky-layer-top"><span>${label}</span><strong>${value === null ? '—' : Math.round(value)+'%'}</strong></div>
-                <div class="pws-wg-sky-layer-track"><i style="width:${value === null ? 0 : value}%"></i></div>
-                <div class="pws-wg-sky-layer-meta"><span>${source} · ${stamp}</span><b class="${statusClass}">${status}</b></div>
-            </div>`;
+            return '<div class="pws-wg-sky-layer-row pws-wg-sky-model-row" style="--sky-layer-accent:' + accent + '">' +
+                '<div class="pws-wg-sky-layer-top"><span>' + label + '</span><strong>' + (value === null ? '—' : Math.round(value) + '%') + '</strong></div>' +
+                '<div class="pws-wg-sky-layer-track"><i style="width:' + (value === null ? 0 : value) + '%"></i></div>' +
+                '<div class="pws-wg-sky-layer-meta"><span>MODELL · ' + gwEsc(modelHeaderStamp) + '</span><b class="' + statusClass + '">' + status + '</b></div></div>';
         };
-        const skyLayerRowsHtml = renderSkyLayerRow('low', 'ALACSONY', '#67c8ff') + renderSkyLayerRow('mid', 'KÖZÉP', '#42d4d0') + renderSkyLayerRow('high', 'MAGAS', '#c4b5fd');
-        const skyModelEpoch = pwsSkyModelEpoch(), skyMetarEpoch = pwsMetarEpoch(pwsMetarState?.data?.observation || null);
-        const skyModelUsed = !!(skyLayers?.sources && Object.values(skyLayers.sources).includes('Open-Meteo'));
-        const skyModelFetchEpoch = Number(nyirOmState?.lastForecastFetchAt) > 0 ? Number(nyirOmState.lastForecastFetchAt) / 1000 : null;
-        const skyUpdatedAt = [
-            skyMetarEpoch !== null ? 'METAR ' + pwsSkyClock(skyMetarEpoch) : '',
-            skyModelEpoch !== null && (sky?.cloudCoverSource === 'Open-Meteo modell' || skyModelUsed)
-                ? 'MODELL érv. ' + pwsSkyClock(skyModelEpoch) + (skyModelFetchEpoch !== null ? ' · lekérve ' + pwsSkyClock(skyModelFetchEpoch) : '')
-                : ''
-        ].filter(Boolean).join(' · ') || 'Forrásidő nem érhető el';
-        const skyPhenomenonHtml = sky?.phenomenonLabel
-            ? '<div class="pws-wg-sky-phenomenon"><b>FELSZÍN KÖZELI JELENSÉG</b><span>' + gwEsc(sky.phenomenonLabel) + '</span></div>'
-            : '';
-        const skyPctLabel = sky?.cloudCoverSource === 'Open-Meteo modell'
-            ? 'MODELL · TELJES FELHŐBORÍTÁS'
-            : (sky?.cloudCoverSource === 'LHNY METAR/SPECI' ? 'METAR · FELHŐBORÍTÁS' : 'FELHŐBORÍTÁS');
-        const skyInterpretationNoteHtml = sky?.metarCover === 'NCD'
-            ? '<div class="pws-wg-sky-interpretation">NCD = az LHNY automata érzékelője a saját mérési pontján nem észlelt felhőt. A közép- és magas szint külön modellbecslés; a szenzortól távolabb lévő felhő eltérhet.</div>'
-            : '';
-        const skySourceFooter = 'METAR: tényleges megfigyelési idő · MODELL: érvényességi idő és lekérés külön jelölve';
+        const modelLayerRowsHtml = modelLayersRaw
+            ? renderModelBand('low', 'ALACSONY', '#67c8ff') + renderModelBand('mid', 'KÖZÉP', '#42d4d0') + renderModelBand('high', 'MAGAS', '#c4b5fd')
+            : '<div class="pws-wg-sky-interpretation">A modell magassági rétegei jelenleg nem érhetők el.</div>';
+        const modelTotalHtml = modelTotalCloud !== null && modelTotalCloud !== undefined && Number.isFinite(Number(modelTotalCloud))
+            ? '<div class="pws-wg-sky-model-total"><span>Teljes felhőborítás · modell</span><strong>' + Math.round(Number(modelTotalCloud)) + '%</strong></div>'
+            : '<div class="pws-wg-sky-model-total"><span>Teljes felhőborítás · modell</span><strong>—</strong></div>';
+        const modelNoteHtml = '<div class="pws-wg-sky-interpretation">Ez modellbecslés, nem helyszíni mérés. A teljes felhőborítás és a magassági rétegek külön modellváltozók, ezért eltérhetnek egymástól; az értékek nem összeadandók.</div>';
+        const modelSectionHtml = '<div class="pws-wg-sky-model-section"><div class="pws-wg-sky-section-head"><strong>MODELLBECSLÉS · NEM MÉRÉS</strong><span>OPEN-METEO</span></div>' +
+            '<div class="pws-wg-sky-model-time">' + gwEsc(modelHeaderStamp) + '</div>' + modelTotalHtml +
+            '<div class="pws-wg-sky-model-rows">' + modelLayerRowsHtml + '</div>' + modelNoteHtml + '</div>';
+        const skySourceFooter = 'Az égboltábra szemléltető METAR-alapú rajz, nem közvetlen felvétel. A valós műholdkép a Meteosat panelen látható.';
 
         // Kiegészítő, valóban helyi reptéri megfigyelések. Nem használunk elavult METAR-t élő értékként.
         const metarTileOb = pwsMetarState?.data?.observation || null;
@@ -5988,7 +6024,10 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         let skyVisual;
         try {
             const skyAstro = getNyirAstronomyData();
-            skyVisual = pwsWgSkyTileScene(sky, skyLayers, skyAstro);
+            const skyVisualInput = observedMetarFresh
+                ? { ...sky, source: 'LHNY METAR/SPECI', cloudCover: null, cloudCoverSource: 'LHNY METAR/SPECI', layerProfile: skyLayers }
+                : { isDay: sky?.isDay, kind: 'clear', visualKind: 'clear', cloudCover: 0, observationUnavailable: true };
+            skyVisual = pwsWgSkyTileScene(skyVisualInput, skyLayers, skyAstro);
         } catch (skySceneError) {
             if (!window.__kepbenPwsSkySceneFallbackLogged) {
                 window.__kepbenPwsSkySceneFallbackLogged = true;
@@ -6056,10 +6095,12 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                             <div class="pws-wg-sky-summary-value"><small>${gwEsc(skyPctLabel)}</small><strong>${gwEsc(skyPctStr)}</strong></div>
                         </div>
                         <div class="pws-sky-art-wrap" aria-hidden="true"></div>
-                        <div class="pws-wg-sky-layers-heading"><b>FELHŐRÉTEGEK · ALACSONY / KÖZÉP / MAGAS</b><span>${gwEsc(skyUpdatedAt)}</span></div>
-                        <div class="pws-wg-sky-layer-list">${skyLayerRowsHtml}</div>
-                        ${skyLayerInterpretationHtml}
-                        ${skyInterpretationNoteHtml}
+                        <div class="pws-wg-sky-observed-section">
+                            <div class="pws-wg-sky-section-head"><strong>VALÓS REPÜLŐTÉRI MEGFIGYELÉS</strong><span>${gwEsc(observedMetarStamp)}</span></div>
+                            <div class="pws-wg-sky-observed-rows">${observedLayerRowsHtml}</div>
+                            ${observedMeaningHtml}
+                        </div>
+                        ${modelSectionHtml}
                         <div class="pws-wg-sky-source">${gwEsc(skySourceFooter)}</div>
                     </div>
 
