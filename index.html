@@ -3700,7 +3700,8 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         (cloud?.layers || []).forEach(layer => {
             if (layer.base === null || layer.base === undefined || !Number.isFinite(Number(layer.base))) return;
             const heightM = Number(layer.base) * 0.3048;
-            const key = heightM < 2000 ? 'low' : (heightM < 6000 ? 'mid' : 'high');
+            // Az Open-Meteo réteghatáraival egyező METAR-besorolás: 0–3 km / 3–8 km / 8 km felett.
+            const key = heightM < 3000 ? 'low' : (heightM < 8000 ? 'mid' : 'high');
             const currentRank = profile[key + 'Rank'] || 0;
             if ((rank[layer.cover] || 0) > currentRank) {
                 profile[key] = pct[layer.cover] ?? null;
