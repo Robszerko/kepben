@@ -3321,36 +3321,65 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         return `<svg class="pws-wg-gauge-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/><circle cx="50" cy="50" r="37" fill="${accent}" opacity="${v>0?'0.24':'0.06'}" style="transform:scale(${haloScale.toFixed(2)});transform-origin:50px 50px;transition:transform 0.9s cubic-bezier(0.22,1,0.36,1)"/><g style="transform:scale(${(v>0?0.75+ratio*0.32:0.55).toFixed(2)});transform-origin:50px 50px;opacity:${v>0?'0.9':'0.35'};transition:transform 0.9s ease">${rays}</g><circle cx="50" cy="50" r="24" fill="${v>0?'#f59e0b':'#94a3b8'}" stroke="#ffffff" stroke-width="1.5" style="transform:scale(${coreScale.toFixed(2)});transform-origin:50px 50px;transition:transform 0.9s cubic-bezier(0.22,1,0.36,1)"/></svg>`;
     }
 
-    function pwsWgDayTemperatureSeries(dayObs, curTemp, curTempTime) {
+    function pwsWgDayTemperatureSeries(dayObs, curTemp, curTempTime, currentMetric = null) {
+        const todayKey = nyirLocalDateKey(new Date());
         const validDayObs = Array.isArray(dayObs) ? dayObs.filter(item => !(item && item.qcStatus !== undefined && item.qcStatus !== null && Number(item.qcStatus) === 0)) : [];
-        const points = [];
+        const points = [], minCandidates = [], maxCandidates = [];
         const clockLabel = value => {
             const raw = String(value || '').trim();
             const match = raw.match(/(?:^|[ T])(\d{2}:\d{2})/);
             return match ? match[1] : '—';
         };
+        const finiteTemp = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
+        const localDateKey = (epochValue, localValue, utcValue) => {
+            let epoch = finiteTemp(epochValue);
+            if (epoch !== null) {
+                if (epoch > 1e12) epoch /= 1000;
+                return nyirLocalDateKey(new Date(epoch * 1000));
+            }
+            const localMatch = String(localValue || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            if (localMatch) return localMatch[1];
+            const utcEpoch = Date.parse(utcValue || '');
+            return Number.isFinite(utcEpoch) ? nyirLocalDateKey(new Date(utcEpoch)) : null;
+        };
         validDayObs.forEach(item => {
-            const raw = item?.metric?.tempAvg;
-            if (raw === null || raw === undefined || raw === '') return;
-            const t = Number(raw);
-            if (Number.isFinite(t)) points.push({ t, ts: clockLabel(item?.obsTimeLocal) });
+            // The Weather.com "all/1day" endpoint is a rolling 24-hour window.
+            // Keep only measurements belonging to the current Budapest calendar day.
+            if (localDateKey(item?.epoch, item?.obsTimeLocal, item?.obsTimeUtc) !== todayKey) return;
+            const metric = item?.metric || {};
+            const avg = finiteTemp(metric.tempAvg);
+            const low = finiteTemp(metric.tempLow) ?? avg;
+            const high = finiteTemp(metric.tempHigh) ?? avg;
+            const ts = clockLabel(item?.obsTimeLocal);
+            if (avg !== null) points.push({ t: avg, ts });
+            if (low !== null) minCandidates.push({ t: low, ts });
+            if (high !== null) maxCandidates.push({ t: high, ts });
         });
-        // A live value is included only when it is a real numeric measurement; null must not become 0°C.
-        if (curTemp !== null && curTemp !== undefined && curTemp !== '' && Number.isFinite(Number(curTemp))) {
-            points.push({ t: Number(curTemp), ts: clockLabel(curTempTime) === '—' ? 'most' : clockLabel(curTempTime) });
+        // Current value is already freshness-checked by the caller; never turn missing data into 0°C.
+        const liveTemp = finiteTemp(curTemp);
+        const liveDateKey = localDateKey(null, curTempTime, null);
+        if (liveTemp !== null && (!liveDateKey || liveDateKey === todayKey)) {
+            const livePoint = { t: liveTemp, ts: clockLabel(curTempTime) === '—' ? 'most' : clockLabel(curTempTime) };
+            points.push(livePoint);
+            const liveLow = finiteTemp(currentMetric?.tempLow) ?? liveTemp;
+            const liveHigh = finiteTemp(currentMetric?.tempHigh) ?? liveTemp;
+            minCandidates.push({ t: liveLow, ts: livePoint.ts });
+            maxCandidates.push({ t: liveHigh, ts: livePoint.ts });
         }
-        if (points.length < 2) return null;
-        let minP = points[0], maxP = points[0];
-        points.forEach(point => { if (point.t < minP.t) minP = point; if (point.t > maxP.t) maxP = point; });
+        if (!minCandidates.length || !maxCandidates.length) return null;
+        const minP = minCandidates.reduce((best, point) => point.t < best.t ? point : best);
+        const maxP = maxCandidates.reduce((best, point) => point.t > best.t ? point : best);
         return { points, minP, maxP };
     }
 
-    function pwsWgRenderSparklineSvg(dayObs, curTemp, curTempTime) {
-        const series = pwsWgDayTemperatureSeries(dayObs, curTemp, curTempTime);
+    function pwsWgRenderSparklineSvg(dayObs, curTemp, curTempTime, currentMetric = null) {
+        const series = pwsWgDayTemperatureSeries(dayObs, curTemp, curTempTime, currentMetric);
         if (!series) return '';
         const { points: pts, minP, maxP } = series;
-        const span = Math.max(0.8, maxP.t - minP.t), W = 280, H = 62, padX = 8, padY = 10;
-        const coords = pts.map((p, idx) => ({ x: padX + (idx / (pts.length - 1)) * (W - padX * 2), y: H - padY - ((p.t - minP.t) / span) * (H - padY * 2), t: p.t, ts: p.ts }));
+        if (pts.length < 2) return '';
+        const avgMin = Math.min(...pts.map(point => point.t)), avgMax = Math.max(...pts.map(point => point.t));
+        const span = Math.max(0.8, avgMax - avgMin), W = 280, H = 62, padX = 8, padY = 10;
+        const coords = pts.map((p, idx) => ({ x: padX + (idx / (pts.length - 1)) * (W - padX * 2), y: H - padY - ((p.t - avgMin) / span) * (H - padY * 2), t: p.t, ts: p.ts }));
         const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
         const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(H - 2).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(H - 2).toFixed(1)} Z`;
         const minC = coords.reduce((a, b) => (b.t < a.t ? b : a), coords[0]), maxC = coords.reduce((a, b) => (b.t > a.t ? b : a), coords[0]), lastC = coords[coords.length - 1];
@@ -5781,9 +5810,9 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const obsLocalStr = obs.obsTimeLocal ? String(obs.obsTimeLocal) : '—', obsTimeOnly = obsLocalStr.includes(' ') ? obsLocalStr.split(' ')[1].slice(0, 5) : obsLocalStr, obsUtcStr = obs.obsTimeUtc ? gwDateTime(obs.obsTimeUtc, true) : '—';
         const rainText = pwsWgRainIntensityHu(m.precipRate, m.precipTotal), activeId = pwsInyreg42State.activeStationId || pwsInyreg42Config.stationId || 'INYREG42';
 
-        const tempDaySeries = pwsWgDayTemperatureSeries(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr);
-        const sparklineHtml = pwsWgRenderSparklineSvg(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr);
-        const tempExtremesHtml = tempDaySeries ? `<div class="pws-wg-temp-extremes" aria-label="A mai nap eddig mért legalacsonyabb és legmagasabb hőmérséklete"><div class="pws-wg-temp-extreme is-min"><span>MA EDDIGI MINIMUM</span><strong>${gwEsc(tempDaySeries.minP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.minP.ts || '—')}</small></div><div class="pws-wg-temp-extreme is-max"><span>MA EDDIGI MAXIMUM</span><strong>${gwEsc(tempDaySeries.maxP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.maxP.ts || '—')}</small></div></div>` : '';
+        const tempDaySeries = pwsWgDayTemperatureSeries(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr, isOnline ? m : null);
+        const sparklineHtml = pwsWgRenderSparklineSvg(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr, isOnline ? m : null);
+        const tempExtremesHtml = tempDaySeries ? `<div class="pws-wg-temp-extremes" aria-label="A mai nap eddig mért legalacsonyabb és legmagasabb hőmérséklete"><div class="pws-wg-temp-extreme is-min"><span>MA EDDIGI MINIMUM</span><strong>${gwEsc(tempDaySeries.minP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.minP.ts || '—')} · ${gwEsc(activeId)}</small></div><div class="pws-wg-temp-extreme is-max"><span>MA EDDIGI MAXIMUM</span><strong>${gwEsc(tempDaySeries.maxP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.maxP.ts || '—')} · ${gwEsc(activeId)}</small></div></div>` : '';
         const nowcastRes = pwsWgRenderHourlyNowcastBlock(temp), nextItem = nowcastRes.nextItem;
         const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
         const sunArcHtml = pwsWgRenderSunArcSvg(nyirOmState.dailySun && nyirOmState.dailySun[todayKey]);
