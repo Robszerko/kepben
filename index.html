@@ -306,7 +306,7 @@
         border: 1px solid var(--pws-wind-hero-border, #c3d6eb);
         border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 8px rgba(15, 23, 42, 0.04);
     }
-    .pws-wg-wind-hero-gauge { width: clamp(82px, 21cqw, 108px); height: clamp(82px, 21cqw, 108px); flex-shrink: 0; }
+    .pws-wg-wind-hero-compass { width: clamp(82px, 21cqw, 108px); height: clamp(82px, 21cqw, 108px); flex-shrink: 0; }
     .pws-wg-wind-hero-svg { width: 100%; height: 100%; display: block; overflow: visible; }
     #pws-hero-wind-vane { transform-box:view-box; transform-origin:60px 60px; transition:transform 1.05s cubic-bezier(.2,.82,.25,1); }
     @media (prefers-reduced-motion: reduce) { #pws-hero-wind-vane { transition:none !important; } }
@@ -519,10 +519,10 @@
     .pws-wg-err { color: #991b1b; border-color: #eab3b3; background: #fae8e8; }
 
     /* KÉPBEN! METEOROLÓGIAI MEGFIGYELŐKÖZPONT — új adatvizualizációk */
-    .pws-wg-wind-hero-gauge { width: clamp(110px, 25cqw, 132px); height: clamp(110px, 25cqw, 132px); }
+    .pws-wg-wind-hero-compass { width: clamp(110px, 25cqw, 132px); height: clamp(110px, 25cqw, 132px); }
     .pws-wg-wind-hero { position:relative; overflow:hidden; transition:box-shadow .35s ease,border-color .35s ease; }
     .pws-wg-wind-hero.is-new-reading { animation:pwsWindFlash 1.35s ease-out; }
-    .pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-gauge { animation:none; }
+    .pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-compass { animation:none; }
     @keyframes pwsWindFlash { 0% { box-shadow:0 0 0 0 rgba(14,165,233,.48), inset 0 0 0 1px rgba(255,255,255,.9); border-color:#38bdf8; } 100% { box-shadow:0 0 0 14px rgba(14,165,233,0), inset 0 0 0 1px rgba(255,255,255,.9); } }
     @keyframes pwsWindInstrumentPulse { 0% { filter:drop-shadow(0 0 0 rgba(56,189,248,0)); } 35% { filter:drop-shadow(0 0 8px rgba(56,189,248,.75)); } 100% { filter:drop-shadow(0 0 0 rgba(56,189,248,0)); } }
     .pws-pro-panel { margin-top:10px; padding:12px; border:1px solid #cbdbea; border-radius:15px; background:linear-gradient(155deg,#fff 0%,#f7fbff 100%); box-shadow:0 4px 13px rgba(20,43,76,.045),inset 0 1px 0 #fff; min-width:0; }
@@ -610,11 +610,11 @@
       .pws-pro-rose-aside { display:grid; grid-template-columns:1fr 1fr; }
       .pws-pro-legend { grid-column:1/-1; grid-template-columns:repeat(5,1fr); }
       .pws-wg-wind-hero { grid-template-columns:auto minmax(0,1fr); gap:8px; }
-      .pws-wg-wind-hero-gauge { width:106px; height:106px; }
+      .pws-wg-wind-hero-compass { width:106px; height:106px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .pws-pro-sat-image-wrap img { transition:none!important; }
-      .pws-wg-wind-hero.is-new-reading,.pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-gauge { animation:none!important; }
+      .pws-wg-wind-hero.is-new-reading,.pws-wg-wind-hero.is-new-reading .pws-wg-wind-hero-compass { animation:none!important; }
       #pws-hero-wind-needle { transition:none!important; }
     }
 
@@ -784,25 +784,6 @@
 .pws-daily-stat span{display:block;font:700 .55rem/1.3 'Inter',sans-serif;color:#688096}
 .pws-daily-stat strong{display:block;margin-top:3px;font:850 .98rem/1.1 'Inter',sans-serif;color:#173d5c;overflow-wrap:anywhere}
 .pws-daily-stat small{display:block;margin-top:4px;color:#8194a7;font:650 .49rem/1.3 'Inter',sans-serif}
-.pws-daily-extremes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 9px}
-.pws-daily-extreme-card{position:relative;overflow:hidden;min-width:0;padding:10px 11px 9px;border-radius:12px;border:1px solid;box-shadow:inset 0 1px 0 rgba(255,255,255,.72)}
-.pws-daily-extreme-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;opacity:.9}
-.pws-daily-extreme-card.is-min{background:linear-gradient(145deg,#f0faff 0%,#dcedf9 100%);border-color:#b7d7eb;color:#145274}
-.pws-daily-extreme-card.is-min::after{background:linear-gradient(90deg,#38bdf8,#0284c7)}
-.pws-daily-extreme-card.is-max{background:linear-gradient(145deg,#fff9ed 0%,#ffedc9 100%);border-color:#efd6a5;color:#8b4b12}
-.pws-daily-extreme-card.is-max::after{background:linear-gradient(90deg,#fbbf24,#ea580c)}
-.pws-daily-extreme-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.pws-daily-extreme-top span{font:850 .58rem/1.2 'Inter',sans-serif;letter-spacing:.45px}
-.pws-daily-extreme-top b{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.72);font:900 16px/1 'Inter',sans-serif}
-.pws-daily-extreme-value{display:flex;align-items:baseline;gap:4px;margin-top:5px;min-width:0}
-.pws-daily-extreme-value strong{font:900 clamp(23px,5.5cqw,31px)/1 'Inter',sans-serif;letter-spacing:-.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pws-daily-extreme-value small{font:850 .72rem/1 'Inter',sans-serif}
-.pws-daily-extreme-time{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:7px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.66);border:1px solid rgba(130,160,185,.18)}
-.pws-daily-extreme-time span{font:700 .53rem/1.1 'Inter',sans-serif;opacity:.78}
-.pws-daily-extreme-time strong{font:900 .68rem/1.1 'Space Mono',monospace;font-variant-numeric:tabular-nums}
-.pws-daily-extreme-caption{margin-top:6px;font:650 .5rem/1.2 'Inter',sans-serif;opacity:.74}
-@media(max-width:420px){.pws-daily-extreme-card{padding:9px 8px}.pws-daily-extreme-value strong{font-size:clamp(21px,6cqw,27px)}.pws-daily-extreme-top span{font-size:.53rem}}
-
 .pws-daily-date{font:700 .56rem/1.35 'Inter',system-ui,sans-serif;color:#647d94;text-align:left;margin-top:3px}
 .pws-live-radar{overflow:hidden;border-radius:15px}
 
@@ -965,7 +946,7 @@
     .pws-wg-sky-layer-track{height:3px;width:100%;overflow:hidden;border-radius:99px;background:rgba(223,237,251,.19);}
     .pws-wg-sky-layer-track i{display:block;height:100%;border-radius:99px;background:var(--sky-layer-accent,#7dd3fc);box-shadow:0 0 4px rgba(125,211,252,.18);}
     .pws-wg-sky-layer-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;line-height:1;}
-    .pws-wg-sky-layer-meta>span{min-width:0;color:rgba(232,243,255,.78);font-size:6.2px;line-height:1.2;font-weight:700;white-space:normal;overflow-wrap:anywhere;}
+    .pws-wg-sky-layer-meta>span{min-width:0;color:rgba(232,243,255,.78);font-size:6.2px;font-weight:700;white-space:nowrap;}
     .pws-wg-sky-layer-meta>b{flex:0 0 auto;padding:1px 3px;border-radius:4px;font-size:5.7px;line-height:1.1;font-weight:900;letter-spacing:.01em;}
     .pws-wg-sky-layer-meta>b.is-changed{color:#fff0bd;background:rgba(180,112,20,.32);}
     .pws-wg-sky-layer-meta>b.is-fresh{color:#c8ffe0;background:rgba(22,140,83,.28);}
@@ -1081,6 +1062,8 @@
 .pws-airport-soil-item strong{display:block;margin-top:4px;color:#14506b;font:850 .7rem/1.15 'Space Mono',monospace;overflow-wrap:anywhere}
 .pws-airport-note{margin-top:10px;color:#5a7488;font:550 .58rem/1.5 Inter,system-ui,sans-serif}
 .pws-airport-empty{padding:12px;border:1px dashed #c3d6e5;border-radius:10px;background:#fff;color:#536f84;font:600 .65rem/1.5 Inter,system-ui,sans-serif}
+.pws-wg-temp-snow small a{color:#075985;font-weight:850;text-decoration:underline;text-underline-offset:2px}
+.pws-wg-temp-snow small a:hover{color:#0284c7}
 @media(max-width:620px){.pws-airport-observation{padding:10px}.pws-airport-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.pws-airport-hero{padding:10px}.pws-airport-hero-main{grid-template-columns:1fr;gap:8px}.pws-airport-temp{font-size:2rem}.pws-airport-hero-values{grid-template-columns:repeat(3,minmax(0,1fr))}.pws-airport-metrics{gap:6px}.pws-airport-metric{padding:7px;min-height:58px}.pws-airport-soil{gap:4px}.pws-airport-soil-item{padding:6px 3px}}
 </style>
@@ -1419,7 +1402,7 @@
 .pws-wg-card.pws-wg-wind-tile .pws-wg-wind-tile-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;}
 .pws-wg-card.pws-wg-wind-tile .pws-wg-card-head{justify-content:center;margin:0;font-size:11.5px;line-height:1.15;}
 .pws-wg-wind-tile .pws-wg-wind-live-tag{display:block;max-width:100%;padding:1px 5px;font-size:8px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:62px!important;height:62px!important;flex:0 0 62px;margin:0 auto;}
+.pws-wg-wind-tile .pws-wg-wind-hero-compass{width:62px!important;height:62px!important;flex:0 0 62px;margin:0 auto;}
 .pws-wg-wind-tile .pws-wg-wind-hero-svg{width:100%;height:100%;}
 .pws-wg-wind-tile .pws-wg-wind-tile-reading{display:flex;align-items:baseline;justify-content:center;min-width:0;margin-top:-1px;}
 .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(18px,4.2cqw,23px);line-height:1;font-weight:850;white-space:nowrap;color:#173b5b;}
@@ -1427,7 +1410,7 @@
 .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:9.5px;line-height:1.1;font-weight:750;max-width:100%;overflow-wrap:anywhere;color:#284863;}
 .pws-wg-wind-tile .pws-wg-bf-badge{display:inline-block;max-width:100%;margin:1px 0 0;padding:2px 5px;font-size:8.5px;line-height:1.15;white-space:normal;border-radius:6px;}
 .pws-wg-wind-tile.is-new-reading{animation:pwsWindFlash 1.35s ease-out;}
-.pws-wg-wind-tile.is-new-reading .pws-wg-wind-hero-gauge{animation:none;}
+.pws-wg-wind-tile.is-new-reading .pws-wg-wind-hero-compass{animation:none;}
 @media(max-width:420px){
   .pws-wg-temp-hero-card{grid-template-columns:minmax(0,1fr) 78px;gap:3px 5px!important;padding:9px 9px!important;min-height:120px;}
   .pws-wg-temp-hero-gauge{height:68px;}
@@ -1435,42 +1418,22 @@
   .pws-wg-temp-hero-card .pws-wg-card-head{font-size:11px;}
   .pws-wg-temp-hero-card .pws-wg-temp-feels,.pws-wg-temp-hero-card .pws-wg-temp-avg{padding:3px 5px;font-size:9px;}
   .pws-wg-card.pws-wg-wind-tile{min-height:138px;padding:7px 5px!important;}
-  .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:58px!important;height:58px!important;flex-basis:58px;}
+  .pws-wg-wind-tile .pws-wg-wind-hero-compass{width:58px!important;height:58px!important;flex-basis:58px;}
 }
 @media(prefers-reduced-motion:reduce){.pws-wg-wind-tile.is-new-reading{animation:none!important;}}
 
 </style>
 
-
-<style id="kepben-wind-lightning-split-20261209">
-/* A szélcsempe kapja a függőleges hely nagyobb részét; a villámfigyelő külön marad alatta. */
-.pws-wg-wind-stack{display:grid;grid-template-rows:minmax(0,1.22fr) minmax(0,.82fr);gap:7px;min-width:0;min-height:250px;height:100%;align-self:stretch;}
-.pws-wg-wind-stack .pws-wg-card.pws-wg-wind-tile{min-height:0!important;height:100%;margin:0!important;padding:7px 6px!important;gap:2px!important;justify-content:space-around!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:68px!important;height:68px!important;flex-basis:68px;margin:0 auto;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:11.5px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-live-tag{font-size:8.5px!important;padding:2px 6px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:23px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed small{font-size:10px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:10.5px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-bf-badge{font-size:8.5px!important;margin:1px 0 0!important;padding:2px 6px!important;}
-.pws-wg-lightning-tile{min-height:0!important;height:100%;width:100%;padding:7px 8px!important;gap:3px!important;align-items:stretch!important;justify-content:space-between!important;text-align:left!important;overflow:hidden;background:linear-gradient(145deg,#102a49 0%,#174b70 58%,#0b6575 100%)!important;border:1px solid #2c6685!important;color:#f0f9ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 7px rgba(15,23,42,.08)!important;}
-.pws-wg-lightning-head{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;}
-.pws-wg-lightning-tile .pws-wg-card-head{margin:0!important;color:#f0f9ff!important;font-size:10px!important;gap:4px!important;white-space:nowrap;}
-.pws-wg-lightning-status{flex:0 0 auto;max-width:76px;padding:2px 4px;border:1px solid rgba(186,230,253,.28);border-radius:99px;background:rgba(255,255,255,.1);color:#e0f2fe;font:800 7px/1.1 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pws-wg-lightning-status.is-fresh{background:rgba(34,197,94,.18);border-color:rgba(134,239,172,.38);color:#bbf7d0;}
-.pws-wg-lightning-status.is-stale{background:rgba(245,158,11,.17);border-color:rgba(253,230,138,.34);color:#fde68a;}
-.pws-wg-lightning-count{display:flex;align-items:baseline;gap:5px;line-height:1;min-width:0;}
-.pws-wg-lightning-count strong{font:900 27px/1 'Space Mono',monospace;letter-spacing:-1px;color:#fff;font-variant-numeric:tabular-nums;}
-.pws-wg-lightning-count span{font:750 8px/1.2 'Inter',sans-serif;color:#d9effc;}
-.pws-wg-lightning-latest{font:750 8px/1.25 'Inter',sans-serif;color:#f0f9ff;overflow-wrap:anywhere;min-height:19px;}
-.pws-wg-lightning-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;color:#c4e3f3;font:700 7px/1.15 'Inter',sans-serif;}
-.pws-wg-lightning-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pws-wg-lightning-foot small{flex:0 0 auto;font:700 7px/1.15 'Inter',sans-serif;color:#c4e3f3;}
-.pws-wg-lightning-source{align-self:flex-start;color:#bae6fd!important;font:750 7px/1.1 'Inter',sans-serif;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
-.pws-wg-lightning-error{color:#fde68a;font:700 7px/1.1 'Inter',sans-serif;}
-@media(max-width:420px){.pws-wg-wind-stack{min-height:240px;gap:6px;}.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:62px!important;height:62px!important;flex-basis:62px;}.pws-wg-wind-stack .pws-wg-lightning-tile{padding:6px 7px!important;}.pws-wg-lightning-count strong{font-size:24px;}}
-@media(prefers-reduced-motion:reduce){.pws-wg-lightning-tile{transition:none!important;}}
-
+<style id="kepben-snow-depth-inline-20261207">
+/* Hóvastagság: csak legalább 0,5 cm-es aktuális vagy 72 órán belül jelzett modellhórétegnél jelenik meg. */
+.pws-wg-temp-hero-card .pws-wg-temp-snow{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px 4px;max-width:100%;min-width:0;padding:4px 7px;border-radius:8px;background:rgba(224,242,254,.82);border:1px solid rgba(14,116,144,.2);color:#164e63;font-size:9px;font-weight:750;line-height:1.15;white-space:normal;overflow-wrap:anywhere;}
+.pws-wg-temp-hero-card .pws-wg-temp-snow .pws-wg-snow-icon{display:inline-flex;align-items:center;flex:0 0 auto;color:#0284c7;}
+.pws-wg-temp-hero-card .pws-wg-temp-snow strong{font-weight:900;color:#075985;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pws-wg-temp-hero-card .pws-wg-temp-snow small{flex:1 0 100%;display:block;color:#426b80;font-size:7.5px;font-weight:750;line-height:1.2;white-space:normal;}
+.pws-wg-temp-hero-card[data-sky-time="night"] .pws-wg-temp-snow{background:rgba(8,35,57,.58);border-color:rgba(125,211,252,.22);color:#e0f2fe;}
+.pws-wg-temp-hero-card[data-sky-time="night"] .pws-wg-temp-snow strong{color:#fff;}
+.pws-wg-temp-hero-card[data-sky-time="night"] .pws-wg-temp-snow small{color:#bfdbfe;}
+@media(max-width:420px){.pws-wg-temp-hero-card .pws-wg-temp-snow{padding:3px 5px;font-size:8.5px;}}
 </style>
 
 <style id="kepben-sky-card-clean-layout-20261204">
@@ -1550,141 +1513,6 @@
 
 </style>
 
-<style id="kepben-sky-readable-current-observation-20261209">
-.pws-sky-scene-card .pws-wg-sky-card-head{min-height:26px!important;margin-bottom:8px!important}
-.pws-sky-scene-card .pws-wg-sky-card-head>span>b{font-size:15px!important;line-height:1.2!important}
-.pws-sky-scene-card .pws-wg-sky-card-head>em{font-size:9.5px!important;padding:4px 7px!important}
-.pws-sky-scene-card .pws-wg-sky-summary{min-height:62px!important;padding:10px 12px!important;gap:12px!important}
-.pws-sky-scene-card .pws-wg-sky-summary-copy strong{font-size:clamp(13px,1.35vw,16px)!important;line-height:1.3!important}
-.pws-sky-scene-card .pws-wg-sky-summary-copy>span{font-size:11px!important;line-height:1.3!important}
-.pws-sky-scene-card .pws-wg-sky-summary-value{min-width:108px!important}
-.pws-sky-scene-card .pws-wg-sky-summary-value small{font-size:9.5px!important;line-height:1.25!important}
-.pws-sky-scene-card .pws-wg-sky-summary-value strong{font-size:25px!important}
-.pws-wg-sky-phenomenon{display:flex;flex-direction:column;gap:2px;margin-top:3px;padding:5px 7px;border:1px solid rgba(255,230,180,.26);border-radius:7px;background:rgba(95,65,35,.22);color:#fff3d6}
-.pws-wg-sky-phenomenon>b{font-size:8px;line-height:1.2;letter-spacing:.07em;color:#ffe0a6}
-.pws-wg-sky-phenomenon>span{font-size:11px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
-.pws-wg-sky-interpretation{margin-top:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(7,25,45,.34);color:rgba(239,247,255,.9);font-size:10px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}
-    .pws-wg-sky-layer-interpretation{display:flex;flex-direction:column;gap:3px;}
-    .pws-wg-sky-layer-interpretation strong{font-size:8px;letter-spacing:.06em;color:#d9f6ff;}
-    .pws-wg-sky-layer-interpretation span{font-size:10px;line-height:1.3;font-weight:800;color:#fff;}
-    .pws-wg-sky-layer-interpretation small{font-size:8px;line-height:1.25;font-weight:600;color:rgba(232,243,255,.78);}
-.pws-sky-scene-card .pws-wg-sky-layers-heading{margin:8px 0 7px!important}
-.pws-sky-scene-card .pws-wg-sky-layers-heading b{font-size:10.5px!important;line-height:1.3!important}
-.pws-sky-scene-card .pws-wg-sky-layers-heading span{font-size:10px!important;line-height:1.3!important}
-.pws-sky-scene-card .pws-wg-sky-layer-row{min-height:82px!important;padding:9px 10px!important;gap:7px!important}
-.pws-sky-scene-card .pws-wg-sky-layer-top span{font-size:11px!important;line-height:1.2!important}
-.pws-sky-scene-card .pws-wg-sky-layer-top strong{font-size:16px!important;line-height:1.1!important}
-.pws-sky-scene-card .pws-wg-sky-layer-track{height:5px!important}
-.pws-sky-scene-card .pws-wg-sky-layer-meta{gap:5px!important}
-.pws-sky-scene-card .pws-wg-sky-layer-meta>span{font-size:10px!important;line-height:1.25!important}
-.pws-sky-scene-card .pws-wg-sky-layer-meta>b{font-size:8.5px!important;padding:3px 5px!important}
-.pws-sky-scene-card .pws-wg-sky-source{font-size:10px!important;line-height:1.35!important;margin-top:8px!important}
-@container(max-width:430px){
-  .pws-wg-grid>.pws-sky-scene-card{padding:10px!important}
-  .pws-sky-scene-card .pws-wg-sky-summary{grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important}
-  .pws-sky-scene-card .pws-wg-sky-summary-value{min-width:94px!important}
-  .pws-sky-scene-card .pws-wg-sky-summary-value strong{font-size:22px!important}
-  .pws-sky-scene-card .pws-wg-sky-layer-list{grid-template-columns:1fr!important}
-  .pws-sky-scene-card .pws-wg-sky-layer-row{min-height:72px!important;padding:8px 10px!important}
-  .pws-sky-scene-card .pws-wg-sky-layer-top{flex-direction:row!important;align-items:center!important;justify-content:space-between!important}
-  .pws-sky-scene-card .pws-wg-sky-layer-top span{font-size:11.5px!important}
-  .pws-sky-scene-card .pws-wg-sky-layer-top strong{font-size:16px!important}
-  .pws-sky-scene-card .pws-wg-sky-layer-meta>span{font-size:10px!important}
-}
-</style>
-
-<style id="kepben-wind-lightning-toggle-20261209">
-.pws-wg-wind-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:34px minmax(0,1fr)!important;gap:7px!important;min-height:356px!important;height:100%;align-self:stretch;min-width:0;}
-.pws-wg-mode-switch{grid-row:1;grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0;padding:3px;border:1px solid #c9dbea;border-radius:11px;background:linear-gradient(135deg,#f7fbff,#eaf3fa);box-shadow:inset 0 1px 0 #fff;}
-.pws-wg-mode-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:5px 7px;border:1px solid transparent;border-radius:8px;background:transparent;color:#43617c;font:800 10px/1.1 'Inter',sans-serif;cursor:pointer;transition:background .22s ease,color .22s ease,box-shadow .22s ease;}
-.pws-wg-mode-btn svg{width:15px;height:15px;flex:0 0 15px;}
-.pws-wg-mode-btn.is-active{color:#fff;background:linear-gradient(135deg,#164d82,#087db7);border-color:#12679d;box-shadow:0 2px 7px rgba(2,92,150,.22);}
-.pws-wg-wind-stack>[data-gw-key="pws-wind-hero"],.pws-wg-wind-stack>[data-gw-key="pws-lightning-tile"]{grid-row:2;grid-column:1;min-height:0!important;height:100%!important;width:100%;margin:0!important;}
-.pws-wg-wind-stack [hidden]{display:none!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile{padding:10px 8px!important;gap:4px!important;justify-content:space-evenly!important;border-radius:14px!important;background:linear-gradient(150deg,#f8fcff 0%,#e7f2fc 56%,#dcebf9 100%)!important;border:1px solid #a9c7e2!important;box-shadow:inset 0 1px 0 #fff,0 4px 11px rgba(25,65,100,.08)!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-tile-head{flex-direction:row;justify-content:space-between;align-items:center;gap:6px;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:13px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-live-tag{font-size:9px!important;padding:3px 7px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:clamp(112px,27cqw,138px)!important;height:clamp(112px,27cqw,138px)!important;flex-basis:clamp(112px,27cqw,138px)!important;filter:none!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(30px,7cqw,38px)!important;font-weight:900!important;letter-spacing:-1.3px;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed small{font-size:13px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:13px!important;font-weight:850!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-bf-badge{font-size:10px!important;padding:4px 8px!important;margin:2px 0 0!important;}
-.pws-wg-wind-flow{pointer-events:none;}
-.pws-wg-wind-particle{transform-box:fill-box;transform-origin:center;animation:pwsWindParticleDrift var(--pws-wind-flow-duration,2.8s) ease-in-out infinite;}
-@keyframes pwsWindParticleDrift{0%{transform:translateY(0);opacity:.12}22%{opacity:.95}100%{transform:translateY(-13px);opacity:0}}
-html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important;}
-.pws-wg-lightning-tile{padding:10px 10px!important;gap:7px!important;align-items:stretch!important;justify-content:space-between!important;min-width:0!important;min-height:0!important;border-radius:14px!important;}
-.pws-wg-lightning-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
-.pws-wg-lightning-head .pws-wg-card-head{min-width:0;font-size:12px!important;}
-.pws-wg-lightning-status{flex:0 0 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:850 8px/1.2 'Inter',sans-serif;padding:4px 6px;border-radius:999px;background:rgba(148,163,184,.18);color:#d7e8f4;border:1px solid rgba(148,163,184,.28);}
-.pws-wg-lightning-status.is-fresh{background:rgba(22,163,74,.16);color:#a7f3c0;border-color:rgba(74,222,128,.34);}
-.pws-wg-lightning-status.is-stale{background:rgba(217,119,6,.17);color:#fde68a;border-color:rgba(251,191,36,.32);}
-.pws-wg-lightning-body{display:grid;grid-template-columns:minmax(78px,.72fr) minmax(0,1.28fr);gap:8px;align-items:center;min-height:0;flex:1 1 auto;width:100%;}
-.pws-wg-lightning-mapbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:5px 3px;border-radius:11px;background:rgba(4,23,42,.35);border:1px solid rgba(147,197,253,.20);}
-.pws-wg-lightning-map{width:min(100%,112px);height:auto;display:block;}
-.pws-wg-lightning-mapbox>span{margin-top:1px;color:#b9ddf3;font:800 8px/1.25 'Space Mono',monospace;text-align:center;}
-.pws-wg-lightning-map-legend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 5px;margin-top:4px;color:#d9effc;font:750 8px/1.2 'Inter',sans-serif;}
-.pws-wg-lightning-map-legend i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 7px;}
-.pws-wg-lightning-map-legend i.is-ground{background:#fb923c;}
-.pws-wg-lightning-map-legend i.is-cloud{background:#38bdf8;margin-left:2px;}
-.pws-wg-lightning-details{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;}
-.pws-wg-lightning-count{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;min-width:0;padding-bottom:4px;border-bottom:1px solid rgba(186,230,253,.18);}
-.pws-wg-lightning-count>div{display:flex;align-items:baseline;gap:5px;min-width:0;}
-.pws-wg-lightning-count strong{color:#fff;font:900 clamp(25px,6.1cqw,32px)/.95 'Space Mono',monospace;font-variant-numeric:tabular-nums;}
-.pws-wg-lightning-count span{color:#d8effc;font:800 9px/1.1 'Inter',sans-serif;}
-.pws-wg-lightning-count>small{color:#a9cee3;font:700 7.5px/1.2 'Inter',sans-serif;text-align:right;white-space:nowrap;}
-.pws-wg-lightning-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0;}
-.pws-wg-lightning-stats>div{padding:6px 5px;border-radius:8px;background:rgba(255,255,255,.09);border:1px solid rgba(186,230,253,.15);min-width:0;}
-.pws-wg-lightning-stats strong{display:block;color:#fff;font:900 17px/1 'Space Mono',monospace;font-variant-numeric:tabular-nums;}
-.pws-wg-lightning-stats span{display:block;color:#cde9f8;font:750 8px/1.2 'Inter',sans-serif;margin-top:3px;}
-.pws-wg-lightning-info{display:flex;flex-direction:column;gap:2px;min-width:0;padding:5px 6px;border-radius:8px;background:rgba(5,28,49,.27);border:1px solid rgba(186,230,253,.12);}
-.pws-wg-lightning-info>span{color:#91bad4;font:850 7px/1.2 'Inter',sans-serif;letter-spacing:.35px;}
-.pws-wg-lightning-info>strong{color:#fff;font:850 11px/1.2 'Inter',sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-.pws-wg-lightning-info>small{color:#c8e3f3;font:650 8px/1.25 'Inter',sans-serif;overflow-wrap:anywhere;}
-.pws-wg-lightning-info.is-current>strong{color:#fcd89b;}
-.pws-wg-lightning-foot{display:flex;justify-content:space-between;gap:6px;color:#d5eaf7;font:800 8px/1.2 'Inter',sans-serif;}
-.pws-wg-lightning-foot small{color:#a9cde2;font:650 8px/1.2 'Inter',sans-serif;text-align:right;}
-.pws-wg-lightning-error{padding:5px 6px;border-radius:7px;background:rgba(120,53,15,.35);border:1px solid rgba(253,230,138,.25);font:700 8px/1.3 'Inter',sans-serif;overflow-wrap:anywhere;max-height:2.7em;overflow:hidden;}
-.pws-wg-lightning-source{font:750 8px/1.2 'Inter',sans-serif;overflow-wrap:anywhere;}
-@media(max-width:420px){
- .pws-wg-wind-stack{min-height:348px!important;grid-template-rows:32px minmax(0,1fr)!important;}
- .pws-wg-mode-btn{font-size:9px;}
- .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:116px!important;height:116px!important;flex-basis:116px!important;}
- .pws-wg-lightning-body{grid-template-columns:minmax(72px,.68fr) minmax(0,1.32fr);gap:6px;}
- .pws-wg-lightning-map{max-width:98px;}
- .pws-wg-lightning-details{gap:5px;}
- .pws-wg-lightning-count strong{font-size:25px;}
- .pws-wg-lightning-info{padding:4px 5px;}
-}
-@media(max-width:340px){
- .pws-wg-lightning-body{grid-template-columns:minmax(66px,.62fr) minmax(0,1.38fr);gap:5px;}
- .pws-wg-lightning-map-legend{font-size:7px;}
- .pws-wg-lightning-stats>div{padding:5px 4px;}
- .pws-wg-lightning-stats strong{font-size:15px;}
- .pws-wg-lightning-info>strong{font-size:10px;}
-}
-@media(prefers-reduced-motion:reduce){.pws-wg-wind-particle{animation:none!important;display:none!important;}#pws-hero-wind-vane{transition:none!important;}}
-
-.pws-wg-wind-stack{grid-template-rows:34px minmax(360px,auto)!important;min-height:404px!important;height:auto!important;}
-.pws-wg-wind-stack>[data-gw-key="pws-wind-hero"],.pws-wg-wind-stack>[data-gw-key="pws-lightning-tile"]{min-height:360px!important;height:auto!important;align-self:stretch;}
-.pws-wg-lightning-tile{display:flex!important;flex-direction:column!important;padding:11px 10px!important;gap:9px!important;justify-content:flex-start!important;min-height:360px!important;height:auto!important;overflow:visible!important;text-align:left!important;}
-.pws-wg-lightning-head{flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:7px 10px!important;}
-.pws-wg-lightning-status{max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;flex:0 1 auto!important;}
-.pws-wg-lightning-details{gap:7px!important;}
-.pws-wg-lightning-body{grid-template-columns:minmax(76px,.70fr) minmax(0,1.30fr)!important;}
-.pws-wg-lightning-info,.pws-wg-lightning-count,.pws-wg-lightning-stats{min-width:0!important;}
-
-.pws-wg-lightning-body{flex:0 0 auto!important;}
-.pws-wg-lightning-foot{align-items:flex-start;flex-wrap:wrap;gap:4px 8px;}
-.pws-wg-lightning-foot small{overflow-wrap:anywhere;}
-.pws-wg-lightning-source{display:block;overflow-wrap:anywhere;}
-.pws-wg-lightning-warning{display:flex;flex-direction:column;gap:4px;padding:8px 9px;border-radius:9px;background:rgba(120,53,15,.22);border:1px solid rgba(251,191,36,.34);color:#fde8b0;min-width:0;overflow-wrap:anywhere;}
-.pws-wg-lightning-warning strong{font:850 8.5px/1.3 'Inter',sans-serif;color:#ffe4a0;}
-.pws-wg-lightning-warning span{font:650 8px/1.35 'Inter',sans-serif;color:#f6e4c3;}
-.pws-wg-lightning-error{max-height:none!important;overflow-wrap:anywhere;white-space:normal;}
-@media(max-width:420px){.pws-wg-wind-stack{grid-template-rows:32px minmax(360px,auto)!important;min-height:396px!important;}.pws-wg-lightning-tile{min-height:360px!important;gap:8px!important;}}
-</style>
 </head>
 <body>
 
@@ -1981,9 +1809,6 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
     let pwsRadarLeafletPromise = null;
     let pwsRadarMapState = { map: null, container: null, dayLayer: null, nightLayer: null, referenceLabelsLayer: null, referenceLabelsErrorLogged: false, vectorLabelsMap: null, vectorLabelsHost: null, vectorLabelsSync: null, vectorLabelsReady: false, vectorLabelsLoading: false, radarLayer: null, radarVisibleLayer: null, radarVisibleUrl: '', radarVisibleSourceUrl: '', radarUrl: '', radarSourceUrl: '', radarFramePendingUrl: '', radarFrameAbortController: null, radarFrameRequestId: 0, radarFrameProcessing: new Map(), radarFrameQueue: null, radarFrameDesiredUrl: '', radarProcessedCache: new Map(), theme: '', refreshTimerId: null, layerCleanupTimers: new Set(), cityMarkerLayer: null, hungaryBoundaryLayer: null, hungaryMaskLayer: null, hungaryBoundaryPromise: null, hungaryBounds: null, configuredView: '' };
     let pwsCountyMeteoState = { data:null, loading:false, error:'', lastFetchAt:0, lastAttemptAt:0, lastAttemptSlot:-1, lastSuccessSlot:-1, retryAfterAt:0, timerId:null };
-    const PWS_LIGHTNING_RADIUS_KM = 30;
-    const PWS_LIGHTNING_REFRESH_MS = 2 * 60 * 1000;
-    let pwsLightningState = { localEvents: [], loading:false, error:'', lastAttemptAt:0, lastSuccessAt:0, sourceDate:null, sourceMode:'', sourceDirectory:'', timerId:null, mode:'wind' };
     const PWS_HUNGARY_BOUNDARY_URL = 'https://maps.pispace.eu/data-download/?file=hungary-boundary.geojson&set=hungary';
     const PWS_HUNGARY_FALLBACK_BOUNDS = [[45.72,16.08],[48.59,22.90]];
     // HungaroMet ODP radar-composite coverage: 13.5–25.5 E, 44.004–50.5 N (lat/lon).
@@ -2050,12 +1875,11 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             if (document.hidden) markVisitorInactive();
             else { updateVisitorHeartbeat(); updateRealtimeOnlineCount(); if (!visitorSocket || visitorSocket.readyState >= WebSocket.CLOSING) connectVisitorPresence(); }
         }
-        if (document.hidden) { stopSpaceWeatherEngine(); pwsStopRadarPlayback(); pwsRadarStopRefreshSchedule(); pwsCountyMeteoStopSchedule(); pwsStopLightningEngine(); }
+        if (document.hidden) { stopSpaceWeatherEngine(); pwsStopRadarPlayback(); pwsRadarStopRefreshSchedule(); pwsCountyMeteoStopSchedule(); }
         if (!document.hidden) {
             if (spaceWeatherConfig && spaceWeatherConfig.enabled) startSpaceWeatherEngine();
             if (nyirWeatherConfig && nyirWeatherConfig.enabled) loadWeather();
             if (pwsInyreg42Config && pwsInyreg42Config.enabled) {
-                pwsStartLightningEngine();
                 const slotNow = Math.floor(Date.now() / OM_SYNC_SLOT_MS);
                 if (Date.now() - pwsInyreg42State.lastCurrentFetch >= 28000 || nyirOmState.lastForecastSlot !== slotNow || googleWeatherLastClientSlot !== slotNow) fetchPwsInyreg42Data(false);
                 refreshPwsMapsIfDue(true);
@@ -2544,21 +2368,14 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const isDay = elevation > -0.833;
         const rawKind = sky?.kind || 'partly';
         const allowed = new Set(['clear','mostly_clear','partly','overcast','rain','rain_heavy','drizzle','snow','mix','fog','thunder']);
+        const kind = allowed.has(rawKind) ? rawKind : 'partly';
+        const scene = `${isDay ? 'day' : 'night'}-${kind}`;
         const cloud = sky && sky.cloudCover !== null && sky.cloudCover !== undefined && Number.isFinite(Number(sky.cloudCover))
             ? Math.max(0, Math.min(100, Number(sky.cloudCover))) : null;
         const layerValues = layers ? [layers.low, layers.mid, layers.high].map(v => Number.isFinite(Number(v)) ? Math.max(0,Math.min(100,Number(v))) : null).filter(v => v !== null) : [];
         const layerCloud = layerValues.length ? Math.max(...layerValues) : null;
-        const surfaceObscuration = sky?.phenomenonType || (rawKind === 'fog' ? 'fog' : '');
-        const obscuration = ['mist','fog','haze'].includes(surfaceObscuration);
-        const kind = allowed.has(sky?.visualKind || '') ? sky.visualKind : (obscuration
-            ? ((Math.max(cloud ?? 0, layerCloud ?? 0) < 14) ? 'clear'
-                : (Math.max(cloud ?? 0, layerCloud ?? 0) < 32 ? 'mostly_clear'
-                    : (Math.max(cloud ?? 0, layerCloud ?? 0) < 72 ? 'partly' : 'overcast')))
-            : (allowed.has(rawKind) ? rawKind : 'partly'));
-        const scene = `${isDay ? 'day' : 'night'}-${kind}`;
-        // A köd/párásság a felszín közeli látást rontja; önmagában nem jelent felhőtakarót.
-        const cover = Math.max(cloud ?? (obscuration ? 0 : 38), layerCloud ?? 0);
-        const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','snow','mix'].includes(kind);
+        const cover = cloud !== null ? cloud : (layerCloud !== null ? Math.min(100, layerCloud * 0.88) : (['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind) ? 88 : 38));
+        const heavyCloud = cover >= 78 || ['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind);
         const cloudOpacity = Math.max(0.18, Math.min(0.94, 0.22 + cover / 100 * 0.68));
         const moon = pwsWgCalcMoonPosition(now), phase = omCalcMoonPhase(now);
         const moonVisibleByHorizon = pwsWgIsAboveHorizonByEvents(now, astro?.moon, moon.altitude > -0.83);
@@ -2574,10 +2391,9 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             if (!window.__kepbenMoonPhaseFallbackLogged) { window.__kepbenMoonPhaseFallbackLogged = true; console.warn('[KÉPBEN PWS] Holdfázis-tartalékérték használatban:', moonPhaseError); }
         }
         const phaseTitle = pwsWgMoonPhaseHungarian(astro?.moon?.phase, phase.name);
-        const blockedSunKinds = new Set(['overcast','rain','rain_heavy','drizzle','snow','mix','thunder']);
+        const blockedSunKinds = new Set(['overcast','rain','rain_heavy','drizzle','snow','mix','fog','thunder']);
         const sunVisible = elevation > -0.833 && !blockedSunKinds.has(kind) && cover < 93;
-        const hazeFactor = surfaceObscuration === 'fog' ? 0.42 : (obscuration ? 0.72 : 1);
-        const sunAttenuation = Math.max(0.12, Math.min(1, (1 - Math.max(0, cover - 12) / 93 * 0.90) * hazeFactor));
+        const sunAttenuation = Math.max(0.12, Math.min(1, 1 - Math.max(0, cover - 12) / 93 * 0.90));
         const sunAz = Number.isFinite(Number(sun.azimuth)) ? Number(sun.azimuth) : 180;
         // Dél felé néző égboltkép: kelet balra, dél középen, nyugat jobbra.
         const sunX = Math.max(8, Math.min(92, 20 + ((sunAz - 90 + 360) % 360) / 180 * 60));
@@ -2596,12 +2412,12 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const moonOrb = moonVisible
             ? `<span class="pws-sky-orb pws-sky-moon-orb" style="left:${moonX.toFixed(1)}%;top:${moonY.toFixed(1)}%;opacity:${moonOpacity.toFixed(2)}" title="Hold · ${gwEsc(phaseTitle)}, ${moonIllum.toFixed(0)}% megvilágítás">${pwsWgMoonPhaseSvg(25,{phaseFrac:moonPhaseFraction,illumPct:moonIllum,title:phaseTitle})}</span>`
             : '';
-        const cloudDark = !isDay || cover >= 67 || ['rain','rain_heavy','drizzle','thunder','mix'].includes(kind);
+        const cloudDark = !isDay || cover >= 67 || ['rain','rain_heavy','drizzle','thunder','mix','fog'].includes(kind);
         const cloudDefs = [
             {x:8,y:41,scale:1.10}, {x:36,y:53,scale:.82}, {x:62,y:35,scale:1.22}, {x:78,y:58,scale:.76}, {x:20,y:67,scale:.68}
         ];
         let cloudCount = cover < 14 ? 0 : cover < 34 ? 1 : cover < 55 ? 2 : cover < 76 ? 3 : 5;
-        if (['overcast','rain','rain_heavy','drizzle','thunder','snow','mix'].includes(kind)) cloudCount = Math.max(cloudCount, 4);
+        if (['overcast','rain','rain_heavy','drizzle','thunder','fog','snow','mix'].includes(kind)) cloudCount = Math.max(cloudCount, 4);
         if (layerCloud !== null && layerCloud > 20) cloudCount = Math.max(cloudCount, layerCloud > 70 ? 4 : 2);
         const cloudMarkup = cloudDefs.slice(0,cloudCount).map((c,i)=>{
             const alpha = Math.max(.24, Math.min(.96, cloudOpacity * (i%2 ? .84 : 1)));
@@ -2615,7 +2431,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const precipMarkup = ['rain','rain_heavy','drizzle'].includes(kind)
             ? `<span class="pws-sky-rain-streaks" style="opacity:${precipOpacity.toFixed(2)}"></span>`
             : (kind === 'snow' ? '<span class="pws-sky-snow-dots"></span>'
-            : (obscuration ? '<span class="pws-sky-fog-bands"></span>'
+            : (kind === 'fog' ? '<span class="pws-sky-fog-bands"></span>'
             : (kind === 'thunder' ? `<span class="pws-sky-rain-streaks" style="opacity:${Math.max(.55,precipOpacity).toFixed(2)}"></span><span class="pws-sky-lightning">⚡</span>`
             : (kind === 'mix' ? '<span class="pws-sky-rain-streaks"></span><span class="pws-sky-snow-dots"></span>' : ''))));
 
@@ -2624,7 +2440,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         else if (elevation < 1) palette = ['#273958','#5c5d78','#d18b70'];
         else if (elevation < 10) palette = ['#4d83aa','#a8a0a0','#f1c18e'];
         else palette = ['#4b9bd1','#8bc8e7','#dff0f2'];
-        if (kind === 'overcast') palette = isDay ? ['#9aabb5','#7c909c','#c2ccd0'] : ['#34475b','#3b5062','#667985'];
+        if (kind === 'overcast' || kind === 'fog') palette = isDay ? ['#9aabb5','#7c909c','#c2ccd0'] : ['#34475b','#3b5062','#667985'];
         if (['rain','rain_heavy','drizzle'].includes(kind)) palette = isDay ? ['#526c82','#40596d','#71808a'] : ['#1c2c42','#26394e','#405568'];
         if (kind === 'thunder') palette = isDay ? ['#334a62','#263a51','#5b6876'] : ['#101c31','#1a2b44','#34485d'];
         if (kind === 'snow') palette = isDay ? ['#a9cedf','#d1e4eb','#edf3f2'] : ['#293c53','#3e566b','#8294a2'];
@@ -2895,73 +2711,45 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const pwsWet = pwsObsIsFresh(obs) && rate >= 0.2;
 
         // Elsődleges forrás: a friss LHNY METAR/SPECI tényleges helyi megfigyelése.
+        // A később beérkező Open-Meteo vagy Worker-adat nem írhatja felül.
         if (metarUsable) {
             const cover = String(metarCloud.cover || '—').toUpperCase();
             const metarKind = ({
                 FEW: 'mostly_clear', SCT: 'partly', BKN: 'overcast', OVC: 'overcast', VV: 'fog',
                 CAVOK: 'mostly_clear', NSC: 'mostly_clear', NCD: 'clear', SKC: 'clear', CLR: 'mostly_clear'
             })[cover] || 'partly';
+            let kind = metarWx?.kind || metarKind;
+            let short = metarWx?.label || ({
+                FEW: 'Alig felhős', SCT: 'Változóan felhős', BKN: 'Erősen felhős', OVC: 'Borult', VV: 'Ködös / az égbolt nem látható',
+                CAVOK: 'Jó látás · nincs jelentős alacsony felhő', NSC: 'Nincs jelentős alacsony felhő',
+                NCD: 'A mérőrendszer nem észlelt felhőt', SKC: 'Derült égbolt jelentve', CLR: '12 000 ft alatt nem jelentett felhő'
+            })[cover] || metarCloud.label;
+            let source = 'LHNY METAR/SPECI';
+            if (!metarWx && pwsWet) {
+                kind = rate >= 6 ? 'rain_heavy' : 'rain';
+                short = rate >= 6 ? 'Erős eső · helyi PWS-mérés' : (rate >= 1.5 ? 'Eső · helyi PWS-mérés' : 'Gyenge eső · helyi PWS-mérés');
+                source = 'LHNY METAR + helyi PWS';
+            }
             const modelLayerProfile = nyirOmState && nyirOmState.currentLayers ? nyirOmState.currentLayers : null;
             let layerProfile = modelLayerProfile;
             try { layerProfile = pwsMergeSkyLayerProfiles(pwsMetarLayerProfile(metarCloud), modelLayerProfile); }
             catch (layerError) {
                 console.warn('[KÉPBEN] A felhőrétegek összevonása nem sikerült; a használható modellrétegek maradnak.', layerError);
             }
-
-            const modelCloud = omSkyValue(nyirOmState?.currentSky?.cloudCover);
-            const ncdAuto = cover === 'NCD';
-            // NCD esetén a 0% nem teljes égboltfelmérés: a teljes felhőborítási mezőt
-            // a modell adja, a METAR pedig külön jelzi a helyi szenzor eredményét.
-            const cloudCover = ncdAuto
-                ? modelCloud
-                : (metarCloud.percent !== null && metarCloud.percent !== undefined ? metarCloud.percent : modelCloud);
-            const cloudCoverSource = ncdAuto
-                ? (modelCloud !== null ? 'Open-Meteo modell' : 'NCD · helyi érzékelő')
-                : (metarCloud.percent !== null && metarCloud.percent !== undefined ? 'LHNY METAR/SPECI' : 'Open-Meteo modell');
-
-            const isSurfaceObscuration = ['mist','fog','haze'].includes(metarWx?.phenomenonType);
-            let kind = metarWx?.kind || metarKind;
-            let short = ncdAuto
-                ? 'A repülőtéri automata érzékelő nem észlelt felhőt'
-                : (isSurfaceObscuration ? metarCloud.label : (metarWx?.label || ({
-                    FEW: 'Alig felhős', SCT: 'Változóan felhős', BKN: 'Erősen felhős', OVC: 'Borult', VV: 'Ködös / az égbolt nem látható',
-                    CAVOK: 'Jó látás · nincs jelentős alacsony felhő', NSC: 'Nincs jelentős alacsony felhő',
-                    NCD: 'A mérőrendszer nem észlelt felhőt', SKC: 'Derült égbolt jelentve', CLR: '12 000 ft alatt nem jelentett felhő'
-                })[cover] || metarCloud.label));
-            let source = ncdAuto && modelCloud !== null
-                ? 'LHNY METAR/SPECI + Open-Meteo modell'
-                : 'LHNY METAR/SPECI';
-
-            if (!metarWx && pwsWet) {
-                kind = rate >= 6 ? 'rain_heavy' : 'rain';
-                short = rate >= 6 ? 'Erős eső · helyi PWS-mérés' : (rate >= 1.5 ? 'Eső · helyi PWS-mérés' : 'Gyenge eső · helyi PWS-mérés');
-                source = 'LHNY METAR + helyi PWS';
-            }
-
-            // A BR/FG/HZ a felszín közeli látási jelenséget írja le, nem a felhőrétegek
-            // fedettségét. A rajz ezért a felhőrétegek szerint készül, a párásság/köd külön jelzés.
-            const phenomenonType = isSurfaceObscuration ? metarWx.phenomenonType : '';
-            const phenomenonLabel = isSurfaceObscuration ? metarWx.phenomenonLabel : '';
-            const visualCover = cloudCover !== null && cloudCover !== undefined
-                ? Number(cloudCover)
-                : Math.max(0, ...['low','mid','high'].map(b => Number.isFinite(Number(layerProfile?.[b])) ? Number(layerProfile[b]) : 0));
-            const visualKind = isSurfaceObscuration
-                ? (visualCover < 14 ? 'clear' : visualCover < 32 ? 'mostly_clear' : visualCover < 72 ? 'partly' : 'overcast')
-                : kind;
-
             return {
                 isDay,
-                cloudCover,
-                cloudCoverSource,
+                cloudCover: metarCloud.percent !== null && metarCloud.percent !== undefined
+                    ? metarCloud.percent
+                    : (omSkyValue(nyirOmState?.currentSky?.cloudCover)),
                 cloudRange: metarCloud.range || '',
-                short, kind, visualKind, phenomenonType, phenomenonLabel, source,
-                sourceAge: pwsMetarAgeLabel(metarOb),
+                short, kind, source, sourceAge: pwsMetarAgeLabel(metarOb),
                 metarCover: cover, metarLayers: metarCloud.layers || [], layerProfile,
                 weatherCode: metarWx?.code || '', confidence: 'helyi megfigyelés'
             };
         }
 
-        // METAR-hiány vagy 90 percnél nagyobb kor esetén az Open-Meteo a következő forrás.
+        // A METAR hiánya, értelmezhetetlensége vagy 90 percnél nagyobb kora esetén
+        // az Open-Meteo a következő forrás; a Worker/Google csak végső tartalék.
         const omSky = nyirOmState.currentSky || null;
         if (omSky && (omSky.cloudCover !== null && omSky.cloudCover !== undefined || omSky.kind !== 'unknown')) {
             const modelRawLayers = nyirOmState && nyirOmState.currentLayers ? nyirOmState.currentLayers : null;
@@ -2976,21 +2764,13 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                 }
             } : null;
             const sky = {
-                isDay: omSky.isDay, cloudCover: omSky.cloudCover, cloudCoverSource: 'Open-Meteo modell',
-                short: omSky.short, kind: omSky.kind, source: 'Open-Meteo modell',
-                sourceAge: 'modelladat', layerProfile: modelLayerProfile
+                isDay: omSky.isDay, cloudCover: omSky.cloudCover,
+                short: omSky.short, kind: omSky.kind, source: 'Open-Meteo modell', sourceAge: 'modelladat',
+                layerProfile: modelLayerProfile
             };
-            if (omSky.kind === 'fog') {
-                const visualCover = Math.max(
-                    Number.isFinite(Number(omSky.cloudCover)) ? Number(omSky.cloudCover) : 0,
-                    ...['low','mid','high'].map(b => Number.isFinite(Number(modelLayerProfile?.[b])) ? Number(modelLayerProfile[b]) : 0)
-                );
-                sky.visualKind = visualCover < 14 ? 'clear' : visualCover < 32 ? 'mostly_clear' : visualCover < 72 ? 'partly' : 'overcast';
-                sky.phenomenonType = 'fog';
-            }
             if (pwsWet) {
                 sky.kind = rate >= 6 ? 'rain_heavy' : 'rain';
-                sky.short = rate >= 6 ? 'Erős csapadék · helyi PWS-mérés' : (rate >= 1.5 ? 'Eső · helyi PWS-mérés' : 'Gyenge eső · helyi PWS-mérés');
+                sky.short = rate >= 6 ? 'Erős eső · helyi PWS-mérés' : (rate >= 1.5 ? 'Eső · helyi PWS-mérés' : 'Gyenge eső · helyi PWS-mérés');
                 sky.source = 'Open-Meteo + helyi PWS';
             }
             return sky;
@@ -3013,16 +2793,16 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             else if (gwKindRaw === 'mostlyClear' || gwKindRaw === 'nightMostlyClear') kind = 'mostly_clear';
             else if (gwKindRaw === 'partly' || gwKindRaw === 'nightPartly') kind = 'partly';
             else kind = 'overcast';
-            const sky = { isDay, cloudCover: cc, cloudCoverSource: 'Worker időjárási tartalékadat', short: rawShort, kind, source: 'Worker időjárási tartalékadat', sourceAge: 'külső összesítő' };
+            const sky = { isDay, cloudCover: cc, short: rawShort, kind, source: 'Worker időjárási tartalékadat', sourceAge: 'külső összesítő' };
             if (pwsWet) {
                 sky.kind = rate >= 6 ? 'rain_heavy' : 'rain';
-                sky.short = rate >= 6 ? 'Erős csapadék · PWS-mérés' : 'Csapadék · PWS-mérés';
+                sky.short = rate >= 6 ? 'Erős eső · helyi PWS-mérés' : (rate >= 1.5 ? 'Eső · helyi PWS-mérés' : 'Gyenge eső · helyi PWS-mérés');
                 sky.source = 'Worker + helyi PWS';
             }
             return sky;
         }
         if (pwsWet) return {
-            isDay, cloudCover: null, cloudCoverSource: 'Helyi PWS jelenség',
+            isDay, cloudCover: null,
             short: rate >= 6 ? 'Erős csapadék · PWS-mérés' : 'Csapadék · PWS-mérés',
             kind: rate >= 6 ? 'rain_heavy' : 'rain', source: 'Helyi PWS', sourceAge: pwsObsAgeLabel(obs)
         };
@@ -3045,7 +2825,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const qLon = Number.isFinite(Number(lon)) ? Number(lon).toFixed(4) : NYIREGYHAZA_LON;
 
         const doForecast = async () => {
-            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
+            const baseParams = `latitude=${qLat}&longitude=${qLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,snow_depth,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,is_day,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,cape,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,et0_fao_evapotranspiration&forecast_days=3&timezone=auto`;
             let isMulti = false;
             let res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}&models=best_match`, { cache: 'no-store' }).catch(() => null);
             if (!res || !res.ok) { isMulti = false; res = await fetch(`https://api.open-meteo.com/v1/forecast?${baseParams}`, { cache: 'no-store' }).catch(() => null); }
@@ -3106,7 +2886,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
 
                 if (data.hourly && data.hourly.time) {
                     const hourlyList = [], times = data.hourly.time, nowEpoch = Date.now();
-                    const t1A = omPickArr(data.hourly,"temperature_2m",m1), t2A = omPickArr(data.hourly,"temperature_2m",m2), popA = omPickArr(data.hourly,"precipitation_probability",m1) || omPickArr(data.hourly,"precipitation_probability",m2), p1A = omPickArr(data.hourly,"precipitation",m1), p2A = omPickArr(data.hourly,"precipitation",m2), wc1A = omPickArr(data.hourly,"weather_code",m1), wc2A = omPickArr(data.hourly,"weather_code",m2), cc1A = omPickArr(data.hourly,"cloud_cover",m1), cc2A = omPickArr(data.hourly,"cloud_cover",m2), cL1A = omPickArr(data.hourly,"cloud_cover_low",m1), cL2A = omPickArr(data.hourly,"cloud_cover_low",m2), cM1A = omPickArr(data.hourly,"cloud_cover_mid",m1), cM2A = omPickArr(data.hourly,"cloud_cover_mid",m2), cH1A = omPickArr(data.hourly,"cloud_cover_high",m1), cH2A = omPickArr(data.hourly,"cloud_cover_high",m2), ws1A = omPickArr(data.hourly,"wind_speed_10m",m1), ws2A = omPickArr(data.hourly,"wind_speed_10m",m2), wdA = omPickArr(data.hourly,"wind_direction_10m",m1) || omPickArr(data.hourly,"wind_direction_10m",m2), isDA = omPickArr(data.hourly,"is_day",m1) || omPickArr(data.hourly,"is_day",m2), visA = omPickArr(data.hourly,"visibility",m1) || omPickArr(data.hourly,"visibility",m2), s0A = omPickArr(data.hourly,"soil_temperature_0cm",m1) || omPickArr(data.hourly,"soil_temperature_0cm",m2), s6A = omPickArr(data.hourly,"soil_temperature_6cm",m1) || omPickArr(data.hourly,"soil_temperature_6cm",m2), smA = omPickArr(data.hourly,"soil_moisture_0_to_1cm",m1) || omPickArr(data.hourly,"soil_moisture_0_to_1cm",m2), capeA = omPickArr(data.hourly,"cape",m1) || omPickArr(data.hourly,"cape",m2), frzA = omPickArr(data.hourly,"freezing_level_height",m1) || omPickArr(data.hourly,"freezing_level_height",m2);
+                    const t1A = omPickArr(data.hourly,"temperature_2m",m1), t2A = omPickArr(data.hourly,"temperature_2m",m2), popA = omPickArr(data.hourly,"precipitation_probability",m1) || omPickArr(data.hourly,"precipitation_probability",m2), p1A = omPickArr(data.hourly,"precipitation",m1), p2A = omPickArr(data.hourly,"precipitation",m2), snowDepthA = omPickArr(data.hourly,"snow_depth",m1) || omPickArr(data.hourly,"snow_depth",m2), snowfallA = omPickArr(data.hourly,"snowfall",m1) || omPickArr(data.hourly,"snowfall",m2), wc1A = omPickArr(data.hourly,"weather_code",m1), wc2A = omPickArr(data.hourly,"weather_code",m2), cc1A = omPickArr(data.hourly,"cloud_cover",m1), cc2A = omPickArr(data.hourly,"cloud_cover",m2), cL1A = omPickArr(data.hourly,"cloud_cover_low",m1), cL2A = omPickArr(data.hourly,"cloud_cover_low",m2), cM1A = omPickArr(data.hourly,"cloud_cover_mid",m1), cM2A = omPickArr(data.hourly,"cloud_cover_mid",m2), cH1A = omPickArr(data.hourly,"cloud_cover_high",m1), cH2A = omPickArr(data.hourly,"cloud_cover_high",m2), ws1A = omPickArr(data.hourly,"wind_speed_10m",m1), ws2A = omPickArr(data.hourly,"wind_speed_10m",m2), wdA = omPickArr(data.hourly,"wind_direction_10m",m1) || omPickArr(data.hourly,"wind_direction_10m",m2), isDA = omPickArr(data.hourly,"is_day",m1) || omPickArr(data.hourly,"is_day",m2), visA = omPickArr(data.hourly,"visibility",m1) || omPickArr(data.hourly,"visibility",m2), s0A = omPickArr(data.hourly,"soil_temperature_0cm",m1) || omPickArr(data.hourly,"soil_temperature_0cm",m2), s6A = omPickArr(data.hourly,"soil_temperature_6cm",m1) || omPickArr(data.hourly,"soil_temperature_6cm",m2), smA = omPickArr(data.hourly,"soil_moisture_0_to_1cm",m1) || omPickArr(data.hourly,"soil_moisture_0_to_1cm",m2), capeA = omPickArr(data.hourly,"cape",m1) || omPickArr(data.hourly,"cape",m2), frzA = omPickArr(data.hourly,"freezing_level_height",m1) || omPickArr(data.hourly,"freezing_level_height",m2);
 
                     let curHourIdx = 0, bestDiff = Infinity;
                     for (let i = 0; i < times.length; i++) {
@@ -3118,14 +2898,13 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                         const bT = omBlendMetric(t1A ? t1A[i] : null, t2A ? t2A[i] : null, w1), bW = omBlendMetric(ws1A ? ws1A[i] : null, ws2A ? ws2A[i] : null, 0.5);
                         const con = omResolveConsistentWeather(p1A && p1A[i] !== undefined && p1A[i] !== null ? p1A[i] : null, null, wc1A && wc1A[i] !== undefined && wc1A[i] !== null ? wc1A[i] : null, null, cc1A ? cc1A[i] : null, null, popVal, w1);
                         const hInfo = con.code !== undefined && con.code !== null && Number.isFinite(Number(con.code)) ? omGetWmoWeatherInfo(con.code, isNightHour) : { phrase: 'Időjárási leírás nem érhető el', short: 'Nincs adat', kind: 'unknown' };
-                        hourlyList.push({ date: d, epoch: d.getTime(), rawTemp: bT, temp: bT, pop: popVal, qpf: con.qpf, phrase: hInfo.phrase, kind: hInfo.kind, windSpeed: bW, windCard: getShortCompass(wdA ? wdA[i] : null), isNight: isNightHour, cloudCover: con.cloudCover, modelSpreadNote: con.modelSpreadNote, visibility: visA ? visA[i] : null, soilTemp0: s0A ? s0A[i] : null, soilTemp6: s6A ? s6A[i] : null, soilMoist: smA ? smA[i] : null, cape: capeA ? capeA[i] : null, freezingHeight: frzA ? frzA[i] : null });
+                        hourlyList.push({ date: d, epoch: d.getTime(), rawTemp: bT, temp: bT, pop: popVal, qpf: con.qpf, phrase: hInfo.phrase, kind: hInfo.kind, windSpeed: bW, windCard: getShortCompass(wdA ? wdA[i] : null), isNight: isNightHour, cloudCover: con.cloudCover, modelSpreadNote: con.modelSpreadNote, visibility: visA ? visA[i] : null, soilTemp0: s0A ? s0A[i] : null, soilTemp6: s6A ? s6A[i] : null, soilMoist: smA ? smA[i] : null, cape: capeA ? capeA[i] : null, freezingHeight: frzA ? frzA[i] : null, snowDepthM: snowDepthA && snowDepthA[i] !== undefined && snowDepthA[i] !== null && Number.isFinite(Number(snowDepthA[i])) ? Number(snowDepthA[i]) : null, snowfallCm: snowfallA && snowfallA[i] !== undefined && snowfallA[i] !== null && Number.isFinite(Number(snowfallA[i])) ? Number(snowfallA[i]) : null });
                     }
                     nyirOmState.hourlyList = hourlyList;
                     nyirOmState.currentLayers = {
                         low: omBlendMetric(cL1A ? cL1A[curHourIdx] : null, cL2A ? cL2A[curHourIdx] : null, 0.55),
                         mid: omBlendMetric(cM1A ? cM1A[curHourIdx] : null, cM2A ? cM2A[curHourIdx] : null, 0.55),
-                        high: omBlendMetric(cH1A ? cH1A[curHourIdx] : null, cH2A ? cH2A[curHourIdx] : null, 0.55),
-                        time: times[curHourIdx] || null
+                        high: omBlendMetric(cH1A ? cH1A[curHourIdx] : null, cH2A ? cH2A[curHourIdx] : null, 0.55)
                     };
                 }
                 nyirOmState.lastForecastSlot = slot; nyirOmState.lastForecastFetchAt = Date.now();
@@ -3221,49 +3000,35 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         return res;
     }
 
-    let pwsWindMotionVisibilityBound = false;
     function pwsWgSvgWindHero(smoothAngle, accent, windSpeed, hasDirection = true) {
         const angle = Number.isFinite(Number(smoothAngle)) ? ((Number(smoothAngle) % 360) + 360) % 360 : 0;
-        const speedKnown = windSpeed !== null && windSpeed !== undefined && windSpeed !== '' && Number.isFinite(Number(windSpeed));
-        const speed = speedKnown ? Math.max(0, Number(windSpeed)) : 0;
-        const speedColor = speedKnown ? getWindSpeedColor(speed) : '#94a3b8';
-        if (!pwsWindMotionVisibilityBound) {
-            const syncVisibility = () => document.documentElement.classList.toggle('pws-page-hidden', document.visibilityState !== 'visible');
-            syncVisibility();
-            document.addEventListener('visibilitychange', syncVisibility, { passive: true });
-            pwsWindMotionVisibilityBound = true;
-        }
-        let remainingKnots = Math.max(0, Math.round((speed / 1.852) / 5) * 5);
-        let barbY = 23, barbMarkup = '';
-        while (remainingKnots >= 50 && barbY <= 39) {
-            barbMarkup += '<path d="M60 ' + barbY + ' L73 ' + (barbY+5) + ' L60 ' + (barbY+10) + ' Z" fill="' + speedColor + '" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>';
-            remainingKnots -= 50; barbY += 11;
-        }
-        while (remainingKnots >= 10 && barbY <= 53) {
-            barbMarkup += '<path d="M60 ' + barbY + ' L70 ' + (barbY-5) + '" fill="none" stroke="' + speedColor + '" stroke-width="3" stroke-linecap="round"/>';
-            remainingKnots -= 10; barbY += 6.5;
-        }
-        if (remainingKnots >= 5 && barbY <= 56) {
-            barbMarkup += '<path d="M60 ' + barbY + ' L65 ' + (barbY-2.5) + '" fill="none" stroke="' + speedColor + '" stroke-width="2.5" stroke-linecap="round"/>';
-        }
+        const pointerColor = hasDirection ? (accent || '#38bdf8') : '#94a3b8';
         const ticks = Array.from({length:36}, (_,i) => {
             const major = i % 9 === 0, medium = i % 3 === 0;
-            return '<line x1="60" y1="8" x2="' + '60' + '" y2="' + (major?17:(medium?14:11.5)) + '" transform="rotate(' + (i*10) + ' 60 60)" stroke="' + (major?'#6e8da9':'#a6bfd3') + '" stroke-width="' + (major?1.8:(medium?1.2:.8)) + '" stroke-linecap="round" opacity="' + (major?'.95':'.62') + '"/>';
+            return `<line x1="60" y1="9" x2="60" y2="${major?17:(medium?14:12)}" transform="rotate(${i*10} 60 60)" stroke="${major?'#d7e8f8':'#8aa9c7'}" stroke-width="${major?1.8:(medium?1.2:.8)}" stroke-linecap="round" opacity="${major?'.95':'.58'}"/>`;
         }).join('');
-        const flowDuration = Math.max(1.7, 4.1 - speed * .045);
-        const flowAngle = (angle + 180) % 360;
-        const flow = hasDirection && speed > .3
-            ? '<g class="pws-wg-wind-flow" style="transform:rotate(' + flowAngle.toFixed(1) + 'deg);transform-origin:60px 60px;opacity:.82;--pws-wind-flow-duration:' + flowDuration.toFixed(2) + 's"><g class="pws-wg-wind-particle"><path d="M60 43 L60 49" stroke="' + speedColor + '" stroke-width="2.2" stroke-linecap="round" opacity=".58"/><circle cx="60" cy="41" r="2.6" fill="' + speedColor + '" stroke="#ffffff" stroke-width="1"/></g></g>'
-            : '';
-        const barb = hasDirection
-            ? '<path d="M60 60 L60 18" fill="none" stroke="' + speedColor + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="60" cy="18" r="2.2" fill="' + speedColor + '"/>' + barbMarkup
-            : '<path d="M60 60 L60 27" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 4"/><text x="60" y="22" text-anchor="middle" fill="#64748b" font-size="8" font-weight="800">?</text>';
-        return '<svg class="pws-wg-wind-hero-svg pws-wg-wind-premium-svg" viewBox="0 0 120 120" role="img" aria-label="Meteorológiai szélzászló. A rúd a szél érkezési irányát, a tollak a sebességét mutatják.">' +
-          '<defs><radialGradient id="pwsWindBarbFace" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#edf5fd"/><stop offset="1" stop-color="#dce9f6"/></radialGradient></defs>' +
-          '<circle cx="60" cy="60" r="56" fill="#173b5c" opacity=".08"/><circle cx="60" cy="60" r="53" fill="url(#pwsWindBarbFace)" stroke="#8faecb" stroke-width="1.6"/><circle cx="60" cy="60" r="44" fill="none" stroke="#c6d8e9" stroke-width="1"/>' +
-          ticks + '<circle cx="60" cy="60" r="32" fill="none" stroke="#d4e2ed" stroke-width=".8" stroke-dasharray="1.5 4" opacity=".8"/>' + flow +
-          '<g id="pws-hero-wind-vane" style="transform:rotate(' + angle.toFixed(1) + 'deg);transform-origin:60px 60px;transform-box:view-box;transition:transform 1.05s cubic-bezier(.2,.82,.25,1)">' + barb + '</g>' +
-          '<circle cx="60" cy="60" r="7" fill="#173b5c" stroke="#ffffff" stroke-width="2"/><circle cx="60" cy="60" r="2.8" fill="' + speedColor + '"/></svg>';
+        return `<svg class="pws-wg-wind-hero-svg pws-wg-wind-premium-svg" viewBox="0 0 120 120" role="img" aria-label="Szélirány-iránytű. A nyíl a szél érkezési irányára mutat, a fokérték a PWS méréséből származik.">
+          <defs>
+            <radialGradient id="pwsWindCompassFace" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#edf5fd"/><stop offset="1" stop-color="#dce9f6"/></radialGradient>
+            <linearGradient id="pwsWindNeedle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".48" stop-color="${pointerColor}"/><stop offset="1" stop-color="#24527c"/></linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="#173b5c" opacity=".10"/>
+          <circle cx="60" cy="60" r="53" fill="url(#pwsWindCompassFace)" stroke="#8faecb" stroke-width="1.6"/>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#c6d8e9" stroke-width="1"/>
+          ${ticks}
+          <path d="M60 21V99M21 60H99" stroke="#b7cadd" stroke-width=".8" opacity=".55"/>
+          <text x="60" y="27" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="900">É</text>
+          <text x="94" y="63.5" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">K</text>
+          <text x="60" y="103" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">D</text>
+          <text x="26" y="63.5" text-anchor="middle" fill="#36516d" font-size="9" font-weight="900">Ny</text>
+          <g id="pws-hero-wind-vane" style="transform:rotate(${angle.toFixed(1)}deg);transform-origin:60px 60px;transform-box:view-box;transition:transform 1.05s cubic-bezier(.2,.82,.25,1)">
+            <path d="M60 20L68 62L60 55L52 62Z" fill="${pointerColor}" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M60 100L53 61L60 67L67 61Z" fill="#6785a2" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="M60 29V51" stroke="#ffffff" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+          </g>
+          <circle cx="60" cy="60" r="5.8" fill="#183b5b" stroke="#ffffff" stroke-width="1.8"/>
+          <circle cx="60" cy="60" r="2" fill="${pointerColor}"/>
+        </svg>`;
     }
     function pwsWgSvgTemp(temp, avgTemp, accent) {
         const angleFor = t => -125 + Math.max(0, Math.min(1, (t + 20) / 65)) * 250, curA = Number.isFinite(Number(temp)) ? angleFor(Number(temp)) : 0, avgA = Number.isFinite(Number(avgTemp)) ? angleFor(Number(avgTemp)) : null;
@@ -3693,48 +3458,24 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         if (/SN|SG|IC|PL/.test(code)) return { code: wx, kind: 'snow', label: 'Havazás vagy jeges csapadék jelentve' };
         if (/DZ/.test(code)) return { code: wx, kind: 'drizzle', label: 'Szitálás jelentve a repülőtéren' };
         if (/RA/.test(code)) return { code: wx, kind: wx.startsWith('+') ? 'rain_heavy' : 'rain', label: wx.startsWith('+') ? 'Erős eső jelentve a repülőtéren' : 'Eső jelentve a repülőtéren' };
-        if (/FG/.test(code)) return { code: wx, kind: 'fog', phenomenonType: 'fog', phenomenonLabel: 'Köd (FG) · csökkent látástávolság', label: 'Köd jelentve a repülőtéren' };
-        if (/BR/.test(code)) return { code: wx, kind: 'fog', phenomenonType: 'mist', phenomenonLabel: 'Párásság / ködpára (BR)', label: 'Párásság jelentve a repülőtéren' };
-        if (/HZ/.test(code)) return { code: wx, kind: 'fog', phenomenonType: 'haze', phenomenonLabel: 'Légköri homály (HZ)', label: 'Légköri homály jelentve a repülőtéren' };
-        if (/FU|VA|DU|SA/.test(code)) return { code: wx, kind: 'fog', phenomenonType: 'haze', phenomenonLabel: 'Füst / por / homok miatti homály', label: 'Homályos levegő jelentve a repülőtéren' };
+        if (/FG|BR|FU|VA|DU|SA|HZ/.test(code)) return { code: wx, kind: 'fog', label: /FG|BR/.test(code) ? 'Párásság, ködös levegő' : 'Homályos, poros levegő' };
         return null;
     }
     function pwsMetarLayerProfile(cloud) {
         const profile = { low: null, mid: null, high: null, sources: { low: null, mid: null, high: null } };
         const cover = String(cloud?.cover || '').toUpperCase();
-
-        // SKC: emberi megfigyelésből jelentett felhőtlen égbolt; mindhárom szintre érvényes.
-        if (cover === 'SKC') {
+        if (cover === 'SKC' || cover === 'NCD') {
             profile.low = 0; profile.mid = 0; profile.high = 0;
             profile.sources = { low: 'METAR', mid: 'METAR', high: 'METAR' };
             return profile;
         }
-
-        // NCD: az automata érzékelő nem észlelt felhőt a saját mérési pontján.
-        // Az LHNY magyar AIP szerint a ceilométer pontszerű; a szenzortól távolabb
-        // elhelyezkedő vagy magasabb felhők kimaradhatnak. Ezért csak az alsó,
-        // közvetlenül érzékelt réteget jelöljük 0%-nak; a közép/magas szintet
-        // a külön jelölt Open-Meteo modell egészítheti ki.
-        if (cover === 'NCD') {
-            profile.low = 0;
-            profile.sources.low = 'METAR';
-            return profile;
-        }
-
-        // NSC/CAVOK/CLR: a jelentés alsó, jelentős felhőzet nélküli tartományát rögzítjük;
-        // a magasabb rétegekhez külön modelladatot használunk, ha elérhető.
-        if (cover === 'NSC' || cover === 'CAVOK' || cover === 'CLR') {
-            profile.low = 0;
-            profile.sources.low = 'METAR';
-        }
-
+        if (cover === 'NSC' || cover === 'CAVOK' || cover === 'CLR') { profile.low = 0; profile.sources.low = 'METAR'; }
         const rank = { FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 5 };
         const pct = { FEW: 19, SCT: 44, BKN: 75, OVC: 100, VV: 100 };
         (cloud?.layers || []).forEach(layer => {
             if (layer.base === null || layer.base === undefined || !Number.isFinite(Number(layer.base))) return;
             const heightM = Number(layer.base) * 0.3048;
-            // Az Open-Meteo réteghatáraival egyező METAR-besorolás: 0–3 km / 3–8 km / 8 km felett.
-            const key = heightM < 3000 ? 'low' : (heightM < 8000 ? 'mid' : 'high');
+            const key = heightM < 2000 ? 'low' : (heightM < 6000 ? 'mid' : 'high');
             const currentRank = profile[key + 'Rank'] || 0;
             if ((rank[layer.cover] || 0) > currentRank) {
                 profile[key] = pct[layer.cover] ?? null;
@@ -3763,7 +3504,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         return new Date(n * 1000).toLocaleTimeString('hu-HU', { timeZone: 'Europe/Budapest', hour: '2-digit', minute: '2-digit' });
     }
     function pwsSkyModelEpoch() {
-        const raw = nyirOmState?.currentLayers?.time || nyirOmState?.raw?.current?.time || '';
+        const raw = nyirOmState?.raw?.current?.time || '';
         if (!raw) return null;
         const parsed = Date.parse(raw);
         return Number.isFinite(parsed) ? parsed / 1000 : null;
@@ -5045,177 +4786,6 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         }
     }
 
-
-    // HungaroMet ODP · OMSZ/LINET villámadatok: az aktuális napi ZIP folyamatosan bővül, 2 percenként frissül.
-    // A helyi panel a Nyíregyháza középpontjától számított 30 km-en belüli, elmúlt 60 perces észleléseket mutatja.
-    function pwsLightningDateKeyUtc(date = new Date()) {
-        return String(date.getUTCFullYear()) + String(date.getUTCMonth()+1).padStart(2,'0') + String(date.getUTCDate()).padStart(2,'0');
-    }
-    function pwsLightningDistanceKm(lat1,lon1,lat2,lon2) {
-        const rad=value=>Number(value)*Math.PI/180, dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
-        const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
-        return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)));
-    }
-    async function pwsLightningUnzipText(buffer) {
-        const view=new DataView(buffer),bytes=new Uint8Array(buffer);
-        let eocd=-1;
-        for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
-            if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
-        }
-        if(eocd<0)throw new Error('A LINET ZIP-állomány vége nem olvasható.');
-        const entryCount=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);
-        let cursor=centralOffset,chosen=null;
-        for(let i=0;i<entryCount&&cursor+46<=bytes.length;i++){
-            if(view.getUint32(cursor,true)!==0x02014b50)break;
-            const method=view.getUint16(cursor+10,true),compressedSize=view.getUint32(cursor+20,true),uncompressedSize=view.getUint32(cursor+24,true);
-            const nameLen=view.getUint16(cursor+28,true),extraLen=view.getUint16(cursor+30,true),commentLen=view.getUint16(cursor+32,true),localOffset=view.getUint32(cursor+42,true);
-            const name=new TextDecoder().decode(bytes.subarray(cursor+46,cursor+46+nameLen));
-            if(!chosen&&/\.txt$/i.test(name))chosen={method,compressedSize,uncompressedSize,localOffset,name};
-            cursor+=46+nameLen+extraLen+commentLen;
-        }
-        if(!chosen)throw new Error('A LINET ZIP-ben nem található TXT adatfájl.');
-        const local=chosen.localOffset;
-        if(local+30>bytes.length||view.getUint32(local,true)!==0x04034b50)throw new Error('A LINET ZIP helyi fejléce hibás.');
-        const localNameLen=view.getUint16(local+26,true),localExtraLen=view.getUint16(local+28,true);
-        const start=local+30+localNameLen+localExtraLen,end=start+chosen.compressedSize;
-        if(end>bytes.length)throw new Error('A LINET ZIP adattartalma csonka.');
-        const compressed=bytes.slice(start,end);
-        let output;
-        if(chosen.method===0)output=compressed;
-        else if(chosen.method===8){
-            if(typeof DecompressionStream==='undefined')throw new Error('A böngésző nem támogatja a LINET ZIP kitömörítését.');
-            const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-            output=new Uint8Array(await new Response(stream).arrayBuffer());
-        } else throw new Error('Nem támogatott LINET ZIP tömörítési mód: '+chosen.method);
-        if(chosen.uncompressedSize&&output.length!==chosen.uncompressedSize)throw new Error('A LINET TXT mérete eltér a ZIP fejlécétől.');
-        return new TextDecoder('utf-8').decode(output);
-    }
-    function pwsLightningParseLocalEvents(text,now=Date.now()) {
-        const minEpoch=now-60*60000,maxEpoch=now+3*60000,events=[];
-        const lat0=Number(NYIREGYHAZA_LAT),lon0=Number(NYIREGYHAZA_LON);
-        for(const line of String(text||'').split(/\r?\n/)){
-            const fields=line.trim().split(/\s+/);
-            if(fields.length<6||! /^\d{8}$/.test(fields[0])||! /^\d{2}:\d{2}:\d{2}/.test(fields[1]))continue;
-            const lat=Number(fields[2]),lon=Number(fields[3]),heightKm=Number(fields[4]),type=Number(fields[5]),currentKa=Number(fields[6]),locationErrorKm=Number(fields[7]);
-            if(!Number.isFinite(lat)||!Number.isFinite(lon)||![1,2].includes(type))continue;
-            const day=fields[0],parts=fields[1].split(':'),secParts=parts[2].split('.');
-            const year=Number(day.slice(0,4)),month=Number(day.slice(4,6))-1,date=Number(day.slice(6,8));
-            const wholeSeconds=Number(secParts[0]),fraction=secParts[1]?Number('0.'+secParts[1]):0;
-            if(!Number.isFinite(wholeSeconds)||!Number.isFinite(fraction))continue;
-            const epoch=Date.UTC(year,month,date,Number(parts[0]),Number(parts[1]),wholeSeconds,Math.round(fraction*1000));
-            if(!Number.isFinite(epoch)||epoch<minEpoch||epoch>maxEpoch)continue;
-            const distanceKm=pwsLightningDistanceKm(lat0,lon0,lat,lon);
-            if(distanceKm>PWS_LIGHTNING_RADIUS_KM)continue;
-            events.push({epoch,distanceKm,type,lat,lon,heightKm:Number.isFinite(heightKm)?heightKm:null,currentKa:Number.isFinite(currentKa)?currentKa:null,locationErrorKm:Number.isFinite(locationErrorKm)?locationErrorKm:null});
-        }
-        events.sort((a,b)=>a.epoch-b.epoch);
-        return events;
-    }
-    async function pwsFetchLightning(force=false) {
-        const state=pwsLightningState,now=Date.now();
-        if(!pwsInyreg42Config?.enabled||document.visibilityState!=='visible'||state.loading)return false;
-        if(!force&&state.lastAttemptAt&&now-state.lastAttemptAt<PWS_LIGHTNING_REFRESH_MS-10000)return false;
-        state.loading=true;state.lastAttemptAt=now;
-        try{
-            const day=pwsLightningDateKeyUtc(new Date());
-            const url='https://kepben-lightning-proxy.androjid23-1b8.workers.dev/?date='+day;
-            const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
-            let response;
-            try{response=await fetch(url,{cache:'no-store',mode:'cors',credentials:'omit',signal:controller.signal,headers:{'Accept':'application/zip,application/octet-stream'}});}
-            finally{clearTimeout(timeout);}
-            if(!response?.ok){
-                let detail='LINET-adatforrás HTTP '+(response?.status||'hálózati hiba');
-                try{const problem=await response.clone().json();if(problem?.error)detail=String(problem.error);}catch(_){}
-                throw new Error(detail);
-            }
-            const zip=await response.arrayBuffer();
-            if(!zip.byteLength)throw new Error('A HungaroMet LINET adatfájl üres.');
-            const txt=await pwsLightningUnzipText(zip);
-            state.sourceDate=response.headers.get('X-Kepben-Data-Date')||day;
-            state.sourceMode=response.headers.get('X-Kepben-Data-Mode')||'live';
-            state.sourceDirectory=response.headers.get('X-Kepben-Source-Directory')||'alha';
-            state.localEvents=pwsLightningParseLocalEvents(txt,Date.now());
-            state.lastSuccessAt=Date.now();state.error='';
-            return true;
-        }catch(error){
-            state.error=error?.name==='AbortError'?'A LINET adatforrás 15 másodpercen belül nem válaszolt.':(error?.message||String(error));
-            return false;
-        }finally{
-            state.loading=false;
-            const tile=document.querySelector('[data-gw-key="pws-lightning-tile"]');
-            if(tile)tile.outerHTML=pwsRenderLightningMiniTile();
-        }
-    }
-    function pwsSetWindLightningMode(mode) {
-        if(!['wind','lightning'].includes(mode))return;
-        pwsLightningState.mode=mode;
-        const stack=document.querySelector('[data-gw-key="pws-wind-stack"]');
-        if(!stack)return;
-        const wind=stack.querySelector('[data-gw-key="pws-wind-hero"]');
-        const lightning=stack.querySelector('[data-gw-key="pws-lightning-tile"]');
-        if(wind)wind.hidden=mode!=='wind';
-        if(lightning)lightning.hidden=mode!=='lightning';
-        stack.querySelectorAll('.pws-wg-mode-btn').forEach(button=>{
-            const active=button.dataset.windMode===mode;
-            button.classList.toggle('is-active',active);
-            button.setAttribute('aria-pressed',active?'true':'false');
-        });
-        if(mode==='lightning'&&!pwsLightningState.loading&&(!pwsLightningState.lastSuccessAt||Date.now()-pwsLightningState.lastSuccessAt>120000))pwsFetchLightning(true);
-    }
-    function pwsRenderLightningMiniTile() {
-        const state=pwsLightningState,events=state.localEvents||[];
-        const hasData=state.lastSuccessAt>0;
-        const today=pwsLightningDateKeyUtc(new Date());
-        const sourceIsCurrent=hasData&&state.sourceDate===today&&state.sourceMode==='live';
-        const ageMin=hasData?Math.max(0,(Date.now()-state.lastSuccessAt)/60000):Infinity;
-        const staleAge=ageMin>8;
-        const status=state.loading&&!hasData?'BETÖLTÉS':!hasData?(state.error?'NEM ELÉRHETŐ':'ADATRA VÁR'):!sourceIsCurrent?'ADATFORRÁS KÉSLELTETETT':(staleAge?'KÉSLELTETETT':'LINET · FRISS');
-        const statusClass=sourceIsCurrent&&!staleAge?'is-fresh':state.error||!sourceIsCurrent||staleAge?'is-stale':'';
-        const displayAvailable=sourceIsCurrent;
-        const ground=displayAvailable?events.filter(e=>e.type===1).length:null;
-        const cloud=displayAvailable?events.filter(e=>e.type===2).length:null;
-        const latest=displayAvailable?(events[events.length-1]||null):null;
-        const time=latest?new Intl.DateTimeFormat('hu-HU',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Budapest'}).format(new Date(latest.epoch)):'';
-        const latestValue=latest?time:(displayAvailable?'Nem volt észlelés':'—');
-        const latestMeta=latest?(latest.distanceKm.toFixed(1).replace('.',',')+' km-re'):(displayAvailable?'Az elmúlt 60 percben · 30 km-en belül':'Friss észlelés nem igazolható');
-        const strongest=displayAvailable?events.reduce((best,e)=>e.currentKa!==null&&(!best||Math.abs(e.currentKa)>Math.abs(best.currentKa))?e:best,null):null;
-        const strongestValue=strongest?Math.abs(strongest.currentKa).toFixed(1).replace('.',',')+' kA':'—';
-        const strongestMeta=strongest?(strongest.locationErrorKm!==null?'Helyhiba ±'+strongest.locationErrorKm.toFixed(1).replace('.',',')+' km':'Legnagyobb észlelt érték'):(displayAvailable?'Nincs áramerősség-adat':'Nincs friss áramadat');
-        const sourceDateLabel=state.sourceDate?state.sourceDate.slice(0,4)+'.'+state.sourceDate.slice(4,6)+'.'+state.sourceDate.slice(6,8)+'.':'ismeretlen dátum';
-        const sourceWarning=hasData&&!sourceIsCurrent
-          ?'<div class="pws-wg-lightning-warning"><strong>A HungaroMet legutóbbi elérhető LINET-állománya: '+gwEsc(sourceDateLabel)+'</strong><span>Az aznapi élő fájl jelenleg nem érhető el. A 60 perces helyi villámtevékenység ebből az állományból nem ellenőrizhető.</span></div>'
-          :'';
-        const updated=hasData?'Lekérve '+new Intl.DateTimeFormat('hu-HU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'}).format(new Date(state.lastSuccessAt)):'HungaroMet LINET · ODP';
-        const mapDots=displayAvailable?events.slice(-90).map(e=>{
-            const north=(e.lat-Number(NYIREGYHAZA_LAT))*111.32,east=(e.lon-Number(NYIREGYHAZA_LON))*111.32*Math.cos(Number(NYIREGYHAZA_LAT)*Math.PI/180);
-            const x=Math.max(8,Math.min(92,50+east/30*40)),y=Math.max(8,Math.min(92,50-north/30*40));
-            return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(e.type===1?2.1:1.5)+'" fill="'+(e.type===1?'#fb923c':'#38bdf8')+'"></circle>';
-        }).join(''):'';
-        const map='<svg class="pws-wg-lightning-map" viewBox="0 0 100 100" role="img" aria-label="LINET villámészlelések Nyíregyháza 30 km-es körzetében"><circle cx="50" cy="50" r="42" fill="#0b2947" stroke="#76bde5" stroke-width="1.1" stroke-dasharray="2.5 3.5"/><circle cx="50" cy="50" r="28" fill="none" stroke="#6b9fc2" stroke-width=".7" opacity=".45"/><circle cx="50" cy="50" r="14" fill="none" stroke="#6b9fc2" stroke-width=".7" opacity=".35"/>'+mapDots+'<circle cx="50" cy="50" r="3.1" fill="#fff" stroke="#fbbf24" stroke-width="1.8"/></svg>';
-        return '<div class="pws-wg-card pws-wg-lightning-tile" data-gw-key="pws-lightning-tile" '+(state.mode==='lightning'?'':'hidden')+'>'+
-            '<div class="pws-wg-lightning-head"><span class="pws-wg-card-head">'+pwsSvgIcon('bolt')+' Villámfigyelő</span><span class="pws-wg-lightning-status '+statusClass+'">'+status+'</span></div>'+
-            '<div class="pws-wg-lightning-body"><div class="pws-wg-lightning-mapbox">'+map+'<span>30 km-es körzet</span><div class="pws-wg-lightning-map-legend"><i class="is-ground"></i><span>lecsapó</span><i class="is-cloud"></i><span>felhő</span></div></div>'+
-            '<div class="pws-wg-lightning-details">'+
-              '<div class="pws-wg-lightning-count"><div><strong>'+(displayAvailable?events.length:'—')+'</strong><span>észlelés</span></div><small>elmúlt 60 perc</small></div>'+
-              '<div class="pws-wg-lightning-stats"><div><strong>'+(ground===null?'—':ground)+'</strong><span>lecsapó</span></div><div><strong>'+(cloud===null?'—':cloud)+'</strong><span>felhőben</span></div></div>'+
-              '<div class="pws-wg-lightning-info"><span>LEGUTÓBBI ÉSZLELÉS</span><strong>'+gwEsc(latestValue)+'</strong><small>'+gwEsc(latestMeta)+'</small></div>'+
-              '<div class="pws-wg-lightning-info is-current"><span>LEGERŐSEBB CSÚCSÁRAM</span><strong>'+gwEsc(strongestValue)+'</strong><small>'+gwEsc(strongestMeta)+'</small></div>'+
-            '</div></div>'+sourceWarning+
-            '<div class="pws-wg-lightning-foot"><span>Nyíregyháza · LINET</span><small>'+gwEsc(updated)+'</small></div>'+
-            (state.error?'<div class="pws-wg-lightning-error">Lekérési hiba: '+gwEsc(state.error)+'</div>':'')+
-            '<a class="pws-wg-lightning-source" href="https://odp.met.hu/weather/lightning/" target="_blank" rel="noopener noreferrer">HungaroMet · hivatalos villámadatok ↗</a></div>';
-    }
-
-    function pwsStopLightningEngine() {
-        if(pwsLightningState.timerId){clearInterval(pwsLightningState.timerId);pwsLightningState.timerId=null;}
-    }
-    function pwsStartLightningEngine() {
-        if(!pwsInyreg42Config?.enabled||document.visibilityState!=='visible'){pwsStopLightningEngine();return;}
-        if(pwsLightningState.timerId)return;
-        if(!pwsLightningState.lastAttemptAt||Date.now()-pwsLightningState.lastAttemptAt>=PWS_LIGHTNING_REFRESH_MS)pwsFetchLightning(false);
-        pwsLightningState.timerId=setInterval(()=>pwsFetchLightning(false),PWS_LIGHTNING_REFRESH_MS);
-    }
-
     const PWS_RADAR_COUNTY_MASK_CACHE = new Map();
     function pwsRadarPointInPolygon(x,y,poly) {
         let inside=false;
@@ -5457,12 +5027,12 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const maxGustRow=maxGust===null?null:rows.find(r=>r.gust===maxGust);
         const pressureRange=pressures.length?Math.max(...pressures)-Math.min(...pressures):null;
         const timeShort=e=>e?new Date(e*1000).toLocaleTimeString('hu-HU',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit'}):'';
-        const stats='<div class="pws-daily-extremes">'+
-            '<div class="pws-daily-extreme-card is-min"><div class="pws-daily-extreme-top"><span>EDDIGI MINIMUM</span><b aria-hidden="true">↓</b></div><div class="pws-daily-extreme-value"><strong>'+(minTemp===null?'—':fmt(minTemp))+'</strong><small>°C</small></div><div class="pws-daily-extreme-time"><span>Időpont</span><strong>'+(minTempRow?timeShort(minTempRow.epoch):'—')+'</strong></div><div class="pws-daily-extreme-caption">Leghidegebb mért érték ma</div></div>'+
-            '<div class="pws-daily-extreme-card is-max"><div class="pws-daily-extreme-top"><span>EDDIGI MAXIMUM</span><b aria-hidden="true">↑</b></div><div class="pws-daily-extreme-value"><strong>'+(maxTemp===null?'—':fmt(maxTemp))+'</strong><small>°C</small></div><div class="pws-daily-extreme-time"><span>Időpont</span><strong>'+(maxTempRow?timeShort(maxTempRow.epoch):'—')+'</strong></div><div class="pws-daily-extreme-caption">Legmelegebb mért érték ma</div></div>'+
-            '</div><div class="pws-daily-stats">'+
-            '<div class="pws-daily-stat"><span>Mai csapadék</span><strong>'+(rainTotal===null?'—':fmt(rainTotal,2)+' mm')+'</strong><small>'+(rainTotal!==null&&rainTotal>=.05?'Mai összesített mennyiség':'Napi összeg')+'</small></div>'+
-            '<div class="pws-daily-stat"><span>Legnagyobb széllökés</span><strong>'+(maxGust===null?'—':fmt(maxGust)+' km/h')+'</strong>'+(maxGustRow?'<small>'+timeShort(maxGustRow.epoch)+'-kor</small>':'')+'</div></div>';
+        const stats=`<div class="pws-daily-stats">
+            <div class="pws-daily-stat"><span>Mai legalacsonyabb</span><strong>${minTemp===null?'—':fmt(minTemp)+' °C'}</strong>${minTempRow?`<small>${timeShort(minTempRow.epoch)}-kor</small>`:''}</div>
+            <div class="pws-daily-stat"><span>Mai legmagasabb</span><strong>${maxTemp===null?'—':fmt(maxTemp)+' °C'}</strong>${maxTempRow?`<small>${timeShort(maxTempRow.epoch)}-kor</small>`:''}</div>
+            <div class="pws-daily-stat"><span>Mai csapadék</span><strong>${rainTotal===null?'—':fmt(rainTotal,2)+' mm'}</strong><small>${rainTotal!==null&&rainTotal>=.05?'Mai összesített mennyiség':'Napi összeg'}</small></div>
+            <div class="pws-daily-stat"><span>Legnagyobb széllökés</span><strong>${maxGust===null?'—':fmt(maxGust)+' km/h'}</strong>${maxGustRow?`<small>${timeShort(maxGustRow.epoch)}-kor</small>`:''}</div>
+        </div>`;
         let chart='';
         if(tempRows.length>=2){
             const W=560,H=142,L=35,R=12,T=12,B=25,vals=tempRows.map(r=>r.temp),lo=Math.min(...vals),hi=Math.max(...vals),span=Math.max(.5,hi-lo),pad=span*.16;
@@ -5776,6 +5346,72 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         return `<section class="pws-pro-panel pws-pro-sat-panel" data-gw-key="pws-pro-satellite">${head}<div class="pws-pro-controls pws-pro-sat-tabs">${tabs}</div>${zoomButtons}${image}${pwsRenderSatelliteInfraredGuide()}${pwsRenderSatelliteCloudLayerCard()}${transport}${exitRow}</section>`;
     }
 
+    // Nyíregyháza hófigyelő: órás modellhó + 24 órás havazási előjelzés.
+    // A snow_depth méterben, a snowfall centiméterben érkezik; egyik sem helyszíni hóvastagságmérés.
+    function pwsWgBuildSnowDepthPresentation(hourlyList, pwsTemp) {
+        if (!Array.isArray(hourlyList) || !hourlyList.length) return null;
+        const now = Date.now(), horizon = now + 72 * 3600000, next24h = now + 24 * 3600000;
+        const valid = hourlyList.filter(item => item && Number.isFinite(Number(item.epoch)) && item.snowDepthM !== null && item.snowDepthM !== undefined && Number.isFinite(Number(item.snowDepthM)) && Number(item.snowDepthM) >= 0)
+            .map(item => ({...item, depthCm:Math.max(0,Number(item.snowDepthM) * 100)}))
+            .filter(item => item.epoch >= now - 4 * 3600000 && item.epoch <= horizon)
+            .sort((a,b) => a.epoch-b.epoch);
+        const snowForecast = hourlyList.filter(item => item && Number.isFinite(Number(item.epoch)) && item.epoch >= now && item.epoch <= next24h && item.snowfallCm !== null && item.snowfallCm !== undefined && Number.isFinite(Number(item.snowfallCm)) && Number(item.snowfallCm) > 0);
+        const snowfall24 = snowForecast.reduce((sum,item) => sum + Math.max(0,Number(item.snowfallCm)),0);
+        let current = null, currentDiff = Infinity;
+        for (const item of valid) {
+            const diff = Math.abs(item.epoch - now);
+            if (diff < currentDiff) { current = item; currentDiff = diff; }
+        }
+        if (!current || currentDiff > 2 * 3600000) current = null;
+        const inWindow = valid.filter(item => item.epoch >= now - 30 * 60000 && item.epoch <= horizon);
+        if (current && !inWindow.some(item => item.epoch === current.epoch)) inWindow.unshift(current);
+        const maxForecast = inWindow.reduce((best,item) => !best || item.depthCm > best.depthCm ? item : best, null);
+        const currentCm = current ? current.depthCm : null;
+        const maxDepthCm = maxForecast ? maxForecast.depthCm : 0;
+        const signalCm = Math.max(currentCm === null ? 0 : currentCm, maxDepthCm);
+        const recentHours = valid.filter(item => item.epoch <= now + 30 * 60000).slice(-3);
+        const threeHourlyMeltConfirm = recentHours.length === 3 && recentHours.every(item => item.depthCm < 0.2);
+        const forecastSnowPresent = snowfall24 >= 0.2 || maxDepthCm >= 0.2;
+        const currentSnowPresent = currentCm !== null && currentCm >= 0.2;
+        if (threeHourlyMeltConfirm && !forecastSnowPresent && !currentSnowPresent) return null;
+        if (!forecastSnowPresent && !currentSnowPresent && signalCm < 0.2) return null;
+
+        const atHours = hours => {
+            const target = now + hours * 3600000;
+            let best = null, diff = Infinity;
+            for (const item of inWindow) { const d = Math.abs(item.epoch - target); if (d < diff) { diff = d; best = item; } }
+            return diff <= 2 * 3600000 ? best : null;
+        };
+        const past3 = (() => {
+            const target = now - 3 * 3600000; let best=null,diff=Infinity;
+            for (const item of valid) { if (item.epoch > now) continue; const d=Math.abs(item.epoch-target); if(d<diff){diff=d;best=item;} }
+            return diff<=2*3600000?best:null;
+        })();
+        const next6 = atHours(6), next12 = atHours(12), next24 = atHours(24);
+        const comparison = next12 || next6 || next24;
+        const asFiniteTemp = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
+        const currentTemp = asFiniteTemp(pwsTemp) ?? asFiniteTemp(current?.rawTemp);
+        const comparisonTemp = asFiniteTemp(comparison?.rawTemp);
+        const pastTemp = asFiniteTemp(past3?.rawTemp);
+        const thawLikely = [currentTemp, comparisonTemp, pastTemp].some(value => value !== null && value >= 0.5);
+        let trend = 'A modell szerint érdemi változás nem várható';
+        if (snowfall24 >= 0.2 && (!current || current.depthCm < 0.2)) trend = 'Havazás várható a következő 24 órában';
+        else if (current && past3 && past3.depthCm - current.depthCm >= 0.3) trend = thawLikely ? 'Csökkenő hóréteg · olvadás valószínű' : 'Csökkenő hóvastagság a modell szerint';
+        else if (current && comparison && current.depthCm >= 0.2 && comparison.depthCm <= current.depthCm - 0.3) trend = thawLikely ? 'Olvadás várható' : 'A hóréteg csökkenhet';
+        else if (current && comparison && comparison.depthCm >= current.depthCm + 0.3) trend = 'A hóréteg gyarapodhat';
+        else if ((!current || current.depthCm < 0.2) && maxForecast && maxForecast.depthCm >= 0.2) trend = 'Hóréteg kialakulása várható';
+        else if (current && current.depthCm >= 0.2 && next24 && next24.depthCm <= current.depthCm - 0.3) trend = thawLikely ? 'A hóréteg olvadhat a következő 24 órában' : 'A hóréteg 24 órán belül csökkenhet';
+        const fmt = value => Number(value).toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1});
+        const modelTime = current ? current.date.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}) : '—';
+        let futureNote = '';
+        if (maxForecast && maxForecast.depthCm >= 0.2 && maxForecast.epoch > now + 60 * 60000 && maxForecast.depthCm >= (currentCm === null ? 0 : currentCm) + 0.2) {
+            const when = maxForecast.date.toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+            futureNote = ' · előrejelzett hórétegcsúcs: ' + fmt(maxForecast.depthCm) + ' cm (' + when + ')';
+        }
+        if (snowfall24 >= 0.2) futureNote += ' · várható havazás 24 órán belül: ' + fmt(snowfall24) + ' cm';
+        return { currentText:currentCm === null ? '—' : (currentCm < 0.2 ? '<0,2 cm' : fmt(currentCm) + ' cm'), modelTime, trend, futureNote, currentCm, forecastMaxCm:maxDepthCm, snowfall24Cm:snowfall24 };
+    }
+
     function renderPwsInyreg42Widget() {
         const root = document.getElementById('pws-inyreg42-widget-root'); if (!root) return;
         const bodyEl = root.closest('.channel-column-body'), savedScrollTop = bodyEl ? bodyEl.scrollTop : null;
@@ -5783,10 +5419,23 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
 
         const obs = pwsInyreg42State.current;
         if (!obs) {
-            const msgHtml = pwsInyreg42State.error
-                ? `<div class="pws-wg-shell" data-gw-key="pws-wg-shell"><div class="pws-wg-err">⚠️ ${gwEsc(pwsInyreg42State.error)}<br><br><button type="button" class="pws-wg-refresh-btn" onclick="fetchPwsInyreg42Data(true)">↻ Újrapróbálás</button></div></div>`
-                : `<div class="pws-wg-shell" data-gw-key="pws-wg-shell"><div class="pws-wg-loading">Nyíregyháza MOST élő adatok betöltése…</div></div>`;
+            const pwsStatusHtml = pwsInyreg42State.error
+                ? `<div class="pws-wg-err"><strong>⚠️ A PWS-állomás pillanatnyilag nem adott használható aktuális mérést.</strong><br><span>${gwEsc(pwsInyreg42State.error)}</span><br><br><button type="button" class="pws-wg-refresh-btn" onclick="fetchPwsInyreg42Data(true)">↻ PWS-adatok újrapróbálása</button></div>`
+                : `<div class="pws-wg-loading">A Nyíregyháza PWS-állomás élő mérésének lekérése folyamatban…</div>`;
+            const msgHtml = `
+                <div class="pws-wg-shell" data-gw-key="pws-wg-shell">
+                    ${pwsStatusHtml}
+                    <div class="pws-wg-sub" style="padding:10px 12px 14px;line-height:1.55">
+                        Az alábbi HungaroMet- és LHNY-adatok külön, tényleges megfigyelések. Nem helyettesítjük velük a PWS-állomást, és modellbecslést sem jelenítünk meg valós mérésként.
+                    </div>
+                </div>
+                ${pwsRenderLocalObservationsPanel()}
+                ${pwsRenderMetarPanel()}
+                ${pwsRenderSatellitePanel()}
+            `;
             gwRenderSmoothly(root, msgHtml);
+            pwsSyncSatelliteMotion();
+            pwsObserveRadarMap();
             return;
         }
 
@@ -5817,6 +5466,8 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const tempDaySeries = pwsWgDayTemperatureSeries(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr, isOnline ? m : null);
         const sparklineHtml = pwsWgRenderSparklineSvg(pwsInyreg42State.dayObs, isOnline ? temp : null, obsLocalStr, isOnline ? m : null);
         const tempExtremesHtml = tempDaySeries ? `<div class="pws-wg-temp-extremes" aria-label="A mai nap eddig mért legalacsonyabb és legmagasabb hőmérséklete"><div class="pws-wg-temp-extreme is-min"><span>MA EDDIGI MINIMUM</span><strong>${gwEsc(tempDaySeries.minP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.minP.ts || '—')} · ${gwEsc(activeId)}</small></div><div class="pws-wg-temp-extreme is-max"><span>MA EDDIGI MAXIMUM</span><strong>${gwEsc(tempDaySeries.maxP.t.toFixed(1))}°C</strong><small>mérve: ${gwEsc(tempDaySeries.maxP.ts || '—')} · ${gwEsc(activeId)}</small></div></div>` : '';
+        const snowDepthInfo = pwsWgBuildSnowDepthPresentation(nyirOmState.hourlyList, Number.isFinite(temp) ? temp : null);
+        const snowDepthHtml = snowDepthInfo ? `<span class="pws-wg-temp-snow" aria-label="Hóvastagság jelenleg: ${gwEsc(snowDepthInfo.currentText)}. Modellbecslés, nem helyszíni hóvastagságmérés."><span class="pws-wg-snow-icon">${pwsSvgIcon('snow')}</span><span>Hóvastagság jelenleg:</span><strong>${gwEsc(snowDepthInfo.currentText)}</strong><small>${gwEsc(snowDepthInfo.trend)} · Open-Meteo modellbecslés · modellóra ${gwEsc(snowDepthInfo.modelTime)}${gwEsc(snowDepthInfo.futureNote)} · <a href="https://www.met.hu/idojaras/aktualis_idojaras/hojelentes/main.php" target="_blank" rel="noopener noreferrer">HungaroMet napi hójelentés ↗</a></small></span>` : '';
         const nowcastRes = pwsWgRenderHourlyNowcastBlock(temp), nextItem = nowcastRes.nextItem;
         const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
         const sunArcHtml = pwsWgRenderSunArcSvg(nyirOmState.dailySun && nyirOmState.dailySun[todayKey]);
@@ -5901,36 +5552,18 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         const skyPctStr = (sky && sky.cloudCover !== null && sky.cloudCover !== undefined)
             ? `${Math.round(Number(sky.cloudCover))}%` : '—';
         const skyTitleStr = sky ? sky.short : 'Helyi égkép-adat betöltése…';
-        const skySourceStr = sky ? (String(sky.source || '').includes('METAR') && String(sky.source || '').includes('Open-Meteo') ? 'LHNY METAR + Open-Meteo modell' : (String(sky.source || '').includes('METAR') ? 'LHNY METAR/SPECI' : (String(sky.source || '').includes('Open-Meteo') ? 'Open-Meteo modell' : sky.source || 'Helyi megfigyelés'))) : 'Megfigyelésre vár';
+        const skySourceStr = sky ? (String(sky.source || '').includes('METAR') ? 'LHNY METAR/SPECI' : (String(sky.source || '').includes('Open-Meteo') ? 'Open-Meteo modell' : sky.source || 'Helyi megfigyelés')) : 'Megfigyelésre vár';
         const skyTitleDisplay = String(skyTitleStr || '').replace(/\s*[·|]\s*(?:LHNY\s+METAR\/SPECI|Open-Meteo\s+modell)\s*$/i, '').trim();
-        const skySourceBadge = skySourceStr.includes('METAR') && skySourceStr.includes('Open-Meteo') ? 'LHNY + MODELL' : (skySourceStr.includes('METAR') ? 'LHNY' : (skySourceStr.includes('Open-Meteo') ? 'MODELL' : (skySourceStr.includes('PWS') ? 'PWS' : 'TARTALÉK')));
-        const skyLayerDescription = (band, levelLabel) => {
-            const raw = skyLayers?.[band];
-            if (raw === null || raw === undefined || raw === '' || !Number.isFinite(Number(raw))) return levelLabel + ' nincs adat';
-            const pct = Math.max(0, Math.min(100, Number(raw)));
-            const state = pct <= 10 ? 'derült' : (pct <= 30 ? 'kevés felhő' : (pct <= 60 ? 'részben felhős' : (pct <= 85 ? 'erősen felhős' : 'borult')));
-            return levelLabel + ' ' + state;
-        };
-        const skyLayerInterpretation = ['low','mid','high'].map((band, index) => skyLayerDescription(band, ['Alacsonyan','Középszinten','Magasan'][index]));
-        const skyLayerInterpretationHtml = sky
-            ? '<div class="pws-wg-sky-interpretation pws-wg-sky-layer-interpretation"><strong>RÉTEGENKÉNTI ÉGKÉP</strong><span>' + gwEsc(skyLayerInterpretation.join(' · ')) + '</span><small>Az egyes szintek külön becslések; a százalékok nem összeadandók. A hiányzó réteget nem következtetjük ki.</small></div>'
-            : '';
+        const skySourceBadge = skySourceStr.includes('METAR') ? 'LHNY' : (skySourceStr.includes('Open-Meteo') ? 'MODELL' : (skySourceStr.includes('PWS') ? 'PWS' : 'TARTALÉK'));
         const layerPct = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? `${Math.round(Number(value))}%` : '—';
         const layerSrc = band => skyLayers?.sources?.[band] === 'METAR' ? 'LHNY' : (skyLayers?.sources?.[band] === 'Open-Meteo' ? 'MODELL' : '—');
         const layerStamp = band => pwsSkyLayerSourceStamp(skyLayers?.sources?.[band]);
-        const layerDisplayStamp = band => {
-            const source = skyLayers?.sources?.[band], validStamp = layerStamp(band);
-            if (source !== 'Open-Meteo') return validStamp;
-            const fetchedAt = Number(nyirOmState?.lastForecastFetchAt);
-            const fetchedStamp = Number.isFinite(fetchedAt) && fetchedAt > 0 ? pwsSkyClock(fetchedAt / 1000) : '—';
-            return 'érvényes ' + validStamp + ' · lekérve ' + fetchedStamp;
-        };
         const layerStatus = band => pwsSkyLayerStatus(band, skyLayers?.[band], skyLayers?.sources?.[band], layerStamp(band));
         const renderSkyLayerRow = (band, label, accent) => {
             const rawValue = skyLayers?.[band];
             const validValue = rawValue !== null && rawValue !== undefined && rawValue !== '' && Number.isFinite(Number(rawValue));
             const value = validValue ? Math.max(0, Math.min(100, Number(rawValue))) : null;
-            const source = layerSrc(band), stamp = layerDisplayStamp(band), status = layerStatus(band);
+            const source = layerSrc(band), stamp = layerStamp(band), status = layerStatus(band);
             const statusClass = status === 'VÁLTOZOTT' ? 'is-changed' : (status === 'FRISS' ? 'is-fresh' : (status === 'STABIL' ? 'is-stable' : 'is-empty'));
             return `<div class="pws-wg-sky-layer-row" style="--sky-layer-accent:${accent}" aria-label="${label}: ${value === null ? 'nincs adat' : Math.round(value)+' százalék'}, forrás: ${source}, időpont: ${stamp}, állapot: ${status}">
                 <div class="pws-wg-sky-layer-top"><span>${label}</span><strong>${value === null ? '—' : Math.round(value)+'%'}</strong></div>
@@ -5940,24 +5573,9 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         };
         const skyLayerRowsHtml = renderSkyLayerRow('low', 'ALACSONY', '#67c8ff') + renderSkyLayerRow('mid', 'KÖZÉP', '#42d4d0') + renderSkyLayerRow('high', 'MAGAS', '#c4b5fd');
         const skyModelEpoch = pwsSkyModelEpoch(), skyMetarEpoch = pwsMetarEpoch(pwsMetarState?.data?.observation || null);
-        const skyModelUsed = !!(skyLayers?.sources && Object.values(skyLayers.sources).includes('Open-Meteo'));
-        const skyModelFetchEpoch = Number(nyirOmState?.lastForecastFetchAt) > 0 ? Number(nyirOmState.lastForecastFetchAt) / 1000 : null;
-        const skyUpdatedAt = [
-            skyMetarEpoch !== null ? 'METAR ' + pwsSkyClock(skyMetarEpoch) : '',
-            skyModelEpoch !== null && (sky?.cloudCoverSource === 'Open-Meteo modell' || skyModelUsed)
-                ? 'MODELL érv. ' + pwsSkyClock(skyModelEpoch) + (skyModelFetchEpoch !== null ? ' · lekérve ' + pwsSkyClock(skyModelFetchEpoch) : '')
-                : ''
-        ].filter(Boolean).join(' · ') || 'Forrásidő nem érhető el';
-        const skyPhenomenonHtml = sky?.phenomenonLabel
-            ? '<div class="pws-wg-sky-phenomenon"><b>FELSZÍN KÖZELI JELENSÉG</b><span>' + gwEsc(sky.phenomenonLabel) + '</span></div>'
-            : '';
-        const skyPctLabel = sky?.cloudCoverSource === 'Open-Meteo modell'
-            ? 'MODELL · TELJES FELHŐBORÍTÁS'
-            : (sky?.cloudCoverSource === 'LHNY METAR/SPECI' ? 'METAR · FELHŐBORÍTÁS' : 'FELHŐBORÍTÁS');
-        const skyInterpretationNoteHtml = sky?.metarCover === 'NCD'
-            ? '<div class="pws-wg-sky-interpretation">NCD = az LHNY automata érzékelője a saját mérési pontján nem észlelt felhőt. A közép- és magas szint külön modellbecslés; a szenzortól távolabb lévő felhő eltérhet.</div>'
-            : '';
-        const skySourceFooter = 'METAR: tényleges megfigyelési idő · MODELL: érvényességi idő és lekérés külön jelölve';
+        const skyLatestEpoch = Math.max(skyModelEpoch || 0, skyMetarEpoch || 0) || null;
+        const skyUpdatedAt = skyLatestEpoch !== null ? pwsSkyClock(skyLatestEpoch) : '—';
+        const skySourceFooter = 'METAR · 5 P  |  MODELL · 10 P';
 
         // Kiegészítő, valóban helyi reptéri megfigyelések. Nem használunk elavult METAR-t élő értékként.
         const metarTileOb = pwsMetarState?.data?.observation || null;
@@ -6023,6 +5641,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                         <div class="pws-wg-temp-hero-meta">
                             <span class="pws-wg-temp-feels" title="${gwEsc(feelsTypeLabel)}">Hőérzet <strong>${gwEsc(pwsWgNum(feelsLike, 1))}°C</strong></span>
                             <span class="pws-wg-temp-avg">${stats.tempAvg !== null ? `Napi átlag <strong>${gwEsc(pwsWgNum(stats.tempAvg, 1))}°C</strong>` : 'PWS élő mérés'}</span>
+                            ${snowDepthHtml}
                         </div>
                     </div>
                     <div class="pws-wg-temp-hero-gauge" aria-hidden="true">${pwsWgSvgTemp(temp, stats.tempAvg, themes.tTheme.accent)}</div>
@@ -6030,36 +5649,27 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                 </div>
 
                 <div class="pws-wg-grid" data-gw-key="pws-wg-grid">
-                    <div class="pws-wg-wind-stack" data-gw-key="pws-wind-stack">
-                        <div class="pws-wg-mode-switch" role="tablist" aria-label="Szél- és villámfigyelő nézet">
-<button type="button" class="pws-wg-mode-btn ${pwsLightningState.mode==='wind'?'is-active':''}" data-wind-mode="wind" aria-pressed="${pwsLightningState.mode==='wind'?'true':'false'}" onclick="pwsSetWindLightningMode('wind')">${pwsSvgIcon('wind')} Szél</button>
-<button type="button" class="pws-wg-mode-btn ${pwsLightningState.mode==='lightning'?'is-active':''}" data-wind-mode="lightning" aria-pressed="${pwsLightningState.mode==='lightning'?'true':'false'}" onclick="pwsSetWindLightningMode('lightning')">${pwsSvgIcon('bolt')} Villám</button>
-</div>
-<div class="pws-wg-card pws-wg-wind-hero pws-wg-wind-tile" data-gw-key="pws-wind-hero" ${pwsLightningState.mode==='wind'?'':'hidden'} style="--pws-wind-hero-bg:${themes.wTheme.bg};--pws-wind-hero-border:${themes.wTheme.border};--pws-card-bg:${themes.wTheme.bg};--pws-card-border:${themes.wTheme.border};--pws-val-color:${themes.wTheme.val}">
-                            <div class="pws-wg-wind-tile-head">
-                                <span class="pws-wg-card-head">${pwsSvgIcon('wind')} Szél</span>
-                                <span id="pws-hero-wind-live-tag" class="pws-wg-wind-live-tag ${windState.sourceIsOm ? 'is-om' : ''}">${gwEsc(windState.sourceTag)}</span>
-                            </div>
-                            <div class="pws-wg-wind-hero-gauge">${pwsWgSvgWindHero(smoothAng, themes.wTheme.accent, windState.speed, windState.dirDeg !== null)}</div>
-                            <div class="pws-wg-wind-tile-reading"><span id="pws-hero-wind-speed" class="pws-wg-wind-hero-speed" style="color:${windState.speed !== null && Number.isFinite(windState.speed) ? getWindSpeedColor(windState.speed) : '#1e293b'}">${gwEsc(pwsWgNum(windState.speed, 1))}<small>km/h</small></span></div>
-                            <span id="pws-hero-wind-dir-text" class="pws-wg-wind-hero-dir">${gwEsc(windState.dirText)}</span>
-                            <span id="pws-hero-wind-bf-badge" class="pws-wg-bf-badge" style="color:${gwEsc(windState.beaufort.color)};background:${gwEsc(windState.beaufort.bg)};border:1px solid ${gwEsc(windState.beaufort.border)}">${gwEsc(windState.beaufort.label)}</span>
+                    <div class="pws-wg-card pws-wg-wind-hero pws-wg-wind-tile" data-gw-key="pws-wind-hero" style="--pws-wind-hero-bg:${themes.wTheme.bg};--pws-wind-hero-border:${themes.wTheme.border};--pws-card-bg:${themes.wTheme.bg};--pws-card-border:${themes.wTheme.border};--pws-val-color:${themes.wTheme.val}">
+                        <div class="pws-wg-wind-tile-head">
+                            <span class="pws-wg-card-head">${pwsSvgIcon('wind')} Szél</span>
+                            <span id="pws-hero-wind-live-tag" class="pws-wg-wind-live-tag ${windState.sourceIsOm ? 'is-om' : ''}">${gwEsc(windState.sourceTag)}</span>
                         </div>
-                        ${pwsRenderLightningMiniTile()}
+                        <div class="pws-wg-wind-hero-compass">${pwsWgSvgWindHero(smoothAng, themes.wTheme.accent, windState.speed, windState.dirDeg !== null)}</div>
+                        <div class="pws-wg-wind-tile-reading"><span id="pws-hero-wind-speed" class="pws-wg-wind-hero-speed" style="color:${windState.speed !== null && Number.isFinite(windState.speed) ? getWindSpeedColor(windState.speed) : '#1e293b'}">${gwEsc(pwsWgNum(windState.speed, 1))}<small>km/h</small></span></div>
+                        <span id="pws-hero-wind-dir-text" class="pws-wg-wind-hero-dir">${gwEsc(windState.dirText)}</span>
+                        <span id="pws-hero-wind-bf-badge" class="pws-wg-bf-badge" style="color:${gwEsc(windState.beaufort.color)};background:${gwEsc(windState.beaufort.bg)};border:1px solid ${gwEsc(windState.beaufort.border)}">${gwEsc(windState.beaufort.label)}</span>
                     </div>
 
                     <div class="pws-wg-card pws-sky-scene-card" data-gw-key="pws-card-sky" data-sky-scene="${skyVisual.scene}" style="${gwEsc(skyVisual.style || '')}">
                         ${skyVisual.art}
                         <div class="pws-wg-card-head pws-wg-sky-card-head"><span>${pwsSvgIcon('sky')}<b>Égkép</b></span><em title="${gwEsc(skySourceStr)}">${gwEsc(skySourceBadge)}</em></div>
                         <div class="pws-wg-sky-summary">
-                            <div class="pws-wg-sky-summary-copy"><strong>${gwEsc(skyTitleDisplay)}</strong><span>${gwEsc(skySourceStr)}</span>${skyPhenomenonHtml}</div>
-                            <div class="pws-wg-sky-summary-value"><small>${gwEsc(skyPctLabel)}</small><strong>${gwEsc(skyPctStr)}</strong></div>
+                            <div class="pws-wg-sky-summary-copy"><strong>${gwEsc(skyTitleDisplay)}</strong><span>${gwEsc(skySourceStr)}</span></div>
+                            <div class="pws-wg-sky-summary-value"><small>BECSÜLT FELHŐBORÍTÁS</small><strong>${gwEsc(skyPctStr)}</strong></div>
                         </div>
                         <div class="pws-sky-art-wrap" aria-hidden="true"></div>
-                        <div class="pws-wg-sky-layers-heading"><b>FELHŐRÉTEGEK · ALACSONY / KÖZÉP / MAGAS</b><span>${gwEsc(skyUpdatedAt)}</span></div>
+                        <div class="pws-wg-sky-layers-heading"><b>FELHŐRÉTEGEK</b><span>Frissítve ${gwEsc(skyUpdatedAt)}</span></div>
                         <div class="pws-wg-sky-layer-list">${skyLayerRowsHtml}</div>
-                        ${skyLayerInterpretationHtml}
-                        ${skyInterpretationNoteHtml}
                         <div class="pws-wg-sky-source">${gwEsc(skySourceFooter)}</div>
                     </div>
 
@@ -6249,10 +5859,8 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         if (pwsInyreg42State.auxTimerId) { clearInterval(pwsInyreg42State.auxTimerId); pwsInyreg42State.auxTimerId = null; }
         if (pwsInyreg42State.mapTimerId) { clearInterval(pwsInyreg42State.mapTimerId); pwsInyreg42State.mapTimerId = null; }
         pwsCountyMeteoStopSchedule();
-        pwsStopLightningEngine();
         if (nyirOmState.syncTimerId) { clearTimeout(nyirOmState.syncTimerId); nyirOmState.syncTimerId = null; }
         if (!pwsInyreg42Config || !pwsInyreg42Config.enabled) return;
-        pwsStartLightningEngine();
         renderPwsInyreg42Widget();
         fetchPwsInyreg42Data(false);
         pwsFetchCountyMeteo(false);
