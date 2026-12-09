@@ -5940,10 +5940,14 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
                 '<div class="pws-wg-sky-layer-top"><span>' + label + '</span><strong>' + right + '</strong></div>' +
                 '<div class="pws-wg-sky-layer-meta"><span>' + gwEsc(text) + '</span><b class="is-fresh">JELENTVE</b></div></div>';
         };
+        const observedUnknownBandHtml = observedMetarFresh && observedBands.unknown.length
+            ? renderObservedBand('unknown', 'MAGASSÁG NINCS MEGADVA', '#e7c779')
+            : '';
         const observedLayerRowsHtml = observedMetarFresh
             ? renderObservedBand('low', 'ALACSONY · 0–3 km', '#67c8ff') +
               renderObservedBand('mid', 'KÖZÉP · 3–8 km', '#42d4d0') +
-              renderObservedBand('high', 'MAGAS · 8 km FELETT', '#c4b5fd')
+              renderObservedBand('high', 'MAGAS · 8 km FELETT', '#c4b5fd') +
+              observedUnknownBandHtml
             : '<div class="pws-wg-sky-interpretation">Nincs friss LHNY METAR/SPECI-megfigyelés. A modellbecslés ettől külön, alább látható.</div>';
 
         const observedCodeNote = !observedMetarFresh ? ''
