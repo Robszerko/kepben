@@ -4316,7 +4316,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         else if (code === 8) key = 'freezing';
         else return null;
         const palette = palettes[key];
-        return { key, label: code === 8 ? 'Jégdara' : (code === 12 ? 'Ónos szitálás' : (code === 3 ? 'Ónos eső' : palette.label)), color: palette.colors[level], opacity:[0.25,0.33,0.42,0.50][level], amountMm:amount, level };
+        return { key, label: code === 8 ? 'Jégdara' : (code === 12 ? 'Ónos szitálás' : (code === 3 ? 'Ónos eső' : palette.label)), color: palette.colors[level], opacity:[0.17,0.22,0.28,0.34][level], amountMm:amount, level };
     }
 
     function pwsPrecipPhaseReadCache() {
@@ -4352,7 +4352,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
             '<span class="pws-phase-chip"><i style="background:#35bd70"></i>Eső</span>' +
             '</div>' +
             '<div class="pws-phase-foot">' + (pwsPrecipPhaseState.error ? gwEsc(pwsPrecipPhaseState.error) + ' · ' : '') +
-            freshness + ' · Előrejelzési modellréteg, nem mért radaradat. A valódi HungaroMet-radar külön, fölötte látható. ' +
+            freshness + ' · Előrejelzési modellréteg, nem mért radaradat. A HungaroMet tényleges radar-visszhangjai a színezés alatt is látszanak. ' +
             '<a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener noreferrer">Adatforrás ↗</a></div>' +
             '</section>';
     }
@@ -4373,7 +4373,7 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
         if (!pwsPrecipPhaseState.enabled || !data || !Array.isArray(data.points) || !data.points.length) return;
         if (!map.getPane('pwsPrecipPhasePane')) {
             const pane = map.createPane('pwsPrecipPhasePane');
-            pane.style.zIndex = '390';
+            pane.style.zIndex = '480';
             pane.style.pointerEvents = 'none';
         }
         const cells = [];
