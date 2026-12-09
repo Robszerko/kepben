@@ -5775,10 +5775,23 @@ html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important
 
         const obs = pwsInyreg42State.current;
         if (!obs) {
-            const msgHtml = pwsInyreg42State.error
-                ? `<div class="pws-wg-shell" data-gw-key="pws-wg-shell"><div class="pws-wg-err">⚠️ ${gwEsc(pwsInyreg42State.error)}<br><br><button type="button" class="pws-wg-refresh-btn" onclick="fetchPwsInyreg42Data(true)">↻ Újrapróbálás</button></div></div>`
-                : `<div class="pws-wg-shell" data-gw-key="pws-wg-shell"><div class="pws-wg-loading">Nyíregyháza MOST élő adatok betöltése…</div></div>`;
+            const pwsStatusHtml = pwsInyreg42State.error
+                ? `<div class="pws-wg-err"><strong>⚠️ A PWS-állomás pillanatnyilag nem adott használható aktuális mérést.</strong><br><span>${gwEsc(pwsInyreg42State.error)}</span><br><br><button type="button" class="pws-wg-refresh-btn" onclick="fetchPwsInyreg42Data(true)">↻ PWS-adatok újrapróbálása</button></div>`
+                : `<div class="pws-wg-loading">A Nyíregyháza PWS-állomás élő mérésének lekérése folyamatban…</div>`;
+            const msgHtml = `
+                <div class="pws-wg-shell" data-gw-key="pws-wg-shell">
+                    ${pwsStatusHtml}
+                    <div class="pws-wg-sub" style="padding:10px 12px 14px;line-height:1.55">
+                        Az alábbi HungaroMet- és LHNY-adatok külön, tényleges megfigyelések. Nem helyettesítjük velük a PWS-állomást, és modellbecslést sem jelenítünk meg valós mérésként.
+                    </div>
+                </div>
+                ${pwsRenderLocalObservationsPanel()}
+                ${pwsRenderMetarPanel()}
+                ${pwsRenderSatellitePanel()}
+            `;
             gwRenderSmoothly(root, msgHtml);
+            pwsSyncSatelliteMotion();
+            pwsObserveRadarMap();
             return;
         }
 
