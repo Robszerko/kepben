@@ -784,6 +784,25 @@
 .pws-daily-stat span{display:block;font:700 .55rem/1.3 'Inter',sans-serif;color:#688096}
 .pws-daily-stat strong{display:block;margin-top:3px;font:850 .98rem/1.1 'Inter',sans-serif;color:#173d5c;overflow-wrap:anywhere}
 .pws-daily-stat small{display:block;margin-top:4px;color:#8194a7;font:650 .49rem/1.3 'Inter',sans-serif}
+.pws-daily-extremes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 9px}
+.pws-daily-extreme-card{position:relative;overflow:hidden;min-width:0;padding:10px 11px 9px;border-radius:12px;border:1px solid;box-shadow:inset 0 1px 0 rgba(255,255,255,.72)}
+.pws-daily-extreme-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;opacity:.9}
+.pws-daily-extreme-card.is-min{background:linear-gradient(145deg,#f0faff 0%,#dcedf9 100%);border-color:#b7d7eb;color:#145274}
+.pws-daily-extreme-card.is-min::after{background:linear-gradient(90deg,#38bdf8,#0284c7)}
+.pws-daily-extreme-card.is-max{background:linear-gradient(145deg,#fff9ed 0%,#ffedc9 100%);border-color:#efd6a5;color:#8b4b12}
+.pws-daily-extreme-card.is-max::after{background:linear-gradient(90deg,#fbbf24,#ea580c)}
+.pws-daily-extreme-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.pws-daily-extreme-top span{font:850 .58rem/1.2 'Inter',sans-serif;letter-spacing:.45px}
+.pws-daily-extreme-top b{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.72);font:900 16px/1 'Inter',sans-serif}
+.pws-daily-extreme-value{display:flex;align-items:baseline;gap:4px;margin-top:5px;min-width:0}
+.pws-daily-extreme-value strong{font:900 clamp(23px,5.5cqw,31px)/1 'Inter',sans-serif;letter-spacing:-.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pws-daily-extreme-value small{font:850 .72rem/1 'Inter',sans-serif}
+.pws-daily-extreme-time{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:7px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.66);border:1px solid rgba(130,160,185,.18)}
+.pws-daily-extreme-time span{font:700 .53rem/1.1 'Inter',sans-serif;opacity:.78}
+.pws-daily-extreme-time strong{font:900 .68rem/1.1 'Space Mono',monospace;font-variant-numeric:tabular-nums}
+.pws-daily-extreme-caption{margin-top:6px;font:650 .5rem/1.2 'Inter',sans-serif;opacity:.74}
+@media(max-width:420px){.pws-daily-extreme-card{padding:9px 8px}.pws-daily-extreme-value strong{font-size:clamp(21px,6cqw,27px)}.pws-daily-extreme-top span{font-size:.53rem}}
+
 .pws-daily-date{font:700 .56rem/1.35 'Inter',system-ui,sans-serif;color:#647d94;text-align:left;margin-top:3px}
 .pws-live-radar{overflow:hidden;border-radius:15px}
 
@@ -1571,58 +1590,77 @@
 </style>
 
 <style id="kepben-wind-lightning-toggle-20261209">
-.pws-wg-wind-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:34px minmax(0,1fr)!important;gap:7px!important;min-height:320px!important;height:100%;align-self:stretch;min-width:0;}
+.pws-wg-wind-stack{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:34px minmax(0,1fr)!important;gap:7px!important;min-height:356px!important;height:100%;align-self:stretch;min-width:0;}
 .pws-wg-mode-switch{grid-row:1;grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0;padding:3px;border:1px solid #c9dbea;border-radius:11px;background:linear-gradient(135deg,#f7fbff,#eaf3fa);box-shadow:inset 0 1px 0 #fff;}
 .pws-wg-mode-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:5px 7px;border:1px solid transparent;border-radius:8px;background:transparent;color:#43617c;font:800 10px/1.1 'Inter',sans-serif;cursor:pointer;transition:background .22s ease,color .22s ease,box-shadow .22s ease;}
 .pws-wg-mode-btn svg{width:15px;height:15px;flex:0 0 15px;}
 .pws-wg-mode-btn.is-active{color:#fff;background:linear-gradient(135deg,#164d82,#087db7);border-color:#12679d;box-shadow:0 2px 7px rgba(2,92,150,.22);}
 .pws-wg-wind-stack>[data-gw-key="pws-wind-hero"],.pws-wg-wind-stack>[data-gw-key="pws-lightning-tile"]{grid-row:2;grid-column:1;min-height:0!important;height:100%!important;width:100%;margin:0!important;}
 .pws-wg-wind-stack [hidden]{display:none!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile{padding:10px 8px!important;gap:4px!important;justify-content:space-evenly!important;border-radius:14px!important;background:linear-gradient(150deg,#f8fcff 0%,#e7f2fc 56%,#dcebf9 100%)!important;border:1px solid #a9c7e2!important;box-shadow:inset 0 1px 0 #fff,0 5px 15px rgba(25,65,100,.10)!important;}
+.pws-wg-wind-stack .pws-wg-wind-tile{padding:10px 8px!important;gap:4px!important;justify-content:space-evenly!important;border-radius:14px!important;background:linear-gradient(150deg,#f8fcff 0%,#e7f2fc 56%,#dcebf9 100%)!important;border:1px solid #a9c7e2!important;box-shadow:inset 0 1px 0 #fff,0 4px 11px rgba(25,65,100,.08)!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-tile-head{flex-direction:row;justify-content:space-between;align-items:center;gap:6px;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-card-head{font-size:13px!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-live-tag{font-size:9px!important;padding:3px 7px!important;}
-.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:clamp(112px,27cqw,138px)!important;height:clamp(112px,27cqw,138px)!important;flex-basis:clamp(112px,27cqw,138px)!important;filter:drop-shadow(0 5px 10px rgba(17,63,102,.14));}
+.pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:clamp(112px,27cqw,138px)!important;height:clamp(112px,27cqw,138px)!important;flex-basis:clamp(112px,27cqw,138px)!important;filter:none!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed{font-size:clamp(30px,7cqw,38px)!important;font-weight:900!important;letter-spacing:-1.3px;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-speed small{font-size:13px!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-dir{font-size:13px!important;font-weight:850!important;}
 .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-bf-badge{font-size:10px!important;padding:4px 8px!important;margin:2px 0 0!important;}
 .pws-wg-wind-flow{pointer-events:none;}
-.pws-wg-wind-flow path{fill:none;stroke:#1d9ccc;stroke-width:2.35;stroke-linecap:round;stroke-dasharray:5 10;animation:pwsWindFlowDash var(--pws-wind-flow-duration,1.8s) linear infinite;}
-.pws-wg-wind-flow path:nth-child(2){animation-delay:-.42s;opacity:.72;}
-.pws-wg-wind-flow path:nth-child(3){animation-delay:-.84s;opacity:.55;}
-@keyframes pwsWindFlowDash{from{stroke-dashoffset:0}to{stroke-dashoffset:-30}}
-.pws-wg-lightning-tile{padding:10px 10px!important;gap:6px!important;align-items:stretch!important;justify-content:space-between!important;border-radius:14px!important;}
-.pws-wg-lightning-body{display:grid;grid-template-columns:minmax(88px,.82fr) minmax(0,1.18fr);gap:9px;align-items:center;min-height:0;flex:1 1 auto;}
-.pws-wg-lightning-mapbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:4px 2px;border-radius:12px;background:rgba(4,23,42,.35);border:1px solid rgba(147,197,253,.20);}
-.pws-wg-lightning-map{width:min(100%,126px);height:auto;display:block;}
-.pws-wg-lightning-mapbox>span{margin-top:-1px;color:#b9ddf3;font:800 8px/1.2 'Space Mono',monospace;}
-.pws-wg-lightning-map-legend{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;color:#d9effc;font:700 7px/1.2 'Inter',sans-serif;white-space:nowrap;}
-.pws-wg-lightning-map-legend i{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.pws-wg-wind-particle{transform-box:fill-box;transform-origin:center;animation:pwsWindParticleDrift var(--pws-wind-flow-duration,2.8s) ease-in-out infinite;}
+@keyframes pwsWindParticleDrift{0%{transform:translateY(0);opacity:.12}22%{opacity:.95}100%{transform:translateY(-13px);opacity:0}}
+html.pws-page-hidden .pws-wg-wind-particle{animation-play-state:paused!important;}
+.pws-wg-lightning-tile{padding:10px 10px!important;gap:7px!important;align-items:stretch!important;justify-content:space-between!important;min-width:0!important;min-height:0!important;border-radius:14px!important;}
+.pws-wg-lightning-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
+.pws-wg-lightning-head .pws-wg-card-head{min-width:0;font-size:12px!important;}
+.pws-wg-lightning-status{flex:0 0 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:850 8px/1.2 'Inter',sans-serif;padding:4px 6px;border-radius:999px;background:rgba(148,163,184,.18);color:#d7e8f4;border:1px solid rgba(148,163,184,.28);}
+.pws-wg-lightning-status.is-fresh{background:rgba(22,163,74,.16);color:#a7f3c0;border-color:rgba(74,222,128,.34);}
+.pws-wg-lightning-status.is-stale{background:rgba(217,119,6,.17);color:#fde68a;border-color:rgba(251,191,36,.32);}
+.pws-wg-lightning-body{display:grid;grid-template-columns:minmax(78px,.72fr) minmax(0,1.28fr);gap:8px;align-items:center;min-height:0;flex:1 1 auto;width:100%;}
+.pws-wg-lightning-mapbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:5px 3px;border-radius:11px;background:rgba(4,23,42,.35);border:1px solid rgba(147,197,253,.20);}
+.pws-wg-lightning-map{width:min(100%,112px);height:auto;display:block;}
+.pws-wg-lightning-mapbox>span{margin-top:1px;color:#b9ddf3;font:800 8px/1.25 'Space Mono',monospace;text-align:center;}
+.pws-wg-lightning-map-legend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 5px;margin-top:4px;color:#d9effc;font:750 8px/1.2 'Inter',sans-serif;}
+.pws-wg-lightning-map-legend i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 7px;}
 .pws-wg-lightning-map-legend i.is-ground{background:#fb923c;}
-.pws-wg-lightning-map-legend i.is-cloud{background:#38bdf8;margin-left:3px;}
-.pws-wg-lightning-details{display:flex;flex-direction:column;gap:7px;min-width:0;}
-.pws-wg-lightning-count strong{font-size:clamp(28px,6.6cqw,39px)!important;}
-.pws-wg-lightning-count span{font-size:9px!important;}
-.pws-wg-lightning-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
-.pws-wg-lightning-stats>div{padding:6px;border-radius:8px;background:rgba(255,255,255,.09);border:1px solid rgba(186,230,253,.15);}
-.pws-wg-lightning-stats strong{display:block;color:#fff;font:900 18px/1 'Space Mono',monospace;font-variant-numeric:tabular-nums;}
+.pws-wg-lightning-map-legend i.is-cloud{background:#38bdf8;margin-left:2px;}
+.pws-wg-lightning-details{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;}
+.pws-wg-lightning-count{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;min-width:0;padding-bottom:4px;border-bottom:1px solid rgba(186,230,253,.18);}
+.pws-wg-lightning-count>div{display:flex;align-items:baseline;gap:5px;min-width:0;}
+.pws-wg-lightning-count strong{color:#fff;font:900 clamp(25px,6.1cqw,32px)/.95 'Space Mono',monospace;font-variant-numeric:tabular-nums;}
+.pws-wg-lightning-count span{color:#d8effc;font:800 9px/1.1 'Inter',sans-serif;}
+.pws-wg-lightning-count>small{color:#a9cee3;font:700 7.5px/1.2 'Inter',sans-serif;text-align:right;white-space:nowrap;}
+.pws-wg-lightning-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0;}
+.pws-wg-lightning-stats>div{padding:6px 5px;border-radius:8px;background:rgba(255,255,255,.09);border:1px solid rgba(186,230,253,.15);min-width:0;}
+.pws-wg-lightning-stats strong{display:block;color:#fff;font:900 17px/1 'Space Mono',monospace;font-variant-numeric:tabular-nums;}
 .pws-wg-lightning-stats span{display:block;color:#cde9f8;font:750 8px/1.2 'Inter',sans-serif;margin-top:3px;}
-.pws-wg-lightning-latest{font-size:9px!important;min-height:0!important;line-height:1.35!important;}
-.pws-wg-lightning-strongest{color:#d8f1ff;font:750 8px/1.35 'Inter',sans-serif;overflow-wrap:anywhere;}
-.pws-wg-lightning-error{padding:5px 6px;border-radius:7px;background:rgba(120,53,15,.35);border:1px solid rgba(253,230,138,.25);font-size:8px!important;line-height:1.35;}
-.pws-wg-lightning-foot{font-size:8px!important;}
-.pws-wg-lightning-foot small{font-size:7.5px!important;}
-.pws-wg-lightning-source{font-size:8px!important;}
+.pws-wg-lightning-info{display:flex;flex-direction:column;gap:2px;min-width:0;padding:5px 6px;border-radius:8px;background:rgba(5,28,49,.27);border:1px solid rgba(186,230,253,.12);}
+.pws-wg-lightning-info>span{color:#91bad4;font:850 7px/1.2 'Inter',sans-serif;letter-spacing:.35px;}
+.pws-wg-lightning-info>strong{color:#fff;font:850 11px/1.2 'Inter',sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.pws-wg-lightning-info>small{color:#c8e3f3;font:650 8px/1.25 'Inter',sans-serif;overflow-wrap:anywhere;}
+.pws-wg-lightning-info.is-current>strong{color:#fcd89b;}
+.pws-wg-lightning-foot{display:flex;justify-content:space-between;gap:6px;color:#d5eaf7;font:800 8px/1.2 'Inter',sans-serif;}
+.pws-wg-lightning-foot small{color:#a9cde2;font:650 8px/1.2 'Inter',sans-serif;text-align:right;}
+.pws-wg-lightning-error{padding:5px 6px;border-radius:7px;background:rgba(120,53,15,.35);border:1px solid rgba(253,230,138,.25);font:700 8px/1.3 'Inter',sans-serif;overflow-wrap:anywhere;max-height:2.7em;overflow:hidden;}
+.pws-wg-lightning-source{font:750 8px/1.2 'Inter',sans-serif;overflow-wrap:anywhere;}
 @media(max-width:420px){
- .pws-wg-wind-stack{min-height:300px!important;grid-template-rows:32px minmax(0,1fr)!important;}
+ .pws-wg-wind-stack{min-height:348px!important;grid-template-rows:32px minmax(0,1fr)!important;}
  .pws-wg-mode-btn{font-size:9px;}
  .pws-wg-wind-stack .pws-wg-wind-tile .pws-wg-wind-hero-gauge{width:116px!important;height:116px!important;flex-basis:116px!important;}
- .pws-wg-lightning-body{grid-template-columns:minmax(78px,.78fr) minmax(0,1.22fr);gap:6px;}
- .pws-wg-lightning-map{width:100%;max-width:108px;}
+ .pws-wg-lightning-body{grid-template-columns:minmax(72px,.68fr) minmax(0,1.32fr);gap:6px;}
+ .pws-wg-lightning-map{max-width:98px;}
  .pws-wg-lightning-details{gap:5px;}
+ .pws-wg-lightning-count strong{font-size:25px;}
+ .pws-wg-lightning-info{padding:4px 5px;}
 }
-@media(prefers-reduced-motion:reduce){.pws-wg-wind-flow path{animation:none!important;}}
+@media(max-width:340px){
+ .pws-wg-lightning-body{grid-template-columns:minmax(66px,.62fr) minmax(0,1.38fr);gap:5px;}
+ .pws-wg-lightning-map-legend{font-size:7px;}
+ .pws-wg-lightning-stats>div{padding:5px 4px;}
+ .pws-wg-lightning-stats strong{font-size:15px;}
+ .pws-wg-lightning-info>strong{font-size:10px;}
+}
+@media(prefers-reduced-motion:reduce){.pws-wg-wind-particle{animation:none!important;display:none!important;}#pws-hero-wind-vane{transition:none!important;}}
 </style>
 </head>
 <body>
@@ -5076,9 +5114,11 @@
         const ground=hasData?events.filter(e=>e.type===1).length:0,cloud=hasData?events.filter(e=>e.type===2).length:0;
         const latest=hasData?events[events.length-1]||null:null;
         const time=latest?new Intl.DateTimeFormat('hu-HU',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Budapest'}).format(new Date(latest.epoch)):'';
-        const latestText=latest?('Legutóbbi: '+time+' · '+latest.distanceKm.toFixed(1).replace('.',',')+' km'):(hasData?'Az elmúlt órában nem volt észlelés 30 km-en belül':(state.error?'A LINET-adat most nem olvasható be':'LINET-adat betöltése…'));
+        const latestValue=latest?time:(hasData?'—':(state.error?'Nem elérhető':'Betöltés…'));
+        const latestMeta=latest?(latest.distanceKm.toFixed(1).replace('.',',')+' km-re'):'30 km-es helyi körzet';
         const strongest=hasData?events.reduce((best,e)=>e.currentKa!==null&&(!best||Math.abs(e.currentKa)>Math.abs(best.currentKa))?e:best,null):null;
-        const strongestText=strongest?('Legnagyobb becsült csúcsáram: '+Math.abs(strongest.currentKa).toFixed(1).replace('.',',')+' kA'+(strongest.locationErrorKm!==null?' · helyhiba ±'+strongest.locationErrorKm.toFixed(1).replace('.',',')+' km':'')):'Áramerősség-adat nincs';
+        const strongestValue=strongest?Math.abs(strongest.currentKa).toFixed(1).replace('.',',')+' kA':'—';
+        const strongestMeta=strongest?(strongest.locationErrorKm!==null?'Helyhiba ±'+strongest.locationErrorKm.toFixed(1).replace('.',',')+' km':'Legnagyobb észlelt érték'):'Nincs áramerősség-adat';
         const updated=hasData?'Frissítve '+new Intl.DateTimeFormat('hu-HU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'}).format(new Date(state.lastSuccessAt)):'HungaroMet LINET · ODP';
         const mapDots=hasData?events.slice(-90).map(e=>{
             const north=(e.lat-Number(NYIREGYHAZA_LAT))*111.32,east=(e.lon-Number(NYIREGYHAZA_LON))*111.32*Math.cos(Number(NYIREGYHAZA_LAT)*Math.PI/180);
@@ -5088,10 +5128,13 @@
         const map='<svg class="pws-wg-lightning-map" viewBox="0 0 100 100" role="img" aria-label="LINET villámészlelések Nyíregyháza 30 km-es körzetében"><circle cx="50" cy="50" r="42" fill="#0b2947" stroke="#76bde5" stroke-width="1.1" stroke-dasharray="2.5 3.5"/><circle cx="50" cy="50" r="28" fill="none" stroke="#6b9fc2" stroke-width=".7" opacity=".45"/><circle cx="50" cy="50" r="14" fill="none" stroke="#6b9fc2" stroke-width=".7" opacity=".35"/>'+mapDots+'<circle cx="50" cy="50" r="3.1" fill="#fff" stroke="#fbbf24" stroke-width="1.8"/></svg>';
         return '<div class="pws-wg-card pws-wg-lightning-tile" data-gw-key="pws-lightning-tile" '+(state.mode==='lightning'?'':'hidden')+'>'+
             '<div class="pws-wg-lightning-head"><span class="pws-wg-card-head">'+pwsSvgIcon('bolt')+' Villámfigyelő</span><span class="pws-wg-lightning-status '+statusClass+'">'+status+'</span></div>'+
-            '<div class="pws-wg-lightning-body"><div class="pws-wg-lightning-mapbox">'+map+'<span>30 km-es körzet</span><div class="pws-wg-lightning-map-legend"><i class="is-ground"></i> lecsapó <i class="is-cloud"></i> felhő</div></div>'+
-            '<div class="pws-wg-lightning-details"><div class="pws-wg-lightning-count"><strong>'+(hasData?events.length:'—')+'</strong><span>észlelés · elmúlt 60 perc</span></div>'+
-            '<div class="pws-wg-lightning-stats"><div><strong>'+(hasData?ground:'—')+'</strong><span>lecsapó</span></div><div><strong>'+(hasData?cloud:'—')+'</strong><span>felhőben</span></div></div>'+
-            '<div class="pws-wg-lightning-latest">'+gwEsc(latestText)+'</div><div class="pws-wg-lightning-strongest">'+gwEsc(strongestText)+'</div></div></div>'+
+            '<div class="pws-wg-lightning-body"><div class="pws-wg-lightning-mapbox">'+map+'<span>30 km-es körzet</span><div class="pws-wg-lightning-map-legend"><i class="is-ground"></i><span>lecsapó</span><i class="is-cloud"></i><span>felhő</span></div></div>'+
+            '<div class="pws-wg-lightning-details">'+
+              '<div class="pws-wg-lightning-count"><div><strong>'+(hasData?events.length:'—')+'</strong><span>észlelés</span></div><small>elmúlt 60 perc</small></div>'+
+              '<div class="pws-wg-lightning-stats"><div><strong>'+(hasData?ground:'—')+'</strong><span>lecsapó</span></div><div><strong>'+(hasData?cloud:'—')+'</strong><span>felhőben</span></div></div>'+
+              '<div class="pws-wg-lightning-info"><span>LEGUTÓBBI ÉSZLELÉS</span><strong>'+gwEsc(latestValue)+'</strong><small>'+gwEsc(latestMeta)+'</small></div>'+
+              '<div class="pws-wg-lightning-info is-current"><span>LEGERŐSEBB CSÚCSÁRAM</span><strong>'+gwEsc(strongestValue)+'</strong><small>'+gwEsc(strongestMeta)+'</small></div>'+
+            '</div></div>'+
             '<div class="pws-wg-lightning-foot"><span>Nyíregyháza · LINET</span><small>'+gwEsc(updated)+'</small></div>'+
             (state.error?'<div class="pws-wg-lightning-error">Lekérési hiba: '+gwEsc(state.error)+'</div>':'')+
             '<a class="pws-wg-lightning-source" href="https://odp.met.hu/weather/lightning/" target="_blank" rel="noopener noreferrer">HungaroMet · hivatalos villámadatok ↗</a></div>';
@@ -5348,12 +5391,12 @@
         const maxGustRow=maxGust===null?null:rows.find(r=>r.gust===maxGust);
         const pressureRange=pressures.length?Math.max(...pressures)-Math.min(...pressures):null;
         const timeShort=e=>e?new Date(e*1000).toLocaleTimeString('hu-HU',{timeZone:'Europe/Budapest',hour:'2-digit',minute:'2-digit'}):'';
-        const stats=`<div class="pws-daily-stats">
-            <div class="pws-daily-stat"><span>Mai legalacsonyabb</span><strong>${minTemp===null?'—':fmt(minTemp)+' °C'}</strong>${minTempRow?`<small>${timeShort(minTempRow.epoch)}-kor</small>`:''}</div>
-            <div class="pws-daily-stat"><span>Mai legmagasabb</span><strong>${maxTemp===null?'—':fmt(maxTemp)+' °C'}</strong>${maxTempRow?`<small>${timeShort(maxTempRow.epoch)}-kor</small>`:''}</div>
-            <div class="pws-daily-stat"><span>Mai csapadék</span><strong>${rainTotal===null?'—':fmt(rainTotal,2)+' mm'}</strong><small>${rainTotal!==null&&rainTotal>=.05?'Mai összesített mennyiség':'Napi összeg'}</small></div>
-            <div class="pws-daily-stat"><span>Legnagyobb széllökés</span><strong>${maxGust===null?'—':fmt(maxGust)+' km/h'}</strong>${maxGustRow?`<small>${timeShort(maxGustRow.epoch)}-kor</small>`:''}</div>
-        </div>`;
+        const stats='<div class="pws-daily-extremes">'+
+            '<div class="pws-daily-extreme-card is-min"><div class="pws-daily-extreme-top"><span>EDDIGI MINIMUM</span><b aria-hidden="true">↓</b></div><div class="pws-daily-extreme-value"><strong>'+(minTemp===null?'—':fmt(minTemp))+'</strong><small>°C</small></div><div class="pws-daily-extreme-time"><span>Időpont</span><strong>'+(minTempRow?timeShort(minTempRow.epoch):'—')+'</strong></div><div class="pws-daily-extreme-caption">Leghidegebb mért érték ma</div></div>'+
+            '<div class="pws-daily-extreme-card is-max"><div class="pws-daily-extreme-top"><span>EDDIGI MAXIMUM</span><b aria-hidden="true">↑</b></div><div class="pws-daily-extreme-value"><strong>'+(maxTemp===null?'—':fmt(maxTemp))+'</strong><small>°C</small></div><div class="pws-daily-extreme-time"><span>Időpont</span><strong>'+(maxTempRow?timeShort(maxTempRow.epoch):'—')+'</strong></div><div class="pws-daily-extreme-caption">Legmelegebb mért érték ma</div></div>'+
+            '</div><div class="pws-daily-stats">'+
+            '<div class="pws-daily-stat"><span>Mai csapadék</span><strong>'+(rainTotal===null?'—':fmt(rainTotal,2)+' mm')+'</strong><small>'+(rainTotal!==null&&rainTotal>=.05?'Mai összesített mennyiség':'Napi összeg')+'</small></div>'+
+            '<div class="pws-daily-stat"><span>Legnagyobb széllökés</span><strong>'+(maxGust===null?'—':fmt(maxGust)+' km/h')+'</strong>'+(maxGustRow?'<small>'+timeShort(maxGustRow.epoch)+'-kor</small>':'')+'</div></div>';
         let chart='';
         if(tempRows.length>=2){
             const W=560,H=142,L=35,R=12,T=12,B=25,vals=tempRows.map(r=>r.temp),lo=Math.min(...vals),hi=Math.max(...vals),span=Math.max(.5,hi-lo),pad=span*.16;
